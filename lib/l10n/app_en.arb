@@ -1,0 +1,223 @@
+{
+  "@@locale": "en",
+  "accountOpen": "Open your account",
+  "allFilter": "All",
+  "appName": "GBS Sales",
+  "appVersion": "Version {version}",
+  "@appVersion": {
+    "placeholders": {
+      "version": {
+        "type": "Object"
+      }
+    }
+  },
+  "applyFilters": "Apply filters",
+  "batchCol": "Batch",
+  "batchValue": "Batch {batch}",
+  "@batchValue": {
+    "placeholders": {
+      "batch": {
+        "type": "Object"
+      }
+    }
+  },
+  "cancel": "Cancel",
+  "clearFilters": "Clear filters",
+  "dashboardAccountLogin": "Signed in as",
+  "dashboardAccountPhone": "Phone",
+  "dashboardPeriodWithDates": "{period} · {dates}",
+  "@dashboardPeriodWithDates": {
+    "placeholders": {
+      "period": {
+        "type": "Object"
+      },
+      "dates": {
+        "type": "Object"
+      }
+    }
+  },
+  "dashboardSectionErrorTitle": "Couldn't load",
+  "dashboardSectionNotLoaded": "This section didn't load",
+  "dashboardSectionOfflineTitle": "You're offline",
+  "dashboardSectionTryAgain": "Try again",
+  "dashboardStartBody": "Add its cards to the dashboard; this one is a placeholder.",
+  "dashboardStartTitle": "Build your first feature",
+  "dateRangeLabel": "Date range",
+  "discard": "Discard",
+  "distHomeAchieved": "Achieved",
+  "distHomeAchievedOfTodayLabel": "Achieved of {target}",
+  "@distHomeAchievedOfTodayLabel": {
+    "placeholders": {
+      "target": {
+        "type": "Object"
+      }
+    }
+  },
+  "distHomeAchievedWithElapsedLabel": "{achieved} achieved · {elapsed} elapsed",
+  "@distHomeAchievedWithElapsedLabel": {
+    "placeholders": {
+      "achieved": {
+        "type": "Object"
+      },
+      "elapsed": {
+        "type": "Object"
+      }
+    }
+  },
+  "distributorLabel": "Distributor",
+  "emptyBody": "When there is something to show, it will appear here.",
+  "emptyTitle": "Nothing here yet",
+  "enterQuantity": "Enter quantity",
+  "errorForbidden": "You don't have access to this.",
+  "errorNoInternet": "No internet connection. Check your network and try again.",
+  "errorNotFound": "We couldn't find that.",
+  "errorServer": "The server is having trouble. Try again a little later.",
+  "errorSessionExpired": "Your session has ended. Please sign in again.",
+  "errorTimeout": "The server took too long to answer. Try again.",
+  "errorTitle": "Couldn't load",
+  "errorTooManyRequests": "Too many tries. Wait a moment and try again.",
+  "errorWrongCredentials": "Wrong username or password",
+  "exitAppDescription": "Are you sure you want to close the app?",
+  "exitAppTitle": "Exit the app?",
+  "exitButton": "Exit",
+  "filtersTitle": "Filters",
+  "greetingAfternoon": "Good afternoon",
+  "greetingEvening": "Good evening",
+  "greetingMorning": "Good morning",
+  "homeAccessEmpty": "No permissions were sent with this account.",
+  "homeAccessSubtitle": "{count} permissions on this account",
+  "@homeAccessSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeAccessTitle": "Your access",
+  "homeFigureAccess": "Permissions",
+  "homeFigureConnection": "Connection",
+  "homeFigureVersion": "Version",
+  "homeHeroBody": "Your workspace is set up and synced.",
+  "homeHeroTitle": "Ready for today?",
+  "loadMoreFailed": "Couldn't load more",
+  "loginButton": "Sign in",
+  "loginForgotPassword": "Forgot password?",
+  "loginHeroSubtitle": "Sign in to manage your orders, outlets and deliveries.",
+  "loginPasswordHint": "Your password",
+  "loginPasswordLabel": "Password",
+  "loginPasswordRequired": "Enter your password",
+  "loginSecure": "Secured connection",
+  "loginSubtitle": "Sign in with your account to continue",
+  "loginTitle": "Sign in",
+  "loginUsernameHint": "e.g. name@company.com",
+  "loginUsernameLabel": "Username or email",
+  "loginUsernameRequired": "Enter your username",
+  "loginWelcome": "Welcome back",
+  "logout": "Log out",
+  "logoutMessage": "You'll need to sign in again to use the app.",
+  "logoutTitle": "Log out?",
+  "maxQuantity": "Max {quantity} {unit}",
+  "@maxQuantity": {
+    "placeholders": {
+      "quantity": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "needHelpContactManager": "Need help? Contact your manager.",
+  "offline": "You're offline",
+  "okay": "Okay",
+  "online": "Online",
+  "orderDetailCallName": "Call {name}",
+  "@orderDetailCallName": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "orderDetailMrp": "MRP {price}",
+  "@orderDetailMrp": {
+    "placeholders": {
+      "price": {
+        "type": "Object"
+      }
+    }
+  },
+  "orderDetailPaymentSummary": "Payment summary",
+  "orderDetailRoleSystemAdmin": "System admin",
+  "quickActionsTitle": "Quick actions",
+  "quickLanguage": "Language",
+  "quickLogout": "Log out",
+  "quickProfile": "Profile",
+  "quickUiKit": "UI kit",
+  "recommended": "Recommended",
+  "retry": "Try again",
+  "retryButton": "Retry",
+  "salesOfficer": "Sales Officer",
+  "settlementReportCount": "{count} reports",
+  "@settlementReportCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "settlementReportDownloadFailed": "Could not download {name}",
+  "@settlementReportDownloadFailed": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "settlementReportDownloadFor": "Download {name}",
+  "@settlementReportDownloadFor": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "settlementReportDownloading": "Downloading…",
+  "settlementReportNoViewer": "No app found to open this file",
+  "settlementReportOpenFor": "Open {name}",
+  "@settlementReportOpenFor": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "settlementReportPdfTag": "PDF",
+  "settlementReportSaved": "Saved",
+  "settlementReportTapToDownload": "Tap to download",
+  "settlementReportsClose": "Close",
+  "settlementReportsEmpty": "No reports yet",
+  "settlementReportsHint": "Tap a report to download it",
+  "settlementReportsTitle": "Reports",
+  "somethingWentWrong": "Something went wrong",
+  "statusOffline": "Offline",
+  "statusOnline": "Online",
+  "switchLanguage": "বাংলা",
+  "switchLanguageHint": "Switch the app to Bangla",
+  "uiKitHint": "See every smart widget",
+  "uiKitTitle": "Smart UI kit",
+  "dashboardAccountRole": "Role",
+  "dashboardWelcome": "Welcome, {name}",
+  "@dashboardWelcome": {
+    "placeholders": {
+      "name": { "type": "Object" }
+    }
+  },
+  "dashboardWelcomeBody": "You're signed in. Your features will show up here.",
+  "loginFeatureOrders": "Orders",
+  "loginFeatureOutlets": "Outlets",
+  "loginFeatureDeliveries": "Deliveries",
+  "drawerSettings": "Settings",
+  "drawerDeveloper": "Developer",
+  "logoutHint": "Sign out of this device"
+}

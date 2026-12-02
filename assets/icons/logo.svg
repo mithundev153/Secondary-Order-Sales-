@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120"><defs>
+  <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DDEAFC"/></linearGradient>
+  <linearGradient id="ink" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#003F8C"/><stop offset="1" stop-color="#0A6FE0"/></linearGradient>
+  <linearGradient id="arrow" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0A6FE0"/><stop offset="1" stop-color="#3FA0FF"/></linearGradient>
+</defs><g transform="translate(0 0) scale(1.0)">
+  <rect x="0" y="0" width="120" height="120" rx="30" fill="url(#tile)"/>
+  <rect x="1.5" y="1.5" width="117" height="117" rx="28.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="3"/>
+  <path d="M77.3 39 A30 30 0 1 0 88 62 L66 62" fill="none" stroke="url(#ink)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M64 70 L96 37" fill="none" stroke="url(#arrow)" stroke-width="11" stroke-linecap="round"/>
+  <path d="M81 36 L97 36 L97 52" fill="none" stroke="url(#arrow)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+</g></svg>

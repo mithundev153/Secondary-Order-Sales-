@@ -1,0 +1,98 @@
+name: job_play
+description: "JobPlay: built on the GBS core with common widgets, theme, network, session, login and dashboard."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  # The core uses Dart 3.8 null-aware collection elements (e.g. `[a, ?b]`).
+  sdk: ^3.8.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # State & architecture
+  flutter_bloc: ^9.1.1
+  equatable: ^2.0.7
+  dartz: ^0.10.1
+  get_it: ^8.0.3
+
+  # Network
+  dio: ^5.8.0
+  connectivity_plus: ^6.1.4
+
+  # Storage
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  flutter_secure_storage: ^9.2.4
+  shared_preferences: ^2.5.3
+  path_provider: ^2.1.5
+
+  # Device
+  device_info_plus: ^11.4.0
+  package_info_plus: ^8.3.0
+
+  # UI
+  intl: ^0.20.2
+  flutter_svg: ^2.1.0
+  cached_network_image: ^3.4.1
+  pinput: ^5.0.1
+  smart_auth: ^3.1.0
+  open_file: ^3.5.10
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  bloc_test: ^10.0.0
+  mocktail: ^1.0.4
+  flutter_native_splash: ^2.4.4
+
+flutter:
+  uses-material-design: true
+  generate: true
+
+  assets:
+    - assets/icons/
+    - assets/images/
+    - assets/animations/
+
+  # English: Plus Jakarta Sans · Bangla: Noto Sans Bengali (both SIL OFL, licences in assets/fonts/).
+  fonts:
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
+        - asset: assets/fonts/PlusJakartaSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/PlusJakartaSans-ExtraBold.ttf
+          weight: 800
+    - family: NotoSansBengali
+      fonts:
+        - asset: assets/fonts/NotoSansBengali-Regular.ttf
+        - asset: assets/fonts/NotoSansBengali-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSansBengali-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/NotoSansBengali-Bold.ttf
+          weight: 700
+
+# Native splash: what shows the moment the app is tapped, before Flutter starts — brand blue with
+# the logo, instead of a white screen with the Flutter logo. After changing it run:
+#   dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#004A9C"
+  image: assets/images/splash_logo.png
+  android_12:
+    color: "#004A9C"
+    image: assets/images/splash_android12.png
+    icon_background_color: "#004A9C"
+  android: true
+  ios: true
+  web: false
