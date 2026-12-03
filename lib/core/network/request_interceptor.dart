@@ -112,6 +112,19 @@ class RequestInterceptor extends Interceptor {
     }
   }
 
+  /// A valid access token for a connection outside Dio — the socket's handshake: the stored one,
+  /// refreshed first when about to expire, sharing the one refresh with every request. Null when
+  /// no one is signed in or the session is over (a request then ends it, as usual).
+  Future<String?> accessToken() async {
+    try {
+      return (await _tokensFor())?.accessToken;
+    } on _RefreshRefused {
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// The tokens a request goes out with: the stored ones, refreshed first when about to expire.
   ///
   /// Null when no one is signed in, and the request goes out unsigned, as one made before sign-in

@@ -46,6 +46,11 @@ class EnvironmentConfig {
     }
   }
 
+  /// The Socket.IO server: `SOCKET_URL` when given, else the API's own host.
+  static String get socketUrl => Env.socketUrl.isNotEmpty ? Env.socketUrl : baseUrl;
+
+  static String get socketPath => Env.socketPath;
+
   static bool get isProd => environment == Environment.production;
 
   /// Testers can keep several accounts signed in and switch between them. Never in production,

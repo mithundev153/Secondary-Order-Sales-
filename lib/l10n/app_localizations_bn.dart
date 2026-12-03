@@ -380,4 +380,304 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get logoutHint => 'এই ডিভাইস থেকে সাইন আউট করুন';
+
+  @override
+  String get errorOfflineNoData =>
+      'আপনি অফলাইনে আছেন, আর এটা এখনো এই ফোনে সেভ হয়নি। একবার ইন্টারনেটে যুক্ত হয়ে লোড করে নিন।';
+
+  @override
+  String get homeSummaryEmpty => 'এখনো দেখানোর মতো কিছু নেই।';
+
+  @override
+  String get homeSummaryError => 'সারসংক্ষেপ লোড হয়নি';
+
+  @override
+  String homeSummarySavedAt(Object time) {
+    return 'এই ফোনে সেভ করা · $time';
+  }
+
+  @override
+  String get homeSummaryTitle => 'সারসংক্ষেপ';
+
+  @override
+  String homeSummaryUpdatedAt(Object time) {
+    return 'আপডেট $time';
+  }
+
+  @override
+  String logoutUnsyncedMessage(Object count) {
+    return '$countটি পরিবর্তন এখনো সার্ভারে পৌঁছায়নি। লগ আউট করলে এগুলো এই ফোন থেকে মুছে যাবে।';
+  }
+
+  @override
+  String get offlineBannerBody => 'কাজ চালিয়ে যেতে পারেন। এই ফোনে সেভ করা তথ্য দেখানো হচ্ছে।';
+
+  @override
+  String offlineBannerPending(Object count) {
+    return '$countটি পরিবর্তন এই ফোনে সেভ আছে। ইন্টারনেট ফিরলে সিঙ্ক হবে।';
+  }
+
+  @override
+  String get offlineBannerTitle => 'আপনি অফলাইনে আছেন';
+
+  @override
+  String get offlineLoginExpired =>
+      'ইন্টারনেট নেই, আর শেষ অনলাইন সাইন ইন ৩০ দিনের বেশি আগে। সাইন ইন করতে ইন্টারনেটে যুক্ত হন।';
+
+  @override
+  String get offlineLoginLocked => 'অনেকবার ভুল পাসওয়ার্ড। সাইন ইন করতে ইন্টারনেটে যুক্ত হন।';
+
+  @override
+  String get offlineLoginSuccess => 'অফলাইনে সাইন ইন হয়েছে। ইন্টারনেট ফিরলে আপনার কাজ সিঙ্ক হবে।';
+
+  @override
+  String get offlineLoginUnavailable =>
+      'ইন্টারনেট নেই। এই ফোনে একবার অনলাইনে সাইন ইন করুন, তারপর ইন্টারনেট ছাড়াও সাইন ইন করা যাবে।';
+
+  @override
+  String get offlineLoginWrongPassword => 'ভুল পাসওয়ার্ড। (ইন্টারনেট নেই, তাই ফোনেই যাচাই করা হয়েছে।)';
+
+  @override
+  String get offlineSessionResumed => 'আবার অনলাইনে। পুরোপুরি সাইন ইন হয়েছে।';
+
+  @override
+  String syncAttempts(Object count) {
+    return '$count বার চেষ্টা';
+  }
+
+  @override
+  String syncBannerFailed(Object count) {
+    return '$countটি পরিবর্তন সিঙ্ক হয়নি';
+  }
+
+  @override
+  String get syncBannerFailedBody => 'কারণ দেখতে আর আবার চেষ্টা করতে চাপুন।';
+
+  @override
+  String syncBannerSyncing(Object count) {
+    return '$countটি পরিবর্তন সিঙ্ক হচ্ছে…';
+  }
+
+  @override
+  String get syncBannerSyncingBody => 'অফলাইনে করা কাজ সার্ভারে পাঠানো হচ্ছে।';
+
+  @override
+  String syncChangesTitle(Object count) {
+    return 'পরিবর্তন ($count)';
+  }
+
+  @override
+  String get syncDiscard => 'বাদ দিন';
+
+  @override
+  String get syncDiscardMessage => 'এটা কখনো সার্ভারে পৌঁছায়নি, এই ফোন থেকে মুছে যাবে।';
+
+  @override
+  String get syncDiscardTitle => 'এই পরিবর্তন বাদ দেবেন?';
+
+  @override
+  String get syncDiscarded => 'পরিবর্তন বাদ দেওয়া হয়েছে';
+
+  @override
+  String get syncEmptyBody => 'আপনার সব কাজ সার্ভারে আছে। অফলাইনে করা পরিবর্তন সিঙ্ক না হওয়া পর্যন্ত এখানে থাকে।';
+
+  @override
+  String get syncEmptyTitle => 'সব আপডেট আছে';
+
+  @override
+  String get syncErrorBlocked => 'আগের একটি পরিবর্তন সিঙ্ক হয়নি, সেটার জন্য অপেক্ষা করছে।';
+
+  @override
+  String get syncErrorMissingId => 'যে রেকর্ডের সাথে এটা যুক্ত, সেটা সার্ভারে তৈরি হয়নি।';
+
+  @override
+  String get syncErrorRejected => 'সার্ভার এই পরিবর্তন গ্রহণ করেনি।';
+
+  @override
+  String get syncHintClear => 'সব কিছু সার্ভারে আছে';
+
+  @override
+  String syncHintFailed(Object count) {
+    return '$countটি সিঙ্ক হয়নি';
+  }
+
+  @override
+  String syncHintPending(Object count) {
+    return '$countটি সিঙ্কের অপেক্ষায়';
+  }
+
+  @override
+  String syncLastSynced(Object time) {
+    return 'শেষ সিঙ্ক $time';
+  }
+
+  @override
+  String get syncNeverSynced => 'এখনো সিঙ্ক হয়নি';
+
+  @override
+  String get syncNow => 'এখনই সিঙ্ক করুন';
+
+  @override
+  String get syncOutboxBody => 'এই ফোনে করা পরিবর্তন সার্ভারে না পৌঁছানো পর্যন্ত এখানে থাকে।';
+
+  @override
+  String get syncOutboxTitle => 'আউটবক্স';
+
+  @override
+  String get syncRetry => 'আবার চেষ্টা করুন';
+
+  @override
+  String get syncRetryAll => 'ব্যর্থ সবগুলো আবার চেষ্টা';
+
+  @override
+  String get syncRetrying => 'আবার চেষ্টা করা হচ্ছে…';
+
+  @override
+  String get syncStatusFailed => 'ব্যর্থ';
+
+  @override
+  String get syncStatusSyncing => 'সিঙ্ক হচ্ছে';
+
+  @override
+  String get syncStatusWaiting => 'অপেক্ষায়';
+
+  @override
+  String get syncTitle => 'সিঙ্ক';
+
+  @override
+  String get syncVerbCreate => 'নতুন';
+
+  @override
+  String get syncVerbDelete => 'মুছে ফেলা';
+
+  @override
+  String get syncVerbUpdate => 'সম্পাদনা';
+
+  @override
+  String get syncWaitingForNetwork => 'ইন্টারনেটের অপেক্ষায়';
+
+  @override
+  String get socketConnected => 'সংযুক্ত';
+
+  @override
+  String get socketConnecting => 'সংযোগ হচ্ছে…';
+
+  @override
+  String get socketOff => 'বন্ধ (অফলাইন সাইন ইন বা সাইন আউট)';
+
+  @override
+  String get socketReconnecting => 'আবার সংযোগ হচ্ছে…';
+
+  @override
+  String get socketTitle => 'লাইভ সংযোগ';
+
+  @override
+  String get socketUnauthorized => 'বৈধ সেশনের অপেক্ষায়';
+
+  @override
+  String get quickLeave => 'ছুটি';
+
+  @override
+  String get leaveApplyTitle => 'ছুটির আবেদন';
+
+  @override
+  String get leaveCardBody => 'অফলাইনেও চলে: ফোনে সেভ থাকে, ইন্টারনেট ফিরলে পাঠানো হয়।';
+
+  @override
+  String get leaveOnlineHint => 'জমা দিলেই আপনার অনুমোদনকারীর কাছে যাবে।';
+
+  @override
+  String get leaveOfflineHint => 'আপনি অফলাইনে: এই ফোনে সেভ থাকবে, পরে নিজে থেকেই পাঠানো হবে।';
+
+  @override
+  String get leaveTypeLabel => 'ছুটির ধরন';
+
+  @override
+  String get leaveTypeHint => 'ধরন বেছে নিন';
+
+  @override
+  String get leaveTypeIdLabel => 'ছুটির ধরনের আইডি';
+
+  @override
+  String get leaveTypesFailed => 'ছুটির ধরন লোড হয়নি। ধরনের আইডি লিখুন, বা আবার চেষ্টা করুন।';
+
+  @override
+  String get leaveTypeRequired => 'ছুটির ধরন বেছে নিন';
+
+  @override
+  String get leaveDatesLabel => 'তারিখ';
+
+  @override
+  String get leaveDatesHint => 'শুরু – শেষ';
+
+  @override
+  String get leaveDatesRequired => 'তারিখ বেছে নিন';
+
+  @override
+  String get leaveDatesInvalid => 'শেষ তারিখ শুরুর আগে হতে পারে না';
+
+  @override
+  String leaveDaysValue(Object count) {
+    return '$count দিন';
+  }
+
+  @override
+  String get leaveReasonLabel => 'কারণ';
+
+  @override
+  String get leaveReasonHint => 'কেন ছুটি দরকার';
+
+  @override
+  String get leaveReasonRequired => 'কারণ লিখুন';
+
+  @override
+  String get leaveNotesLabel => 'নোট';
+
+  @override
+  String get leaveEmergencyLabel => 'জরুরি যোগাযোগ';
+
+  @override
+  String get leaveEmergencyHint => 'ফোন নম্বর';
+
+  @override
+  String get leaveSubmit => 'জমা দিন';
+
+  @override
+  String get leaveSaveOffline => 'সেভ করুন — অনলাইনে গেলে যাবে';
+
+  @override
+  String get leaveSent => 'ছুটির আবেদন জমা হয়েছে';
+
+  @override
+  String get leaveQueued => 'এই ফোনে সেভ হয়েছে। অনলাইনে গেলে পাঠানো হবে।';
+
+  @override
+  String get leaveMyTitle => 'আমার ছুটি';
+
+  @override
+  String get leaveWaitingTitle => 'এই ফোনে আছে';
+
+  @override
+  String get leaveEmptyTitle => 'এখনো কোনো ছুটির আবেদন নেই';
+
+  @override
+  String get leaveEmptyBody => 'আপনার আবেদন আর তার অবস্থা এখানে দেখাবে।';
+
+  @override
+  String get leaveStatusPending => 'অপেক্ষমাণ';
+
+  @override
+  String get leaveStatusApproved => 'অনুমোদিত';
+
+  @override
+  String get leaveStatusRejected => 'বাতিল করা হয়েছে';
+
+  @override
+  String get leaveStatusCancelled => 'বাতিল';
+
+  @override
+  String get leaveStatusWaiting => 'এখনো পাঠানো হয়নি';
+
+  @override
+  String get leaveStatusFailed => 'গ্রহণ করা হয়নি';
 }

@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_header_gradient.dart';
-import 'package:job_play/core/presentation/smart/image_widgets/app_logo_lockup.dart';
 import 'package:job_play/core/routes/app_routes.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
 import 'package:job_play/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:job_play/features/auth/presentation/bloc/auth_event.dart';
 import 'package:job_play/features/auth/presentation/bloc/auth_state.dart';
 
-/// The logo on the brand gradient while the kept session is read, then the dashboard (signed in) or login.
+/// Continues the native splash pixel for pixel — the same brand blue and the same logo tile at the
+/// same size — so the phone shows ONE splash, not the system icon followed by a second screen.
+/// Meanwhile the kept session is read, then the dashboard (signed in) or login opens.
+///
+/// Keep [_brand] and the image in step with `flutter_native_splash` in pubspec.yaml.
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
 
@@ -17,6 +19,11 @@ class SplashPage extends StatefulWidget {
 }
 
 class _SplashPageState extends State<SplashPage> {
+  static const _brand = Color(0xFF004A9C);
+
+  /// Android 12+ draws the splash icon in a 240 dp box; the png is made for exactly that box.
+  static const _iconBox = 240.0;
+
   @override
   void initState() {
     super.initState();
@@ -34,13 +41,24 @@ class _SplashPageState extends State<SplashPage> {
         };
         if (route != null) Navigator.of(context).pushNamedAndRemoveUntil(route, (_) => false);
       },
-      // The lockup is light, so it sits on the brand gradient.
-      child: const Scaffold(
-        body: Stack(
-          children: [
-            Positioned.fill(child: DashboardHeaderGradient()),
-            Center(child: AppLogoLockup(width: UISpace.space24 * 2)),
-          ],
+      child: const AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
+          systemNavigationBarColor: _brand,
+          systemNavigationBarIconBrightness: Brightness.light,
+        ),
+        child: Scaffold(
+          backgroundColor: _brand,
+          body: Center(
+            child: Image(
+              image: AssetImage('assets/images/splash_android12.png'),
+              width: _iconBox,
+              height: _iconBox,
+              gaplessPlayback: true,
+            ),
+          ),
         ),
       ),
     );

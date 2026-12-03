@@ -78,6 +78,8 @@ class _LoginPageState extends State<LoginPage> {
     return BlocConsumer<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is Authenticated) {
+          // Signed in on the phone (no internet): say what that means.
+          if (state.offline) SmartToast.info(context, l.offlineLoginSuccess);
           Navigator.of(context).pushNamedAndRemoveUntil(state.user.userRole.homeRoute, (_) => false);
         } else if (state is Unauthenticated && state.error != null) {
           SmartToast.error(context, ErrorText.of(l, state.error!, unauthorized: l.errorWrongCredentials));

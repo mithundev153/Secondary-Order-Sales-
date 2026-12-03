@@ -23,8 +23,16 @@ dependencies:
   # Network
   dio: ^5.8.0
   connectivity_plus: ^6.1.4
+  # Live connection (Socket.IO server v4.7+; for an older v3/v4 server use ^2.0.3+1). See SOCKET.md.
+  socket_io_client: ^3.1.2
 
   # Storage
+  # Offline database (SQLite): the outbox, saved reads, id map. See OFFLINE.md.
+  drift: ^2.28.0
+  drift_flutter: ^0.2.4
+  uuid: ^4.5.1
+  # Offline sign-in: the password is kept only as a salted PBKDF2 hash.
+  crypto: ^3.0.6
   hive: ^2.2.3
   hive_flutter: ^1.1.0
   flutter_secure_storage: ^9.2.4
@@ -50,6 +58,9 @@ dev_dependencies:
   bloc_test: ^10.0.0
   mocktail: ^1.0.4
   flutter_native_splash: ^2.4.4
+  # Generates the database code: dart run build_runner build --delete-conflicting-outputs
+  drift_dev: ^2.28.0
+  build_runner: ^2.4.15
 
 flutter:
   uses-material-design: true

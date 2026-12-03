@@ -5,6 +5,7 @@ import 'package:job_play/core/common/auth/auth_session.dart';
 import 'package:job_play/core/common/auth/auth_tokens.dart';
 import 'package:job_play/core/common/auth/session_expiry_handler.dart';
 import 'package:job_play/core/common/connectivity/connectivity_cubit.dart';
+import 'package:job_play/core/common/connectivity/reconnect_signal.dart';
 import 'package:job_play/core/common/device/device_info_service.dart';
 import 'package:job_play/core/common/device/network_ip_service.dart';
 import 'package:job_play/core/common/device/public_ip_service.dart';
@@ -15,14 +16,38 @@ import 'package:job_play/core/network/api_client.dart';
 import 'package:job_play/core/network/device_header_interceptor.dart';
 import 'package:job_play/core/network/environment.dart';
 import 'package:job_play/core/network/network_status.dart';
+import 'package:job_play/core/offline/cache/cache_store.dart';
+import 'package:job_play/core/offline/database/app_database.dart';
+import 'package:job_play/core/offline/offline_account.dart';
+import 'package:job_play/core/offline/offline_first.dart';
+import 'package:job_play/core/offline/sync/sync_cubit.dart';
+import 'package:job_play/core/offline/sync/sync_engine.dart';
+import 'package:job_play/core/offline/sync/sync_queue.dart';
+import 'package:job_play/core/offline/sync/sync_sender.dart';
+import 'package:job_play/core/socket/socket_client.dart';
+import 'package:job_play/core/socket/socket_cubit.dart';
+import 'package:job_play/core/socket/socket_session.dart';
+import 'package:job_play/features/auth/data/datasources/auth_offline_data_source.dart';
 import 'package:job_play/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:job_play/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:job_play/features/auth/domain/repositories/auth_repository.dart';
 import 'package:job_play/features/auth/domain/usecases/get_signed_in_user_usecase.dart';
 import 'package:job_play/features/auth/domain/usecases/logout_usecase.dart';
+import 'package:job_play/features/auth/domain/usecases/offline_session_usecase.dart';
 import 'package:job_play/features/auth/domain/usecases/sign_in_usecase.dart';
 import 'package:job_play/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:job_play/features/auth/presentation/bloc/auth_event.dart';
+import 'package:job_play/features/dashboard/data/datasources/dashboard_remote_data_source.dart';
+import 'package:job_play/features/dashboard/data/repositories/dashboard_repository_impl.dart';
+import 'package:job_play/features/dashboard/domain/repositories/dashboard_repository.dart';
+import 'package:job_play/features/dashboard/domain/usecases/get_dashboard_summary_usecase.dart';
+import 'package:job_play/features/dashboard/presentation/cubit/dashboard_summary_cubit.dart';
+import 'package:job_play/features/leave/data/datasources/leave_remote_data_source.dart';
+import 'package:job_play/features/leave/data/repositories/leave_repository_impl.dart';
+import 'package:job_play/features/leave/domain/repositories/leave_repository.dart';
+import 'package:job_play/features/leave/domain/usecases/leave_usecases.dart';
+import 'package:job_play/features/leave/presentation/cubit/apply_leave_cubit.dart';
+import 'package:job_play/features/leave/presentation/cubit/leave_requests_cubit.dart';
 // @generator:imports
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
@@ -97,19 +122,80 @@ Future<void> init(Box box) async {
   sl.registerLazySingleton(() => Connectivity());
   sl.registerLazySingleton(() => NetworkStatus(connectivity: sl()));
   sl.registerFactory(() => ConnectivityCubit(sl()));
+  sl.registerLazySingleton(() => ReconnectSignal(sl()), dispose: (signal) => signal.dispose());
+
+  /// Offline — the phone's database, the outbox and its sync engine (see OFFLINE.md)
+  sl.registerLazySingleton<AppDatabase>(AppDatabase.new, dispose: (db) => db.close());
+  sl.registerLazySingleton(() => CacheStore(sl()));
+  sl.registerLazySingleton(() => SyncQueue(sl()));
+  sl.registerLazySingleton(() => SyncSender(sl()));
+  sl.registerLazySingleton(
+    () => SyncEngine(queue: sl(), sender: sl(), networkStatus: sl(), connectivity: sl(), authSession: sl()),
+    dispose: (engine) => engine.dispose(),
+  );
+  sl.registerLazySingleton(
+    () => OfflineFirst(cache: sl(), queue: sl(), engine: sl(), networkStatus: sl(), authSession: sl()),
+  );
+  sl.registerLazySingleton(() => OfflineAccount(database: sl(), engine: sl(), localStorage: sl()));
+  sl.registerLazySingleton(() => SyncCubit(queue: sl(), engine: sl()));
+
+  /// Socket — one Socket.IO connection, up while a real session is open (see SOCKET.md)
+  sl.registerLazySingleton(
+    () => SocketClient(
+      url: EnvironmentConfig.socketUrl,
+      path: EnvironmentConfig.socketPath,
+      token: sl<ApiClient>().accessToken,
+    ),
+    dispose: (client) => client.dispose(),
+  );
+  sl.registerLazySingleton(() => SocketSession(client: sl(), reconnects: sl<ReconnectSignal>().stream));
+  sl.registerLazySingleton(() => SocketCubit(sl()));
 
   /// Language
   sl.registerLazySingleton(() => LocaleCubit());
 
   ///! Features - Auth
   sl.registerLazySingleton<AuthRemoteDataSource>(() => AuthRemoteDataSourceImpl(apiClient: sl()));
+  sl.registerLazySingleton<AuthOfflineDataSource>(() => AuthOfflineDataSourceImpl());
   sl.registerLazySingleton<AuthRepository>(
-    () => AuthRepositoryImpl(remoteDataSource: sl(), localStorage: sl(), tokenStore: sl(), authSession: sl()),
+    () => AuthRepositoryImpl(
+      remoteDataSource: sl(),
+      localStorage: sl(),
+      tokenStore: sl(),
+      authSession: sl(),
+      offlineAccount: sl(),
+      offlineDataSource: sl(),
+    ),
   );
   sl.registerLazySingleton(() => SignInUseCase(sl()));
   sl.registerLazySingleton(() => GetSignedInUserUseCase(sl()));
   sl.registerLazySingleton(() => LogoutUseCase(sl()));
-  sl.registerLazySingleton(() => AuthBloc(signInUseCase: sl(), getSignedInUserUseCase: sl(), logoutUseCase: sl()));
+  sl.registerLazySingleton(() => OfflineSessionUseCase(sl()));
+  sl.registerLazySingleton(
+    () => AuthBloc(
+      signInUseCase: sl(),
+      getSignedInUserUseCase: sl(),
+      logoutUseCase: sl(),
+      offlineSessionUseCase: sl(),
+      reconnects: sl<ReconnectSignal>().stream,
+    ),
+  );
+
+  ///! Features - Dashboard (its summary reads offline-first: the example to copy)
+  sl.registerLazySingleton<DashboardRemoteDataSource>(() => DashboardRemoteDataSourceImpl(apiClient: sl()));
+  sl.registerLazySingleton<DashboardRepository>(() => DashboardRepositoryImpl(remoteDataSource: sl(), offline: sl()));
+  sl.registerLazySingleton(() => GetDashboardSummaryUseCase(sl()));
+  sl.registerFactory(() => DashboardSummaryCubit(sl()));
+
+  ///! Features - Leave (apply works offline: it goes through the outbox)
+  sl.registerLazySingleton<LeaveRemoteDataSource>(() => LeaveRemoteDataSourceImpl(apiClient: sl()));
+  sl.registerLazySingleton<LeaveRepository>(() => LeaveRepositoryImpl(remoteDataSource: sl(), offline: sl()));
+  sl.registerLazySingleton(() => GetLeaveTypesUseCase(sl()));
+  sl.registerLazySingleton(() => GetLeaveRequestsUseCase(sl()));
+  sl.registerLazySingleton(() => ApplyLeaveUseCase(sl()));
+  sl.registerLazySingleton(() => WatchQueuedLeavesUseCase(sl()));
+  sl.registerFactory(() => ApplyLeaveCubit(getLeaveTypes: sl(), applyLeave: sl()));
+  sl.registerFactory(() => LeaveRequestsCubit(getLeaveRequests: sl(), watchQueued: sl()));
 
   // @generator:di (tool/new_feature.dart registers new features above this line)
 }

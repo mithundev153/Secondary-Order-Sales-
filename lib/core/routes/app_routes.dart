@@ -12,5 +12,12 @@ class AppRoutes {
   /// The smart widget showcase (developers only).
   static const String uiKit = '/uiKit';
 
+  /// The outbox: changes waiting to sync, and the ones the server turned down.
+  static const String syncCenter = '/syncCenter';
+
+  /// Leave: the application form, and my requests.
+  static const String leaveApply = '/leaveApply';
+  static const String leaveRequests = '/leaveRequests';
+
   // @generator:routes (tool/new_feature.dart adds new routes above this line)
 }

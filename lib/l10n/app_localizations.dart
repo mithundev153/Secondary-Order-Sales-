@@ -781,6 +781,552 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign out of this device'**
   String get logoutHint;
+
+  /// No description provided for @errorOfflineNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline, and this hasn\'t been saved on this phone yet. Connect once to load it.'**
+  String get errorOfflineNoData;
+
+  /// No description provided for @homeSummaryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to show yet.'**
+  String get homeSummaryEmpty;
+
+  /// No description provided for @homeSummaryError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the summary'**
+  String get homeSummaryError;
+
+  /// No description provided for @homeSummarySavedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this phone · {time}'**
+  String homeSummarySavedAt(Object time);
+
+  /// No description provided for @homeSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get homeSummaryTitle;
+
+  /// No description provided for @homeSummaryUpdatedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {time}'**
+  String homeSummaryUpdatedAt(Object time);
+
+  /// No description provided for @logoutUnsyncedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} changes haven\'t reached the server yet. Logging out deletes them from this phone.'**
+  String logoutUnsyncedMessage(Object count);
+
+  /// No description provided for @offlineBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can keep working. What was saved on this phone is shown.'**
+  String get offlineBannerBody;
+
+  /// No description provided for @offlineBannerPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} changes saved on this phone. They\'ll sync when you\'re back online.'**
+  String offlineBannerPending(Object count);
+
+  /// No description provided for @offlineBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline'**
+  String get offlineBannerTitle;
+
+  /// No description provided for @offlineLoginExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet, and your last online sign-in was over 30 days ago. Connect to sign in.'**
+  String get offlineLoginExpired;
+
+  /// No description provided for @offlineLoginLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong passwords. Connect to the internet to sign in.'**
+  String get offlineLoginLocked;
+
+  /// No description provided for @offlineLoginSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in offline. Your work will sync once you\'re back online.'**
+  String get offlineLoginSuccess;
+
+  /// No description provided for @offlineLoginUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet. Sign in online once on this phone, then you can sign in without internet.'**
+  String get offlineLoginUnavailable;
+
+  /// No description provided for @offlineLoginWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong password. (No internet, so it was checked on this phone.)'**
+  String get offlineLoginWrongPassword;
+
+  /// No description provided for @offlineSessionResumed.
+  ///
+  /// In en, this message translates to:
+  /// **'Back online. You\'re fully signed in.'**
+  String get offlineSessionResumed;
+
+  /// No description provided for @syncAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'tried {count}×'**
+  String syncAttempts(Object count);
+
+  /// No description provided for @syncBannerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} changes couldn\'t sync'**
+  String syncBannerFailed(Object count);
+
+  /// No description provided for @syncBannerFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see why and try again.'**
+  String get syncBannerFailedBody;
+
+  /// No description provided for @syncBannerSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing {count} changes…'**
+  String syncBannerSyncing(Object count);
+
+  /// No description provided for @syncBannerSyncingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending what you did offline to the server.'**
+  String get syncBannerSyncingBody;
+
+  /// No description provided for @syncChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes ({count})'**
+  String syncChangesTitle(Object count);
+
+  /// No description provided for @syncDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get syncDiscard;
+
+  /// No description provided for @syncDiscardMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It never reached the server and will be removed from this phone.'**
+  String get syncDiscardMessage;
+
+  /// No description provided for @syncDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this change?'**
+  String get syncDiscardTitle;
+
+  /// No description provided for @syncDiscarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Change discarded'**
+  String get syncDiscarded;
+
+  /// No description provided for @syncEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything you did is on the server. Changes made offline wait here until they sync.'**
+  String get syncEmptyBody;
+
+  /// No description provided for @syncEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All caught up'**
+  String get syncEmptyTitle;
+
+  /// No description provided for @syncErrorBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting on an earlier change that couldn\'t sync.'**
+  String get syncErrorBlocked;
+
+  /// No description provided for @syncErrorMissingId.
+  ///
+  /// In en, this message translates to:
+  /// **'The record this belongs to was never created on the server.'**
+  String get syncErrorMissingId;
+
+  /// No description provided for @syncErrorRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The server didn\'t accept this change.'**
+  String get syncErrorRejected;
+
+  /// No description provided for @syncHintClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is on the server'**
+  String get syncHintClear;
+
+  /// No description provided for @syncHintFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} couldn\'t sync'**
+  String syncHintFailed(Object count);
+
+  /// No description provided for @syncHintPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting to sync'**
+  String syncHintPending(Object count);
+
+  /// No description provided for @syncLastSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Last synced {time}'**
+  String syncLastSynced(Object time);
+
+  /// No description provided for @syncNeverSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet'**
+  String get syncNeverSynced;
+
+  /// No description provided for @syncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNow;
+
+  /// No description provided for @syncOutboxBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes made on this phone wait here until the server has them.'**
+  String get syncOutboxBody;
+
+  /// No description provided for @syncOutboxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Outbox'**
+  String get syncOutboxTitle;
+
+  /// No description provided for @syncRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get syncRetry;
+
+  /// No description provided for @syncRetryAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry all failed'**
+  String get syncRetryAll;
+
+  /// No description provided for @syncRetrying.
+  ///
+  /// In en, this message translates to:
+  /// **'Trying again…'**
+  String get syncRetrying;
+
+  /// No description provided for @syncStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get syncStatusFailed;
+
+  /// No description provided for @syncStatusSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing'**
+  String get syncStatusSyncing;
+
+  /// No description provided for @syncStatusWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get syncStatusWaiting;
+
+  /// No description provided for @syncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get syncTitle;
+
+  /// No description provided for @syncVerbCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'new'**
+  String get syncVerbCreate;
+
+  /// No description provided for @syncVerbDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'delete'**
+  String get syncVerbDelete;
+
+  /// No description provided for @syncVerbUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'edit'**
+  String get syncVerbUpdate;
+
+  /// No description provided for @syncWaitingForNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for internet'**
+  String get syncWaitingForNetwork;
+
+  /// No description provided for @socketConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get socketConnected;
+
+  /// No description provided for @socketConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get socketConnecting;
+
+  /// No description provided for @socketOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off (signed in offline or out)'**
+  String get socketOff;
+
+  /// No description provided for @socketReconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting…'**
+  String get socketReconnecting;
+
+  /// No description provided for @socketTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live connection'**
+  String get socketTitle;
+
+  /// No description provided for @socketUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a valid session'**
+  String get socketUnauthorized;
+
+  /// No description provided for @quickLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get quickLeave;
+
+  /// No description provided for @leaveApplyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply for leave'**
+  String get leaveApplyTitle;
+
+  /// No description provided for @leaveCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Works offline too: it\'s saved on the phone and sent when you\'re back online.'**
+  String get leaveCardBody;
+
+  /// No description provided for @leaveOnlineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to your approver as soon as you submit.'**
+  String get leaveOnlineHint;
+
+  /// No description provided for @leaveOfflineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline: it\'s saved on this phone and sent by itself later.'**
+  String get leaveOfflineHint;
+
+  /// No description provided for @leaveTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave type'**
+  String get leaveTypeLabel;
+
+  /// No description provided for @leaveTypeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a type'**
+  String get leaveTypeHint;
+
+  /// No description provided for @leaveTypeIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave type ID'**
+  String get leaveTypeIdLabel;
+
+  /// No description provided for @leaveTypesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the leave types. Enter the type\'s ID, or try again.'**
+  String get leaveTypesFailed;
+
+  /// No description provided for @leaveTypeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a leave type'**
+  String get leaveTypeRequired;
+
+  /// No description provided for @leaveDatesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates'**
+  String get leaveDatesLabel;
+
+  /// No description provided for @leaveDatesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'From – to'**
+  String get leaveDatesHint;
+
+  /// No description provided for @leaveDatesRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the dates'**
+  String get leaveDatesRequired;
+
+  /// No description provided for @leaveDatesInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The end date can\'t be before the start date'**
+  String get leaveDatesInvalid;
+
+  /// No description provided for @leaveDaysValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} day(s)'**
+  String leaveDaysValue(Object count);
+
+  /// No description provided for @leaveReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get leaveReasonLabel;
+
+  /// No description provided for @leaveReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Why you need the leave'**
+  String get leaveReasonHint;
+
+  /// No description provided for @leaveReasonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a reason'**
+  String get leaveReasonRequired;
+
+  /// No description provided for @leaveNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get leaveNotesLabel;
+
+  /// No description provided for @leaveEmergencyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency contact'**
+  String get leaveEmergencyLabel;
+
+  /// No description provided for @leaveEmergencyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get leaveEmergencyHint;
+
+  /// No description provided for @leaveSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get leaveSubmit;
+
+  /// No description provided for @leaveSaveOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Save — sends when online'**
+  String get leaveSaveOffline;
+
+  /// No description provided for @leaveSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave application submitted'**
+  String get leaveSent;
+
+  /// No description provided for @leaveQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this phone. It will be sent when you\'re online.'**
+  String get leaveQueued;
+
+  /// No description provided for @leaveMyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My leaves'**
+  String get leaveMyTitle;
+
+  /// No description provided for @leaveWaitingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On this phone'**
+  String get leaveWaitingTitle;
+
+  /// No description provided for @leaveEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No leave requests yet'**
+  String get leaveEmptyTitle;
+
+  /// No description provided for @leaveEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your applications and their status show up here.'**
+  String get leaveEmptyBody;
+
+  /// No description provided for @leaveStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get leaveStatusPending;
+
+  /// No description provided for @leaveStatusApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get leaveStatusApproved;
+
+  /// No description provided for @leaveStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get leaveStatusRejected;
+
+  /// No description provided for @leaveStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get leaveStatusCancelled;
+
+  /// No description provided for @leaveStatusWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent yet'**
+  String get leaveStatusWaiting;
+
+  /// No description provided for @leaveStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not accepted'**
+  String get leaveStatusFailed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

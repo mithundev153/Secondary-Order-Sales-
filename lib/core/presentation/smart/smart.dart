@@ -141,6 +141,7 @@ export 'smart_dialog.dart';
 export 'smart_paged_list_view.dart';
 export 'smart_pressable.dart';
 export 'smart_state.dart';
+export 'smart_sync_banner.dart';
 export 'smart_text_field.dart';
 export 'smart_toast.dart';
 export 'smart_tone.dart';

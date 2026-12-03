@@ -21,10 +21,14 @@ class AuthLoading extends AuthState {
 class Authenticated extends AuthState {
   final AuthUser user;
 
-  const Authenticated(this.user);
+  /// Signed in on the phone without internet: saved data is shown and changes wait in the outbox
+  /// until the server gives a real session (then this turns false by itself).
+  final bool offline;
+
+  const Authenticated(this.user, {this.offline = false});
 
   @override
-  List<Object?> get props => [user];
+  List<Object?> get props => [user, offline];
 }
 
 /// No one is signed in. [error] is why the last sign-in failed, when it did.

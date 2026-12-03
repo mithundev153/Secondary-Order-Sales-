@@ -10,6 +10,12 @@ import 'package:job_play/core/network/retry_interceptor.dart';
 class ApiClient {
   final Dio dio;
 
+  late final RequestInterceptor _auth;
+
+  /// The access token to sign something that is not a Dio request with (the socket handshake) —
+  /// refreshed first when it is about to expire, through the same single refresh as requests.
+  Future<String?> accessToken() => _auth.accessToken();
+
   ApiClient({
     required this.dio,
     required TokenStore tokenStore,
@@ -18,14 +24,15 @@ class ApiClient {
     required Future<void> Function() onSessionExpired,
     required DeviceHeaderInterceptor deviceHeaderInterceptor,
   }) {
+    _auth = RequestInterceptor(
+      tokenStore: tokenStore,
+      authApi: authApi,
+      mainDio: mainDio,
+      onSessionExpired: onSessionExpired,
+    );
     dio.interceptors.addAll([
       deviceHeaderInterceptor,
-      RequestInterceptor(
-        tokenStore: tokenStore,
-        authApi: authApi,
-        mainDio: mainDio,
-        onSessionExpired: onSessionExpired,
-      ),
+      _auth,
       RetryInterceptor(dio: dio),
       ErrorInterceptor(),
       RedactedLogInterceptor(enableRedaction: true),

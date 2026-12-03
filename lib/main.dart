@@ -4,14 +4,18 @@ import 'dart:developer' as developer;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:job_play/app.dart';
 import 'package:job_play/core/common/device/device_info_service.dart';
 import 'package:job_play/core/common/device/network_ip_service.dart';
 import 'package:job_play/core/common/device/public_ip_service.dart';
 import 'package:job_play/core/di/service_locator.dart' as di;
 import 'package:job_play/core/network/environment.dart';
+import 'package:job_play/core/offline/sync/sync_engine.dart';
 import 'package:job_play/core/presentation/smart/app_error_view.dart';
-import 'package:hive_flutter/hive_flutter.dart';
+import 'package:job_play/core/socket/socket_session.dart';
+import 'package:job_play/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:job_play/features/auth/presentation/bloc/auth_state.dart';
 
 /// Which server the app talks to. Switch it at build time:
 /// `flutter run --dart-define=ENV=production` (production, uat, qa, development, local).
@@ -35,6 +39,12 @@ Future<void> main() async {
   await di.sl<NetworkIpService>().init();
   // The public IP lookup is never waited on; requests go out without it until it lands.
   unawaited(di.sl<PublicIpService>().init());
+
+  // Sends the changes made offline whenever the phone is online (see OFFLINE.md).
+  unawaited(di.sl<SyncEngine>().start());
+
+  // The live connection: up while a real (online) session is open, down otherwise (see SOCKET.md).
+  di.sl<SocketSession>().bind(di.sl<AuthBloc>().stream.map((state) => state is Authenticated && !state.offline));
 
   runApp(const App());
 }

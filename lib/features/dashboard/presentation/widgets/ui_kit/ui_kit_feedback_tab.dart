@@ -3,7 +3,7 @@ import 'package:job_play/core/presentation/smart/smart.dart';
 import 'package:job_play/core/utils/ui_spacing.dart';
 import 'package:job_play/features/dashboard/presentation/widgets/ui_kit/ui_kit_section.dart';
 
-/// The common dialogs, snackbars and brand images.
+/// The sync banner, the common dialogs, snackbars and brand images.
 class UiKitFeedbackTab extends StatelessWidget {
   const UiKitFeedbackTab({super.key});
 
@@ -12,6 +12,10 @@ class UiKitFeedbackTab extends StatelessWidget {
     // Block bodies, so the buttons don't spin while a dialog is open.
     return UiKitList(
       children: [
+        const UiKitSection('Offline & sync'),
+        const UiKitDemo('SmartSyncBanner · offline', child: SmartSyncBanner(offline: true, pending: 3)),
+        const UiKitDemo('SmartSyncBanner · syncing', child: SmartSyncBanner(offline: false, pending: 3, syncing: true)),
+        UiKitDemo('SmartSyncBanner · failed', child: SmartSyncBanner(offline: false, failed: 2, onTap: () {})),
         const UiKitSection('Dialogs'),
         UiKitDemo(
           'ConfirmActionDialog.show',

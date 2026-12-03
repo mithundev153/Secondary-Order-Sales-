@@ -14,4 +14,10 @@ class Env {
   static const apiUrlQa = String.fromEnvironment('API_URL_QA', defaultValue: 'http://117.58.241.73:8070');
   static const apiUrlDev = String.fromEnvironment('API_URL_DEV', defaultValue: 'http://117.58.241.73:8070');
   static const apiUrlLocal = String.fromEnvironment('API_URL_LOCAL', defaultValue: 'http://10.0.2.2:8070');
+
+  /// The Socket.IO server. Empty: the same host as the API (`--dart-define=SOCKET_URL=http://…`).
+  static const socketUrl = String.fromEnvironment('SOCKET_URL');
+
+  /// The Socket.IO path on that server.
+  static const socketPath = String.fromEnvironment('SOCKET_PATH', defaultValue: '/socket.io');
 }

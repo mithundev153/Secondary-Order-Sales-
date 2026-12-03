@@ -219,5 +219,174 @@
   "loginFeatureDeliveries": "Deliveries",
   "drawerSettings": "Settings",
   "drawerDeveloper": "Developer",
-  "logoutHint": "Sign out of this device"
+  "logoutHint": "Sign out of this device",
+  "errorOfflineNoData": "You're offline, and this hasn't been saved on this phone yet. Connect once to load it.",
+  "homeSummaryEmpty": "Nothing to show yet.",
+  "homeSummaryError": "Couldn't load the summary",
+  "homeSummarySavedAt": "Saved on this phone · {time}",
+  "@homeSummarySavedAt": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeSummaryTitle": "Summary",
+  "homeSummaryUpdatedAt": "Updated {time}",
+  "@homeSummaryUpdatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "logoutUnsyncedMessage": "{count} changes haven't reached the server yet. Logging out deletes them from this phone.",
+  "@logoutUnsyncedMessage": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "offlineBannerBody": "You can keep working. What was saved on this phone is shown.",
+  "offlineBannerPending": "{count} changes saved on this phone. They'll sync when you're back online.",
+  "@offlineBannerPending": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "offlineBannerTitle": "You're offline",
+  "offlineLoginExpired": "No internet, and your last online sign-in was over 30 days ago. Connect to sign in.",
+  "offlineLoginLocked": "Too many wrong passwords. Connect to the internet to sign in.",
+  "offlineLoginSuccess": "Signed in offline. Your work will sync once you're back online.",
+  "offlineLoginUnavailable": "No internet. Sign in online once on this phone, then you can sign in without internet.",
+  "offlineLoginWrongPassword": "Wrong password. (No internet, so it was checked on this phone.)",
+  "offlineSessionResumed": "Back online. You're fully signed in.",
+  "syncAttempts": "tried {count}×",
+  "@syncAttempts": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "syncBannerFailed": "{count} changes couldn't sync",
+  "@syncBannerFailed": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "syncBannerFailedBody": "Tap to see why and try again.",
+  "syncBannerSyncing": "Syncing {count} changes…",
+  "@syncBannerSyncing": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "syncBannerSyncingBody": "Sending what you did offline to the server.",
+  "syncChangesTitle": "Changes ({count})",
+  "@syncChangesTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "syncDiscard": "Discard",
+  "syncDiscardMessage": "It never reached the server and will be removed from this phone.",
+  "syncDiscardTitle": "Discard this change?",
+  "syncDiscarded": "Change discarded",
+  "syncEmptyBody": "Everything you did is on the server. Changes made offline wait here until they sync.",
+  "syncEmptyTitle": "All caught up",
+  "syncErrorBlocked": "Waiting on an earlier change that couldn't sync.",
+  "syncErrorMissingId": "The record this belongs to was never created on the server.",
+  "syncErrorRejected": "The server didn't accept this change.",
+  "syncHintClear": "Everything is on the server",
+  "syncHintFailed": "{count} couldn't sync",
+  "@syncHintFailed": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "syncHintPending": "{count} waiting to sync",
+  "@syncHintPending": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "syncLastSynced": "Last synced {time}",
+  "@syncLastSynced": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "syncNeverSynced": "Not synced yet",
+  "syncNow": "Sync now",
+  "syncOutboxBody": "Changes made on this phone wait here until the server has them.",
+  "syncOutboxTitle": "Outbox",
+  "syncRetry": "Try again",
+  "syncRetryAll": "Retry all failed",
+  "syncRetrying": "Trying again…",
+  "syncStatusFailed": "Failed",
+  "syncStatusSyncing": "Syncing",
+  "syncStatusWaiting": "Waiting",
+  "syncTitle": "Sync",
+  "syncVerbCreate": "new",
+  "syncVerbDelete": "delete",
+  "syncVerbUpdate": "edit",
+  "syncWaitingForNetwork": "Waiting for internet",
+  "socketConnected": "Connected",
+  "socketConnecting": "Connecting…",
+  "socketOff": "Off (signed in offline or out)",
+  "socketReconnecting": "Reconnecting…",
+  "socketTitle": "Live connection",
+  "socketUnauthorized": "Waiting for a valid session",
+  "quickLeave": "Leave",
+  "leaveApplyTitle": "Apply for leave",
+  "leaveCardBody": "Works offline too: it's saved on the phone and sent when you're back online.",
+  "leaveOnlineHint": "Sent to your approver as soon as you submit.",
+  "leaveOfflineHint": "You're offline: it's saved on this phone and sent by itself later.",
+  "leaveTypeLabel": "Leave type",
+  "leaveTypeHint": "Choose a type",
+  "leaveTypeIdLabel": "Leave type ID",
+  "leaveTypesFailed": "Couldn't load the leave types. Enter the type's ID, or try again.",
+  "leaveTypeRequired": "Choose a leave type",
+  "leaveDatesLabel": "Dates",
+  "leaveDatesHint": "From – to",
+  "leaveDatesRequired": "Pick the dates",
+  "leaveDatesInvalid": "The end date can't be before the start date",
+  "leaveDaysValue": "{count} day(s)",
+  "@leaveDaysValue": {"placeholders": {"count": {"type": "Object"}}},
+  "leaveReasonLabel": "Reason",
+  "leaveReasonHint": "Why you need the leave",
+  "leaveReasonRequired": "Write a reason",
+  "leaveNotesLabel": "Notes",
+  "leaveEmergencyLabel": "Emergency contact",
+  "leaveEmergencyHint": "Phone number",
+  "leaveSubmit": "Submit",
+  "leaveSaveOffline": "Save — sends when online",
+  "leaveSent": "Leave application submitted",
+  "leaveQueued": "Saved on this phone. It will be sent when you're online.",
+  "leaveMyTitle": "My leaves",
+  "leaveWaitingTitle": "On this phone",
+  "leaveEmptyTitle": "No leave requests yet",
+  "leaveEmptyBody": "Your applications and their status show up here.",
+  "leaveStatusPending": "Pending",
+  "leaveStatusApproved": "Approved",
+  "leaveStatusRejected": "Rejected",
+  "leaveStatusCancelled": "Cancelled",
+  "leaveStatusWaiting": "Not sent yet",
+  "leaveStatusFailed": "Not accepted"
 }
