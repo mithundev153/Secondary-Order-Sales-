@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
 
 /// An accent colour and the shades the v2 dashboard derives from it, following the design:
 /// an opaque [soft] tint for tile and pill fills, a darker [ink] for text on that tint, a

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/presentation/smart/smart.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
-import 'package:job_play/features/auth/domain/entities/auth_user.dart';
-import 'package:job_play/l10n/app_localizations.dart';
+import 'package:secondary_sales/core/presentation/smart/smart.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/features/auth/domain/entities/auth_user.dart';
+import 'package:secondary_sales/l10n/app_localizations.dart';
 
 /// Who is signed in: login, role and phone, as the login API returned them.
 class DashboardAccountCard extends StatelessWidget {

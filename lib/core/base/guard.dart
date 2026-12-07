@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
-import 'package:job_play/core/error/api_failure.dart';
-import 'package:job_play/core/error/exceptions.dart';
-import 'package:job_play/core/error/failures.dart';
+import 'package:secondary_sales/core/error/api_failure.dart';
+import 'package:secondary_sales/core/error/exceptions.dart';
+import 'package:secondary_sales/core/error/failures.dart';
 
 /// Runs [action] and returns its result as a [Right], or the [Failure] its exception stands for
 /// as a [Left] — the try/catch every repository method would otherwise repeat.

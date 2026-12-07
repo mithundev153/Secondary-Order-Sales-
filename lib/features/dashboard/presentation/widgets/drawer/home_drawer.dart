@@ -1,43 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:primary_order/core/common/localization/language_drawer_action.dart';
-import 'package:primary_order/core/network/environment.dart';
-import 'package:primary_order/core/offline/sync/sync_cubit.dart';
-import 'package:primary_order/core/presentation/smart/smart.dart';
-import 'package:primary_order/core/routes/app_routes.dart';
-import 'package:primary_order/core/socket/socket_client.dart';
-import 'package:primary_order/core/socket/socket_cubit.dart';
-import 'package:primary_order/core/utils/asset_icons.dart';
-import 'package:primary_order/features/auth/domain/entities/auth_user.dart';
-import 'package:primary_order/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:primary_order/features/dashboard/presentation/cubit/dashboard_tab_cubit.dart';
-import 'package:primary_order/features/dashboard/presentation/dashboard_actions.dart';
-import 'package:primary_order/features/primary_order/presentation/cubit/primary_orders_cubit.dart';
-import 'package:primary_order/l10n/app_localizations.dart';
+import 'package:secondary_sales/core/common/localization/language_drawer_action.dart';
+import 'package:secondary_sales/core/offline/sync/sync_cubit.dart';
+import 'package:secondary_sales/core/presentation/smart/smart.dart';
+import 'package:secondary_sales/core/routes/app_routes.dart';
+import 'package:secondary_sales/core/utils/asset_icons.dart';
+import 'package:secondary_sales/features/auth/domain/entities/auth_user.dart';
+import 'package:secondary_sales/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:secondary_sales/features/dashboard/presentation/cubit/dashboard_tab_cubit.dart';
+import 'package:secondary_sales/features/dashboard/presentation/dashboard_actions.dart';
+import 'package:secondary_sales/features/secondary_order/presentation/cubit/secondary_orders_cubit.dart';
+import 'package:secondary_sales/l10n/app_localizations.dart';
 
 /// The main screen's side menu: who is signed in, Settings (sync, language), Developer (UI kit,
-/// live connection — not in production), Primary order, and log out at the bottom.
+/// live connection — not in production), Secondary order, and log out at the bottom.
 class HomeDrawer extends StatelessWidget {
   final AuthUser user;
 
   const HomeDrawer({super.key, required this.user});
 
-  static (String, DashboardTone) _socketLabel(AppLocalizations l, SocketStatus status) => switch (status) {
-    SocketStatus.connected => (l.socketConnected, DashboardTone.success),
-    SocketStatus.connecting => (l.socketConnecting, DashboardTone.info),
-    SocketStatus.reconnecting => (l.socketReconnecting, DashboardTone.warning),
-    SocketStatus.unauthorized => (l.socketUnauthorized, DashboardTone.danger),
-    SocketStatus.off => (l.socketOff, DashboardTone.warning),
-  };
-
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final sync = context.watch<SyncCubit>().state;
-    final (socketText, socketTone) = _socketLabel(l, context.watch<SocketCubit>().state);
 
     // Read now: the menu's own context is gone once it has closed.
-    final orders = context.read<PrimaryOrdersCubit>();
+    final orders = context.read<SecondaryOrdersCubit>();
     final tabs = context.read<DashboardTabCubit>();
     final auth = context.read<AuthBloc>();
 
@@ -73,44 +61,38 @@ class HomeDrawer extends StatelessWidget {
             LanguageDrawerAction.of(context),
           ],
         ),
-        if (!EnvironmentConfig.isProd)
-          DashboardDrawerSection(
-            title: l.drawerDeveloper,
-            actions: [
-              DashboardDrawerAction(
-                icon: AssetIcons.layers,
-                tone: DashboardTone.info,
-                label: l.uiKitTitle,
-                subtitle: l.uiKitHint,
-                onTap: () => DashboardDrawer.push(context, AppRoutes.uiKit),
-              ),
-              DashboardDrawerAction(
-                icon: AssetIcons.bell,
-                tone: socketTone,
-                label: l.socketTitle,
-                subtitle: socketText,
-                // Tap: try to reconnect now.
-                onTap: () => context.read<SocketCubit>().retryNow(),
-              ),
-            ],
-          ),
-        // Right above log out: primary order.
+        // Smart UI kit — kept for later. To show it again, uncomment this and import
+        // 'package:secondary_sales/core/network/environment.dart'.
+        // if (!EnvironmentConfig.isProd)
+        //   DashboardDrawerSection(
+        //     title: l.drawerDeveloper,
+        //     actions: [
+        //       DashboardDrawerAction(
+        //         icon: AssetIcons.layers,
+        //         tone: DashboardTone.info,
+        //         label: l.uiKitTitle,
+        //         subtitle: l.uiKitHint,
+        //         onTap: () => DashboardDrawer.push(context, AppRoutes.uiKit),
+        //       ),
+        //     ],
+        //   ),
+        // Right above log out: secondary order.
         DashboardDrawerSection(
-          title: l.drawerPrimaryOrder,
+          title: l.drawerSecondaryOrder,
           actions: [
             DashboardDrawerAction(
               icon: AssetIcons.shoppingCart,
               tone: DashboardTone.brand,
-              label: l.poNewTitle,
-              subtitle: l.poNewHint,
+              label: l.soNewTitle,
+              subtitle: l.soNewHint,
               onTap: () =>
                   DashboardDrawer.closeThen(context, (page) => DashboardActions.newOrder(Navigator.of(page), orders)),
             ),
             DashboardDrawerAction(
               icon: AssetIcons.receipt,
               tone: DashboardTone.info,
-              label: l.poOrdersTitle,
-              subtitle: l.poOrdersHint,
+              label: l.soOrdersTitle,
+              subtitle: l.soOrdersHint,
               // The Orders tab is right here.
               onTap: () => DashboardDrawer.closeThen(context, (_) => DashboardActions.showOrders(tabs, orders)),
             ),

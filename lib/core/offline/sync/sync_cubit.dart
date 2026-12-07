@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:job_play/core/offline/database/app_database.dart';
-import 'package:job_play/core/offline/sync/sync_engine.dart';
-import 'package:job_play/core/offline/sync/sync_queue.dart';
+import 'package:secondary_sales/core/offline/database/app_database.dart';
+import 'package:secondary_sales/core/offline/sync/sync_engine.dart';
+import 'package:secondary_sales/core/offline/sync/sync_queue.dart';
 
 /// The outbox at a glance, for the banner, the drawer and the Sync page.
 class SyncState extends Equatable {

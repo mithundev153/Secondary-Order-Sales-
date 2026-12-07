@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:job_play/core/base/paged_cubit.dart';
-import 'package:job_play/core/error/error_text.dart';
-import 'package:job_play/core/presentation/smart/smart_button.dart';
-import 'package:job_play/core/presentation/smart/smart_state.dart';
-import 'package:job_play/core/presentation/smart/smart_toast.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
-import 'package:job_play/l10n/app_localizations.dart';
+import 'package:secondary_sales/core/base/paged_cubit.dart';
+import 'package:secondary_sales/core/error/error_text.dart';
+import 'package:secondary_sales/core/presentation/smart/smart_button.dart';
+import 'package:secondary_sales/core/presentation/smart/smart_state.dart';
+import 'package:secondary_sales/core/presentation/smart/smart_toast.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/l10n/app_localizations.dart';
 
 /// A whole paged list from a [PagedCubit]: skeletons on the first load, the error with a retry, an
 /// empty state, pull to refresh (a failed refresh keeps the list and shows a toast), and the next

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/utils/asset_images.dart';
+import 'package:secondary_sales/core/utils/asset_images.dart';
 
 /// The brand mark as a faint watermark on a gradient header, bleeding off its top-right corner
 /// behind the content. Fills its parent and takes no space of its own, so a header lays out exactly

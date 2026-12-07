@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/presentation/smart/buttons/button_token.dart';
-import 'package:job_play/core/presentation/smart/buttons/primary_button_widget.dart';
-import 'package:job_play/core/presentation/smart/detail/detail_sticky_footer.dart';
-import 'package:job_play/core/presentation/smart/texts/bodys.dart';
-import 'package:job_play/core/presentation/smart/texts/headline.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/core/presentation/smart/buttons/button_token.dart';
+import 'package:secondary_sales/core/presentation/smart/buttons/primary_button_widget.dart';
+import 'package:secondary_sales/core/presentation/smart/detail/detail_sticky_footer.dart';
+import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
+import 'package:secondary_sales/core/presentation/smart/texts/headline.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
 
 /// The bar pinned under an order being reviewed: what it comes to beside the button that submits
 /// it, with an optional [notice] above them, such as a `DetailFooterNote` of what submitting asks

@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_motion.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_motion.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
 
 /// Fades its child in while lifting it into place, staggered by [index] so a group of cards
 /// arrives as a cascade.

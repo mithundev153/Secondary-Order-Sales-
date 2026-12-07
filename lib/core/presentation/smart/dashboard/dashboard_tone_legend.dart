@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_tone.dart';
-import 'package:job_play/core/presentation/smart/texts/bodys.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_tone.dart';
+import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
 
 /// What a card's tile colours mean: each tone's swatch beside its group name, e.g. "VALUE ·
 /// REACH · DEPTH". Decorative — each tile says what it is — so screen readers skip it.

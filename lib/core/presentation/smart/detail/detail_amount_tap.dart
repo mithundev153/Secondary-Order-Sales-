@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_amount_tooltip.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_amount_tooltip.dart';
 
 /// Makes a figure written short — "৳ 1.02 Cr", "− ৳ 2.21 L" — tappable, popping the amount tooltip
 /// with [amount] in full, counting up.

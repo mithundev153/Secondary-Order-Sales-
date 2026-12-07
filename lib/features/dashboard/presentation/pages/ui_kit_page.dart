@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/presentation/smart/smart.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/features/dashboard/presentation/widgets/ui_kit/ui_kit_cards_tab.dart';
-import 'package:job_play/features/dashboard/presentation/widgets/ui_kit/ui_kit_dashboard_tab.dart';
-import 'package:job_play/features/dashboard/presentation/widgets/ui_kit/ui_kit_depth_tab.dart';
-import 'package:job_play/features/dashboard/presentation/widgets/ui_kit/ui_kit_detail_tab.dart';
-import 'package:job_play/features/dashboard/presentation/widgets/ui_kit/ui_kit_feedback_tab.dart';
-import 'package:job_play/features/dashboard/presentation/widgets/ui_kit/ui_kit_inputs_tab.dart';
-import 'package:job_play/features/dashboard/presentation/widgets/ui_kit/ui_kit_smart_tab.dart';
+import 'package:secondary_sales/core/presentation/smart/smart.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/features/dashboard/presentation/widgets/ui_kit/ui_kit_cards_tab.dart';
+import 'package:secondary_sales/features/dashboard/presentation/widgets/ui_kit/ui_kit_dashboard_tab.dart';
+import 'package:secondary_sales/features/dashboard/presentation/widgets/ui_kit/ui_kit_depth_tab.dart';
+import 'package:secondary_sales/features/dashboard/presentation/widgets/ui_kit/ui_kit_detail_tab.dart';
+import 'package:secondary_sales/features/dashboard/presentation/widgets/ui_kit/ui_kit_feedback_tab.dart';
+import 'package:secondary_sales/features/dashboard/presentation/widgets/ui_kit/ui_kit_inputs_tab.dart';
+import 'package:secondary_sales/features/dashboard/presentation/widgets/ui_kit/ui_kit_smart_tab.dart';
 
 /// The whole UI kit (`core/presentation/smart/`) live, one tab per group, each widget under its
 /// class name so it is easy to find and copy. Developers only (the drawer hides it in production),

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:job_play/core/presentation/smart/smart_button.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/core/presentation/smart/smart_button.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
 
 /// A clean white app bar: a rounded back button (only when there is somewhere to go back to), a
 /// title with an optional subtitle under it, and [actions] — usually [SmartIconButton]s. A hairline

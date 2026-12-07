@@ -1,9 +1,9 @@
-import 'package:job_play/core/base/base_remote_data_source.dart';
-import 'package:job_play/core/error/exceptions.dart';
-import 'package:job_play/core/network/api_client.dart';
-import 'package:job_play/core/network/api_endpoints.dart';
-import 'package:job_play/core/utils/json_parser.dart';
-import 'package:job_play/features/auth/data/models/login_response_model.dart';
+import 'package:secondary_sales/core/base/base_remote_data_source.dart';
+import 'package:secondary_sales/core/error/exceptions.dart';
+import 'package:secondary_sales/core/network/api_client.dart';
+import 'package:secondary_sales/core/network/api_endpoints.dart';
+import 'package:secondary_sales/core/utils/json_parser.dart';
+import 'package:secondary_sales/features/auth/data/models/login_response_model.dart';
 
 abstract class AuthRemoteDataSource {
   Future<LoginResponseModel> signIn({required String username, required String password});

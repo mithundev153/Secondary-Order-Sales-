@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
-import 'package:job_play/core/error/failures.dart';
-import 'package:job_play/features/auth/domain/entities/auth_user.dart';
+import 'package:secondary_sales/core/error/failures.dart';
+import 'package:secondary_sales/features/auth/domain/entities/auth_user.dart';
 
 abstract class AuthRepository {
   /// Signs in and keeps the session (tokens and user) on the phone. Without internet, the last

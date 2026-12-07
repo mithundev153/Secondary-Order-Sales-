@@ -1,5 +1,5 @@
-import 'package:job_play/core/common/domain/entities/document_report.dart';
-import 'package:job_play/core/utils/json_parser.dart';
+import 'package:secondary_sales/core/common/domain/entities/document_report.dart';
+import 'package:secondary_sales/core/utils/json_parser.dart';
 
 /// One entry of a record's `reports`, as every feature's detail response sends it:
 /// `{type, name, filename, url}`.

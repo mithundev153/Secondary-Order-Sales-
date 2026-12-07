@@ -1,21 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
-import 'package:primary_order/core/error/error_text.dart';
-import 'package:primary_order/core/presentation/smart/smart.dart';
-import 'package:primary_order/core/routes/app_routes.dart';
-import 'package:primary_order/core/theme/app_colors.dart';
-import 'package:primary_order/core/utils/ui_spacing.dart';
-import 'package:primary_order/features/secondary_order/domain/entities/secondary_order_entities.dart';
-import 'package:primary_order/features/secondary_order/domain/pricing/so_pricing.dart';
-import 'package:primary_order/features/secondary_order/presentation/cubit/so_cart_cubit.dart';
-import 'package:primary_order/features/secondary_order/presentation/pages/so_outlet_picker_page.dart';
-import 'package:primary_order/features/secondary_order/presentation/widgets/so_widgets.dart';
-import 'package:primary_order/l10n/app_localizations.dart';
+import 'package:secondary_sales/core/error/error_text.dart';
+import 'package:secondary_sales/core/presentation/smart/smart.dart';
+import 'package:secondary_sales/core/routes/app_routes.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/asset_icons.dart';
+import 'package:secondary_sales/core/utils/date_time_helper.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:secondary_sales/features/auth/presentation/bloc/auth_state.dart';
+import 'package:secondary_sales/features/secondary_order/domain/entities/secondary_order_entities.dart';
+import 'package:secondary_sales/features/secondary_order/domain/pricing/so_pricing.dart';
+import 'package:secondary_sales/features/secondary_order/presentation/cubit/so_cart_cubit.dart';
+import 'package:secondary_sales/features/secondary_order/presentation/widgets/so_widgets.dart';
+import 'package:secondary_sales/l10n/app_localizations.dart';
 
-/// New order, step 3: the whole order before it goes — the outlet, what it comes to, each line
-/// with its offer (still editable), the invoice offer, how it is paid, when to deliver, a note —
-/// and Submit. Shares the products page's cubit.
+/// The last step before a secondary order is submitted, in the detail design: the gradient header
+/// with what the order comes to and the outlet, then the items — each line's offer discount, its
+/// free goods after it — payment and delivery, the payment summary, a note for the distributor,
+/// who is involved and the order's dates, with the submit button pinned to the bottom.
+///
+/// Shares the products page's [SoCartCubit]; "Edit" goes back to it.
 class SoReviewPage extends StatefulWidget {
   const SoReviewPage({super.key});
 
@@ -24,17 +29,10 @@ class SoReviewPage extends StatefulWidget {
 }
 
 class _SoReviewPageState extends State<SoReviewPage> {
-  late final _note = TextEditingController(text: context.read<SoCartCubit>().state.note);
+  static const int _noteMaxLength = 300;
 
-  /// Set while submitting, so the emptied cart of a sent order doesn't close this page under the
-  /// success page.
+  /// Set while a submit is on its way, so a second tap does nothing.
   bool _sending = false;
-
-  @override
-  void dispose() {
-    _note.dispose();
-    super.dispose();
-  }
 
   Future<void> _pickDate(SoCartState state) async {
     final today = DateUtils.dateOnly(DateTime.now());
@@ -48,33 +46,26 @@ class _SoReviewPageState extends State<SoReviewPage> {
   }
 
   Future<void> _submit(SoCartState state) async {
+    if (_sending) return;
     final l = AppLocalizations.of(context)!;
     final cubit = context.read<SoCartCubit>();
     final navigator = Navigator.of(context);
 
     if (state.overStock.isNotEmpty) {
-      SmartToast.error(context, l.soOverStockSubmit(state.overStock.first.product.name));
+      AppSnackBar.showWarning(
+        context: context,
+        message: l.soOverStockSubmit(state.overStock.map((line) => line.product.name).join(', ')),
+      );
       return;
     }
 
-    final sure = await SmartDialog.confirm(
-      context: context,
-      icon: Icons.send_rounded,
-      title: l.soConfirmTitle,
-      message: l.soConfirmMessage(state.outlet.name, state.lineCount, money(state.pricing.net)),
-      confirmText: l.soConfirmSubmit,
-      cancelText: l.soBackToEdit,
-    );
-    if (!(sure ?? false)) return;
-
-    cubit.setNote(_note.text);
     _sending = true;
     final order = await cubit.submit();
+    _sending = false;
     if (!mounted) return;
     if (order == null) {
-      _sending = false;
       final failure = cubit.state.submitFailure;
-      SmartToast.error(context, failure == null ? l.somethingWentWrong : ErrorText.ofFailure(l, failure));
+      await AppErrorDialog.show(context: context, message: failure == null ? null : ErrorText.ofFailure(l, failure));
       return;
     }
     navigator.pushNamedAndRemoveUntil(
@@ -86,413 +77,337 @@ class _SoReviewPageState extends State<SoReviewPage> {
 
   @override
   Widget build(BuildContext context) {
+    return BlocBuilder<SoCartCubit, SoCartState>(
+      // The note field keeps its own text; a keystroke need not rebuild every card.
+      buildWhen: (previous, current) => previous.copyWith(note: '') != current.copyWith(note: ''),
+      builder: (context, state) => _page(context, state),
+    );
+  }
+
+  Widget _page(BuildContext context, SoCartState state) {
     final l = AppLocalizations.of(context)!;
-    final text = Theme.of(context).textTheme;
+    final pricing = state.pricing;
+    final outlet = state.outlet;
+    final now = DateTime.now();
+    final auth = context.read<AuthBloc>().state;
+    final user = auth is Authenticated ? auth.user : null;
+    final hasOffer = pricing.discount > 0 || pricing.freePieces > 0;
 
-    return BlocConsumer<SoCartCubit, SoCartState>(
-      // Every line removed: nothing to review.
-      listenWhen: (previous, current) => previous.cart.isNotEmpty && current.cart.isEmpty && !_sending,
-      listener: (context, _) => Navigator.of(context).maybePop(),
-      builder: (context, state) {
-        final cubit = context.read<SoCartCubit>();
-        final pricing = state.pricing;
-        final next = pricing.nextInvoiceOffer;
-
-        return Scaffold(
-          backgroundColor: AppColors.bg,
-          appBar: SmartAppBar(title: l.soReviewTitle, subtitle: l.soStepReview),
-          body: ListView(
-            padding: EdgeInsets.fromLTRB(
-              UISpace.paddingM,
-              UISpace.space4,
-              UISpace.paddingM,
-              MediaQuery.paddingOf(context).bottom + UISpace.space8,
+    return DetailHeroScaffold(
+      bar: (layout) => DetailHeroBar(
+        title: l.soReviewTitle,
+        subtitle: l.soNewTitle,
+        gutter: layout.gutter,
+        maxContentWidth: layout.maxContentWidth,
+        onBack: () => Navigator.of(context).maybePop(),
+        actionIcon: AssetIcons.pencil,
+        actionLabel: l.soEditItems,
+        onAction: () => Navigator.of(context).maybePop(),
+      ),
+      hero: (layout) => DetailHero(
+        overlap: layout.overlap,
+        gutter: layout.gutter,
+        maxContentWidth: layout.maxContentWidth,
+        chips: [
+          DetailHeroChip(label: l.soNotSubmitted, icon: AssetIcons.pencil, fill: AppColors.bgMuted, ink: AppColors.fgSoft),
+          if (hasOffer)
+            DetailHeroChip(
+              label: l.soOfferApplied,
+              icon: AssetIcons.gift,
+              fill: AppColors.warning50,
+              ink: AppColors.warning700,
             ),
-            children: [
-              _ReviewHero(pricing: pricing, lineCount: state.lineCount, totalQty: state.totalQty),
-              const SizedBox(height: UISpace.space4),
-              SoOutletCard(outlet: state.outlet),
-              if (next != null) ...[
-                const SizedBox(height: UISpace.space3),
-                _Note(
-                  icon: Icons.card_giftcard_rounded,
-                  message: l.soNextOffer(money(next.minAmount - (pricing.gross - pricing.lineDiscount)), qtyText(next.percent)),
-                ),
-              ],
-              if (state.overStock.isNotEmpty) ...[
-                const SizedBox(height: UISpace.space3),
-                _Note(icon: Icons.warning_amber_rounded, message: l.soOverStockNote(state.overStock.length), danger: true),
-              ],
-              const SizedBox(height: UISpace.space5),
-              SmartCard(
-                icon: Icons.list_alt_rounded,
-                title: l.soLinesTitle,
-                subtitle: l.soCartSummary(state.lineCount, qtyText(state.totalQty)),
-                action: l.soAddMore,
-                onAction: () => Navigator.of(context).maybePop(),
-                padding: const EdgeInsets.fromLTRB(UISpace.paddingM, UISpace.paddingM, UISpace.paddingM, UISpace.space2),
-                child: Column(
-                  children: [
-                    for (final (i, priced) in pricing.lines.indexed)
-                      _LineTile(
-                        priced: priced,
-                        divider: i < pricing.lines.length - 1,
-                        onQty: (qty) => cubit.setQty(priced.line.product, qty),
-                        onRemove: () => cubit.remove(priced.line.product.id),
-                      ),
-                  ],
-                ),
+        ],
+        amount: DetailHeroAmount(label: l.soNetPayable, amount: pricing.net, format: money, date: now),
+        breakdown: DetailHeroBreakdown(
+          figures: [
+            DetailHeroFigure(label: l.soGross, value: money(pricing.gross)),
+            if (pricing.discount > 0) DetailHeroFigure(label: l.soDiscountTotal, value: '− ${money(pricing.discount)}'),
+          ],
+        ),
+        party: DetailHeroPartyCard(
+          icon: AssetIcons.store,
+          name: outlet.name,
+          subtitle: [outlet.code, outlet.market].where((part) => part.isNotEmpty).join(' · '),
+        ),
+      ),
+      cards: [
+        KeyedSubtree(key: const ValueKey('items'), child: _ItemsCard(pricing: pricing)),
+        KeyedSubtree(
+          key: const ValueKey('payment'),
+          child: _PaymentCard(state: state, onPickDate: () => _pickDate(state)),
+        ),
+        KeyedSubtree(key: const ValueKey('summary'), child: _SummaryCard(pricing: pricing)),
+        DetailNoteInputCard(
+          key: const ValueKey('note'),
+          title: l.soNoteTitle,
+          badge: l.soOptional,
+          hintText: l.soNoteHint,
+          initialValue: state.note,
+          maxLength: _noteMaxLength,
+          onChanged: context.read<SoCartCubit>().setNote,
+        ),
+        DetailContactsCard(
+          key: const ValueKey('contacts'),
+          title: l.soOutletAndTeam,
+          rows: [
+            if (outlet.owner.isNotEmpty)
+              DetailContactRow(
+                avatar: DetailInitialsAvatar(name: outlet.owner),
+                label: l.soOwner,
+                value: outlet.owner,
               ),
-              const SizedBox(height: UISpace.space4),
-              SmartCard(
-                icon: Icons.payments_outlined,
-                iconTone: SmartTone.info,
-                title: l.soPaymentTitle,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        for (final (i, payment) in PaymentType.values.indexed) ...[
-                          if (i > 0) const SizedBox(width: UISpace.space2),
-                          Expanded(
-                            child: _Choice(
-                              icon: payment == PaymentType.cash ? Icons.payments_rounded : Icons.credit_score_rounded,
-                              label: paymentLabel(l, payment),
-                              selected: state.payment == payment,
-                              onTap: () => cubit.setPayment(payment),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    if (state.payment == PaymentType.credit && state.outlet.due > 0) ...[
-                      const SizedBox(height: UISpace.space3),
-                      Text(
-                        l.soCreditDueNote(money(state.outlet.due)),
-                        style: text.bodySmall?.copyWith(color: AppColors.danger),
-                      ),
-                    ],
-                    const SizedBox(height: UISpace.space4),
-                    SmartPressable(
-                      onTap: () => _pickDate(state),
-                      child: Container(
-                        padding: const EdgeInsets.all(UISpace.space3),
-                        decoration: BoxDecoration(
-                          gradient: Smart3D.inset(AppColors.bgMuted),
-                          borderRadius: UIRadius.lg,
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.local_shipping_outlined, color: AppColors.primary),
-                            const SizedBox(width: UISpace.space3),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(l.soDeliveryDate, style: text.labelSmall?.copyWith(color: AppColors.fgMuted)),
-                                  Text(
-                                    DateFormat.yMMMMEEEEd(l.localeName).format(state.deliveryDate),
-                                    style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: AppColors.fgDefault),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const Icon(Icons.edit_calendar_rounded, color: AppColors.fgMuted),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
+            if (outlet.phone.isNotEmpty)
+              DetailContactRow(
+                avatar: const DetailIconAvatar(icon: AssetIcons.phone, fill: AppColors.brand50, ink: AppColors.primary),
+                label: l.soOutletPhone,
+                value: outlet.phone,
+              ),
+            if (DetailContactsCard.oneLine(outlet.address).isNotEmpty)
+              DetailContactRow(
+                avatar: const DetailIconAvatar(icon: AssetIcons.mapPin, fill: AppColors.bgMuted, ink: AppColors.fgSoft),
+                label: l.soAddress,
+                value: DetailContactsCard.oneLine(outlet.address),
+              ),
+            if (user != null && user.name.isNotEmpty)
+              DetailContactRow(
+                avatar: DetailInitialsAvatar(name: user.name),
+                label: l.soTakenBy,
+                value: user.name,
+                trailing: switch (DetailContactsCard.roleLabel(l, user.role)) {
+                  final role? => Caption(role, color: AppColors.fgMuted),
+                  null => null,
+                },
+              ),
+          ],
+        ),
+        DetailInfoCard(
+          key: const ValueKey('info'),
+          rows: [
+            (l.soOrderNumber, l.soOrderNumberOnSubmit),
+            (l.soOrderDate, DateTimeHelper.toDate(date: now)),
+            (l.soDeliveryDate, DateTimeHelper.toDate(date: state.deliveryDate)),
+            if (outlet.market.isNotEmpty) (l.soMarket, outlet.market),
+            (l.soPaymentTitle, paymentLabel(l, state.payment)),
+          ],
+        ),
+      ],
+      footer: DetailSubmitFooter(
+        amountLabel: l.soNetPayable,
+        amount: money(pricing.net),
+        buttonText: l.soSubmit,
+        isLoading: state.submitting,
+        onSubmit: state.cart.isEmpty ? null : () => _submit(state),
+        notice: state.overStock.isNotEmpty
+            ? DetailFooterNote(
+                icon: AssetIcons.triangleAlert,
+                text: l.soOverStockNote(state.overStock.length),
+                iconColor: AppColors.danger,
+              )
+            : pricing.nextInvoiceOffer == null
+            ? null
+            : DetailFooterNote(
+                icon: AssetIcons.badgePercent,
+                text: l.soNextOffer(
+                  money(pricing.nextInvoiceOffer!.minAmount - (pricing.gross - pricing.lineDiscount)),
+                  qtyText(pricing.nextInvoiceOffer!.percent),
                 ),
+                iconColor: AppColors.warning700,
               ),
-              const SizedBox(height: UISpace.space4),
-              SmartCard(
-                icon: Icons.calculate_outlined,
-                iconTone: SmartTone.success,
-                title: l.soTotalsTitle,
-                child: Column(
-                  children: [
-                    SoFactRow(label: l.soGross, value: money(pricing.gross)),
-                    if (pricing.lineDiscount > 0) SoFactRow(label: l.soProductDiscount, value: '− ${money(pricing.lineDiscount)}'),
-                    if (pricing.invoiceDiscount > 0)
-                      SoFactRow(
-                        label: l.soInvoiceDiscount(qtyText(pricing.invoiceOffer!.percent)),
-                        value: '− ${money(pricing.invoiceDiscount)}',
-                      ),
-                    if (pricing.freePieces > 0) SoFactRow(label: l.soFreeItems, value: l.soPieces(qtyText(pricing.freePieces))),
-                    SoFactRow(label: l.soRounding, value: money(pricing.rounding)),
-                    const Divider(height: UISpace.space5),
-                    SoFactRow(label: l.soNetPayable, value: money(pricing.net), strong: true),
-                  ],
-                ),
-              ),
-              const SizedBox(height: UISpace.space4),
-              SmartCard(
-                icon: Icons.sticky_note_2_outlined,
-                iconTone: SmartTone.warning,
-                title: l.soNoteTitle,
-                child: SmartTextField(controller: _note, hint: l.soNoteHint, maxLines: 3, maxLength: 300, onChanged: cubit.setNote),
-              ),
-            ],
-          ),
-          bottomNavigationBar: SoCartBar(
-            lineCount: state.lineCount,
-            totalQty: state.totalQty,
-            total: pricing.net,
-            buttonLabel: l.soSubmit,
-            buttonIcon: Icons.send_rounded,
-            loading: state.submitting,
-            onPressed: state.submitting || state.cart.isEmpty ? null : () => _submit(state),
-          ),
-        );
-      },
+      ),
     );
   }
 }
 
-/// What the order comes to, on the brand gradient: net payable, the saving, lines and quantity.
-class _ReviewHero extends StatelessWidget {
+/// The goods on the order: how much of each pack in total, then the lines — each product's free
+/// goods straight after it.
+class _ItemsCard extends StatelessWidget {
   final SoPricing pricing;
-  final int lineCount;
-  final double totalQty;
 
-  const _ReviewHero({required this.pricing, required this.lineCount, required this.totalQty});
-
-  static const _radius = BorderRadius.all(Radius.circular(24));
+  const _ItemsCard({required this.pricing});
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final text = Theme.of(context).textTheme;
+    final tiles = <(PricedLine, bool)>[
+      for (final line in pricing.lines) ...[(line, false), if (line.freeQty > 0) (line, true)],
+    ];
+    final freeCount = pricing.lines.where((line) => line.freeQty > 0).length;
 
-    Widget figure(String label, String value) => Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: UISpace.space3, vertical: UISpace.space2Half),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.14),
-          borderRadius: UIRadius.lg,
-          border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return DashboardSectionCard(
+      title: l.soItems,
+      trailingText: [
+        l.soProductCount(pricing.lines.length),
+        if (freeCount > 0) l.soFreeCount(freeCount),
+      ].join(' · '),
+      spacing: UISpace.space2Half,
+      elevated: true,
+      children: [
+        DetailUnitChips.totals([
+          for (final line in pricing.lines) ...[
+            (line.line.qty, line.line.pack.name),
+            if (line.freeQty > 0) (line.freeQty, line.line.product.basePack.name),
+          ],
+        ]),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(value, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: Colors.white)),
-            ),
-            Text(label, style: text.labelSmall?.copyWith(color: Colors.white70)),
+            for (var i = 0; i < tiles.length; i++)
+              SoLineTile(priced: tiles[i].$1, free: tiles[i].$2, isFirst: i == 0, isLast: i == tiles.length - 1),
           ],
         ),
-      ),
-    );
-
-    return Smart3DBox(
-      radius: _radius,
-      depth: SmartDepth.high,
-      lipColor: AppColors.brand800,
-      shadowTint: AppColors.primary,
-      child: ClipRRect(
-        borderRadius: _radius,
-        child: Stack(
-          children: [
-            const Positioned.fill(child: DashboardHeaderGradient()),
-            Padding(
-              padding: const EdgeInsets.all(UISpace.space5),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l.soNetPayable, style: text.labelLarge?.copyWith(color: Colors.white70)),
-                  const SizedBox(height: UISpace.space1),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      money(pricing.net),
-                      style: text.displaySmall?.copyWith(fontWeight: FontWeight.w800, color: Colors.white),
-                    ),
-                  ),
-                  if (pricing.discount > 0)
-                    Text(
-                      l.soYouSave(money(pricing.discount)),
-                      style: text.bodySmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
-                    ),
-                  const SizedBox(height: UISpace.space4),
-                  Row(
-                    children: [
-                      figure(l.soFigureLines, '$lineCount'),
-                      const SizedBox(width: UISpace.space2),
-                      figure(l.soFigureQty, qtyText(totalQty)),
-                      const SizedBox(width: UISpace.space2),
-                      figure(l.soFreeItems, qtyText(pricing.freePieces)),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+      ],
     );
   }
 }
 
-/// One line on review: name, qty × price, its offer (free pieces or money off), amount, and its
-/// stepper and remove.
-class _LineTile extends StatelessWidget {
+/// One line of the order: the product, its code and MRP, then quantity × rate and what it comes to
+/// — with the offer's discount and the price before it, struck through. A free-goods line reads
+/// "Free" with what the gift is worth.
+class SoLineTile extends StatelessWidget {
   final PricedLine priced;
-  final bool divider;
-  final ValueChanged<double> onQty;
-  final VoidCallback onRemove;
+  final bool free;
+  final bool isFirst;
+  final bool isLast;
 
-  const _LineTile({required this.priced, required this.divider, required this.onQty, required this.onRemove});
+  const SoLineTile({super.key, required this.priced, this.free = false, this.isFirst = false, this.isLast = false});
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final text = Theme.of(context).textTheme;
     final line = priced.line;
+    final product = line.product;
+    final base = product.basePack;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: UISpace.space3),
-      decoration: BoxDecoration(
-        border: divider ? const Border(bottom: BorderSide(color: AppColors.borderDefault)) : null,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SoProductBadge(name: line.product.name, categoryId: line.product.categoryId, size: 40),
-              const SizedBox(width: UISpace.space3),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      line.product.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: AppColors.fgDefault),
-                    ),
-                    Text(
-                      '${qtyText(line.qty)} ${line.pack.name} × ${money(line.unitPrice)}',
-                      style: text.bodySmall?.copyWith(color: line.overStock ? AppColors.danger : AppColors.fgMuted),
-                    ),
-                    if (priced.freeQty > 0)
-                      Padding(
-                        padding: const EdgeInsets.only(top: UISpace.space1),
-                        child: SoOfferChip(label: l.soFreeGot(qtyText(priced.freeQty))),
-                      )
-                    else if (priced.discount > 0)
-                      Padding(
-                        padding: const EdgeInsets.only(top: UISpace.space1),
-                        child: SoOfferChip(label: l.soDiscountGot(money(priced.discount))),
-                      ),
-                  ],
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    money(priced.net),
-                    style: text.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: AppColors.fgDefault),
-                  ),
-                  if (priced.discount > 0)
-                    Text(
-                      money(line.gross),
-                      style: text.labelSmall?.copyWith(
-                        color: AppColors.fgMuted,
-                        decoration: TextDecoration.lineThrough,
-                      ),
-                    ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: UISpace.space2),
-          Row(
-            children: [
-              const SizedBox(width: 40 + UISpace.space3),
-              SoQtyStepper(value: line.qty, onChanged: onQty, compact: true),
-              const Spacer(),
-              SmartButton.ghost(label: l.soRemove, icon: Icons.close_rounded, size: SmartButtonSize.sm, onPressed: onRemove),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// A big tappable choice (Cash / Credit), raised in brand blue when picked.
-class _Choice extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _Choice({required this.icon, required this.label, required this.selected, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return SmartPressable(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(vertical: UISpace.space3),
-        decoration: BoxDecoration(
-          gradient: selected ? Smart3D.surface(AppColors.primary) : Smart3D.surface(AppColors.bgDefault),
-          borderRadius: UIRadius.lg,
-          border: Border.all(color: selected ? AppColors.brand700 : AppColors.borderDefault),
-          boxShadow: selected ? Smart3D.glow(AppColors.primary, alpha: 0.28, blur: 10) : Smart3D.shadow(SmartDepth.low),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 20, color: selected ? Colors.white : AppColors.fgMuted),
-            const SizedBox(width: UISpace.space2),
-            Text(
-              label,
-              style: text.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: selected ? Colors.white : AppColors.fgDefault),
+    final strip = free
+        ? DetailPriceStrip(
+            fill: AppColors.tradeOfferBg,
+            quantity: '${qtyText(priced.freeQty)} ${base.name}',
+            rate: '· ${l.soTp(money(product.tp))}',
+            total: l.soFree,
+            totalColor: AppColors.warning700,
+            footer: Align(
+              alignment: Alignment.centerRight,
+              child: Caption(l.soWorth(money(product.tp * priced.freeQty)), color: AppColors.warning700),
             ),
-          ],
-        ),
-      ),
+          )
+        : DetailPriceStrip(
+            quantity: '${qtyText(line.qty)} ${line.pack.name}',
+            rate: '× ${money(line.unitPrice)}',
+            total: money(priced.net),
+            footer: priced.discount > 0
+                ? Row(
+                    children: [
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: DetailDiscountBadge(text: money(priced.discount)),
+                        ),
+                      ),
+                      const SizedBox(width: UISpace.space2),
+                      Caption(
+                        money(line.gross),
+                        color: AppColors.warning700,
+                        decoration: TextDecoration.lineThrough,
+                        decorationColor: AppColors.warning700,
+                      ),
+                    ],
+                  )
+                : null,
+          );
+
+    return DetailLineTile(
+      thumb: DetailProductThumb(free: free),
+      name: product.name,
+      meta: DetailProductMeta(code: product.code, mrp: free ? null : product.mrp * line.pack.factor),
+      strip: strip,
+      footer: !free && line.overStock
+          ? Row(
+              children: [
+                const Icon(Icons.warning_amber_rounded, size: UISpace.iconXs, color: AppColors.danger),
+                const SizedBox(width: UISpace.space1),
+                Expanded(child: CaptionSmall(l.soOverStock, color: AppColors.danger)),
+              ],
+            )
+          : null,
+      isFirst: isFirst,
+      isLast: isLast,
     );
   }
 }
 
-/// A soft note: amber by default, red when [danger].
-class _Note extends StatelessWidget {
-  final IconData icon;
-  final String message;
-  final bool danger;
+/// Cash or credit, and the delivery date.
+class _PaymentCard extends StatelessWidget {
+  final SoCartState state;
+  final VoidCallback onPickDate;
 
-  const _Note({required this.icon, required this.message, this.danger = false});
+  const _PaymentCard({required this.state, required this.onPickDate});
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final tone = danger ? SmartTone.danger : SmartTone.warning;
-    return Container(
-      padding: const EdgeInsets.all(UISpace.space3),
-      decoration: BoxDecoration(
-        gradient: Smart3D.surface(tone.soft, strength: 1.4),
-        borderRadius: UIRadius.lg,
-        border: Border.all(color: Smart3D.darken(tone.soft, 0.06)),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 18, color: tone.ink),
-          const SizedBox(width: UISpace.space2),
-          Expanded(child: Text(message, style: text.bodySmall?.copyWith(color: tone.ink))),
-        ],
-      ),
+    final l = AppLocalizations.of(context)!;
+    final cubit = context.read<SoCartCubit>();
+    final due = state.outlet.due;
+
+    return DashboardSectionCard(
+      title: l.soPaymentAndDelivery,
+      spacing: UISpace.space3,
+      children: [
+        DashboardSegmentedControl(
+          labels: [l.soPaymentCash, l.soPaymentCredit],
+          selected: state.payment.index,
+          onSelected: (index) => cubit.setPayment(PaymentType.values[index]),
+        ),
+        if (state.payment == PaymentType.credit && due > 0)
+          DetailFooterNote(icon: AssetIcons.info, text: l.soCreditDueNote(money(due)), iconColor: AppColors.warning700),
+        Eyebrow(l.soDeliveryDate, color: AppColors.fgMuted),
+        FilterDropdownBox(
+          icon: Icons.local_shipping_outlined,
+          label: DateTimeHelper.toDate(date: state.deliveryDate),
+          isActive: true,
+          onTap: onPickDate,
+        ),
+      ],
+    );
+  }
+}
+
+/// Items subtotal down to what the outlet pays.
+class _SummaryCard extends StatelessWidget {
+  final SoPricing pricing;
+
+  const _SummaryCard({required this.pricing});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final freeWorth = pricing.lines.fold(0.0, (sum, line) => sum + line.freeQty * line.line.product.tp);
+    final invoiceOffer = pricing.invoiceOffer;
+    final saved = pricing.discount + freeWorth;
+
+    return DetailPaymentSummaryCard(
+      title: l.soPaymentSummary,
+      rows: [
+        DetailSummaryRow(label: l.soItemsSubtotal, note: l.soProductCount(pricing.lines.length), value: money(pricing.gross)),
+        if (pricing.freePieces > 0)
+          DetailSummaryRow(label: l.soFreeItems, note: l.soWorth(money(freeWorth)), value: money(0)),
+        if (pricing.lineDiscount > 0)
+          DetailSummaryRow(
+            label: l.soProductDiscount,
+            value: '− ${money(pricing.lineDiscount)}',
+            valueColor: AppColors.success700,
+          ),
+        if (invoiceOffer != null && pricing.invoiceDiscount > 0)
+          DetailSummaryRow(
+            label: l.soInvoiceDiscount(qtyText(invoiceOffer.percent)),
+            value: '− ${money(pricing.invoiceDiscount)}',
+            valueColor: AppColors.success700,
+          ),
+        if (pricing.rounding != 0) DetailSummaryRow(label: l.soRounding, value: money(pricing.rounding)),
+      ],
+      totalLabel: l.soNetPayable,
+      total: money(pricing.net),
+      note: saved > 0 ? DetailOfferNote(text: l.soOfferBanner(money(saved))) : null,
     );
   }
 }

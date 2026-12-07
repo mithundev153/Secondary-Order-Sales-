@@ -1,6 +1,6 @@
-import 'package:job_play/core/common/auth/auth_tokens.dart';
-import 'package:job_play/core/utils/json_parser.dart';
-import 'package:job_play/features/auth/data/models/auth_user_model.dart';
+import 'package:secondary_sales/core/common/auth/auth_tokens.dart';
+import 'package:secondary_sales/core/utils/json_parser.dart';
+import 'package:secondary_sales/features/auth/data/models/auth_user_model.dart';
 
 /// The `data` of a successful `POST /api/v1/auth/login`:
 ///

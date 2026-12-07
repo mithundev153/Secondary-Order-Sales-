@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
 
 enum ButtonSize {
   xs,

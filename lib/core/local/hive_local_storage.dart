@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:hive_flutter/hive_flutter.dart';
 
-import 'package:job_play/core/local/local_storage.dart';
+import 'package:secondary_sales/core/local/local_storage.dart';
 
 class HiveLocalStorage implements LocalStorage {
   final Box _box;

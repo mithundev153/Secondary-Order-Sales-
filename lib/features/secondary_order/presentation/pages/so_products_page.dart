@@ -2,22 +2,25 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:primary_order/core/di/service_locator.dart';
-import 'package:primary_order/core/error/error_text.dart';
-import 'package:primary_order/core/presentation/smart/smart.dart';
-import 'package:primary_order/core/routes/app_routes.dart';
-import 'package:primary_order/core/theme/app_colors.dart';
-import 'package:primary_order/core/utils/ui_spacing.dart';
-import 'package:primary_order/features/secondary_order/domain/entities/secondary_order_entities.dart';
-import 'package:primary_order/features/secondary_order/presentation/cubit/so_cart_cubit.dart';
-import 'package:primary_order/features/secondary_order/presentation/pages/so_outlet_picker_page.dart';
-import 'package:primary_order/features/secondary_order/presentation/pages/so_review_page.dart';
-import 'package:primary_order/features/secondary_order/presentation/widgets/so_widgets.dart';
-import 'package:primary_order/l10n/app_localizations.dart';
+import 'package:secondary_sales/core/common/domain/entities/list_query_options.dart';
+import 'package:secondary_sales/core/di/service_locator.dart';
+import 'package:secondary_sales/core/error/error_text.dart';
+import 'package:secondary_sales/core/presentation/smart/smart.dart';
+import 'package:secondary_sales/core/routes/app_routes.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/features/secondary_order/domain/entities/secondary_order_entities.dart';
+import 'package:secondary_sales/features/secondary_order/presentation/cubit/so_cart_cubit.dart';
+import 'package:secondary_sales/features/secondary_order/presentation/pages/so_review_page.dart';
+import 'package:secondary_sales/features/secondary_order/presentation/widgets/so_catalogue_widgets.dart';
+import 'package:secondary_sales/features/secondary_order/presentation/widgets/so_offer_sheet.dart';
+import 'package:secondary_sales/features/secondary_order/presentation/widgets/so_widgets.dart';
+import 'package:secondary_sales/l10n/app_localizations.dart';
 
-/// New order, step 2: pick products for the outlet — by category or search — with pack and
-/// quantity. Each card shows the trade price, the stock and the trade offer. The cart rides along
-/// at the bottom.
+/// Secondary order, the catalogue for one outlet, laid out as the sales order screen: the
+/// Products / Selected switch, the search with the filter button, then the categories as cards that
+/// open to their products — trade price, stock, MSL and offer on each, the stepper and the pack
+/// beside it. "Review order (৳…)" sits at the bottom once anything is picked.
 class SoProductsPage extends StatefulWidget {
   final Outlet outlet;
 
@@ -32,6 +35,18 @@ class _SoProductsPageState extends State<SoProductsPage> {
   final _search = TextEditingController();
   Timer? _debounce;
 
+  static const int _catalogueTab = 0;
+  static const int _selectedTab = 1;
+
+  /// The filter keys and values, as the common filter sheet reads and writes them.
+  static const String _stockKey = 'stock';
+  static const String _offerKey = 'offer';
+  static const String _mslKey = 'msl';
+
+  int _tab = _catalogueTab;
+  final Set<int> _expanded = {};
+  Map<String, String> _filters = const {};
+
   @override
   void dispose() {
     _debounce?.cancel();
@@ -40,30 +55,128 @@ class _SoProductsPageState extends State<SoProductsPage> {
     super.dispose();
   }
 
+  // --- Search and filters ---------------------------------------------------
+
   void _onSearch(String text) {
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 350), () => _cubit.searchFor(text));
   }
 
-  Future<void> _review() => Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      settings: const RouteSettings(name: AppRoutes.soReview),
-      builder: (_) => BlocProvider.value(value: _cubit, child: const SoReviewPage()),
+  void _clearSearch() {
+    _debounce?.cancel();
+    _search.clear();
+    FocusScope.of(context).unfocus();
+    _cubit.searchFor('');
+  }
+
+  /// What the catalogue can be narrowed by, for the common filter sheet: stock, trade offer, MSL.
+  List<FilterFieldOption> _filterOptions(AppLocalizations l) => [
+    FilterFieldOption(
+      key: _stockKey,
+      label: l.soFilterStock,
+      type: FilterFieldType.dropdown,
+      values: [
+        FilterValueOption(label: l.soInStock, value: 'in'),
+        FilterValueOption(label: l.soOutOfStock, value: 'out'),
+      ],
     ),
-  );
+    FilterFieldOption(
+      key: _offerKey,
+      label: l.soFilterOffer,
+      type: FilterFieldType.dropdown,
+      values: [
+        FilterValueOption(label: l.soWithOffer, value: 'yes'),
+        FilterValueOption(label: l.soNoOffer, value: 'no'),
+      ],
+    ),
+    FilterFieldOption(
+      key: _mslKey,
+      label: l.soMsl,
+      type: FilterFieldType.dropdown,
+      values: [
+        FilterValueOption(label: l.soMslOnly, value: 'yes'),
+        FilterValueOption(label: l.soNonMsl, value: 'no'),
+      ],
+    ),
+  ];
+
+  Future<void> _openFilters() async {
+    FocusScope.of(context).unfocus();
+    final picked = await ListFilterSheet.show(
+      context,
+      options: _filterOptions(AppLocalizations.of(context)!),
+      current: _filters,
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _filters = Map.unmodifiable(picked));
+  }
+
+  void _clearAll() {
+    setState(() => _filters = const {});
+    _clearSearch();
+  }
+
+  bool _passes(SoProduct product) {
+    bool matches(String key, bool value) => switch (_filters[key]) {
+      null => true,
+      'in' || 'yes' => value,
+      _ => !value,
+    };
+    return matches(_stockKey, product.stock > 0) &&
+        matches(_offerKey, product.offer != null) &&
+        matches(_mslKey, product.msl);
+  }
+
+  void _onTabChanged(int index) {
+    FocusScope.of(context).unfocus();
+    setState(() => _tab = index);
+  }
+
+  void _toggle(int categoryId) =>
+      setState(() => _expanded.contains(categoryId) ? _expanded.remove(categoryId) : _expanded.add(categoryId));
+
+  // --- Cart -------------------------------------------------------------------
+
+  Future<void> _typeQty(SoProduct product, SoCartState state) async {
+    final pack = state.packOf(product);
+    final result = await QtyInputDialog.show(
+      context: context,
+      productName: product.name,
+      currentQty: state.qtyOf(product),
+      maxQty: product.stockIn(pack),
+      unit: pack.name,
+    );
+    if (result != null) _cubit.setQty(product, result.qty);
+  }
+
+  void _review(SoCartState state) {
+    final over = state.overStock;
+    if (over.isNotEmpty) {
+      AppSnackBar.showWarning(
+        context: context,
+        message: AppLocalizations.of(context)!.soOverStockSubmit(over.map((l) => l.product.name).join(', ')),
+      );
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: AppRoutes.soReview),
+        builder: (_) => BlocProvider.value(value: _cubit, child: const SoReviewPage()),
+      ),
+    );
+  }
 
   /// Leaving with products in the cart asks first.
   Future<bool> _confirmLeave() async {
     if (_cubit.state.cart.isEmpty) return true;
     final l = AppLocalizations.of(context)!;
-    final leave = await SmartDialog.confirm(
+    final leave = await ConfirmActionDialog.show(
       context: context,
       icon: Icons.remove_shopping_cart_outlined,
-      tone: SmartTone.danger,
       title: l.soLeaveTitle,
       message: l.soLeaveMessage,
       confirmText: l.soLeaveConfirm,
-      cancelText: l.cancel,
+      discardText: l.cancel,
     );
     return leave ?? false;
   }
@@ -72,6 +185,8 @@ class _SoProductsPageState extends State<SoProductsPage> {
     final navigator = Navigator.of(context);
     if (await _confirmLeave()) navigator.pushReplacementNamed(AppRoutes.soOutlets);
   }
+
+  // --- Build ------------------------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
@@ -88,273 +203,214 @@ class _SoProductsPageState extends State<SoProductsPage> {
         },
         child: Scaffold(
           backgroundColor: AppColors.bg,
-          appBar: SmartAppBar(title: l.soNewTitle, subtitle: l.soStepProducts),
+          appBar: PrimaryAppBarWidget(
+            title: l.soNewTitle,
+            subtitle: [state.outlet.name, if (state.outlet.code.isNotEmpty) state.outlet.code].join(' · '),
+            actions: [
+              IconButton(
+                tooltip: l.soChangeOutlet,
+                icon: const Icon(Icons.storefront_outlined, color: AppColors.primary),
+                onPressed: _changeOutlet,
+              ),
+            ],
+          ),
           body: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(UISpace.paddingM, UISpace.space3, UISpace.paddingM, 0),
-                child: SoOutletCard(outlet: state.outlet, onChange: _changeOutlet),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(UISpace.paddingM, UISpace.space3, UISpace.paddingM, 0),
-                child: SmartTextField(
-                  controller: _search,
-                  hint: l.soProductSearchHint,
-                  prefixIcon: Icons.search_rounded,
-                  textInputAction: TextInputAction.search,
-                  onChanged: _onSearch,
-                  onSubmitted: _cubit.searchFor,
+                padding: const EdgeInsets.fromLTRB(UISpace.paddingM, UISpace.paddingM, UISpace.paddingM, 0),
+                child: DashboardSegmentedControl(
+                  labels: [l.soProductsTab(state.products.length), l.soSelectedTab(state.lineCount)],
+                  selected: _tab,
+                  onSelected: _onTabChanged,
+                  equalLabelSize: true,
                 ),
               ),
-              _CategoryStrip(categories: state.categories, selected: state.categoryId, onSelected: _cubit.selectCategory),
-              Expanded(child: _products(l, state)),
-            ],
-          ),
-          bottomNavigationBar: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 220),
-            transitionBuilder: (child, animation) => SizeTransition(sizeFactor: animation, child: child),
-            child: state.cart.isEmpty
-                ? const SizedBox.shrink()
-                : SoCartBar(
-                    lineCount: state.lineCount,
-                    totalQty: state.totalQty,
-                    total: state.pricing.net,
-                    buttonLabel: l.soReviewButton,
-                    buttonIcon: Icons.arrow_forward_rounded,
-                    onPressed: _review,
-                  ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _products(AppLocalizations l, SoCartState state) {
-    if (state.loading && state.products.isEmpty) return const Center(child: CircularProgressIndicator());
-    if (state.failure != null && state.products.isEmpty) {
-      return SmartErrorState(message: ErrorText.ofFailure(l, state.failure!), onRetry: _cubit.loadProducts);
-    }
-    if (state.products.isEmpty) {
-      return SmartEmptyState(icon: Icons.inventory_2_outlined, title: l.soNoProducts, message: l.soNoProductsBody);
-    }
-
-    return RefreshIndicator(
-      color: AppColors.primary,
-      onRefresh: _cubit.loadProducts,
-      child: AnimatedOpacity(
-        opacity: state.loading ? 0.55 : 1,
-        duration: const Duration(milliseconds: 180),
-        child: ListView.separated(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(UISpace.paddingM, UISpace.space2, UISpace.paddingM, UISpace.space8),
-          itemCount: state.products.length,
-          separatorBuilder: (_, _) => const SizedBox(height: UISpace.space3),
-          itemBuilder: (context, index) {
-            final product = state.products[index];
-            return _ProductCard(
-              product: product,
-              pack: state.packOf(product),
-              qty: state.qtyOf(product),
-              onPack: (pack) => _cubit.setPack(product, pack),
-              onQty: (qty) => _cubit.setQty(product, qty),
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-/// "All" and each category, as raised pills that scroll sideways.
-class _CategoryStrip extends StatelessWidget {
-  final List<SoCategory> categories;
-  final int? selected;
-  final ValueChanged<int?> onSelected;
-
-  const _CategoryStrip({required this.categories, required this.selected, required this.onSelected});
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
-    final text = Theme.of(context).textTheme;
-    if (categories.isEmpty) return const SizedBox(height: UISpace.space3);
-
-    Widget pill(String label, int? id, {int? count}) {
-      final on = id == selected;
-      return SmartPressable(
-        onTap: () => onSelected(id),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(horizontal: UISpace.space4, vertical: UISpace.space2),
-          decoration: BoxDecoration(
-            gradient: on ? Smart3D.surface(AppColors.primary) : Smart3D.surface(AppColors.bgDefault),
-            borderRadius: UIRadius.pill,
-            border: Border.all(color: on ? AppColors.brand700 : AppColors.borderDefault),
-            boxShadow: on ? Smart3D.glow(AppColors.primary, alpha: 0.3, blur: 10) : Smart3D.shadow(SmartDepth.low),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                label,
-                style: text.labelLarge?.copyWith(fontWeight: FontWeight.w700, color: on ? Colors.white : AppColors.fgDefault),
+              if (_tab == _catalogueTab)
+                SearchFieldWidget<void>(
+                  controller: _search,
+                  hintText: l.soProductSearchHint,
+                  onChanged: _onSearch,
+                  onSubmitted: _cubit.searchFor,
+                  onClear: _clearSearch,
+                  trailing: SearchFilterButton(active: _filters.isNotEmpty, onTap: _openFilters),
+                ),
+              Expanded(
+                child: _tab != _selectedTab
+                    ? SearchListColumn(
+                        criteria: _activeBar(l, state),
+                        list: RefreshIndicator(
+                          color: AppColors.primary,
+                          onRefresh: _cubit.loadProducts,
+                          child: _catalogue(l, state),
+                        ),
+                      )
+                    : _selected(l, state),
               ),
-              if (count != null) ...[
-                const SizedBox(width: UISpace.space1Half),
-                Text('$count', style: text.labelMedium?.copyWith(color: on ? Colors.white70 : AppColors.fgMuted)),
-              ],
+              if (state.cart.isNotEmpty)
+                SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.all(UISpace.paddingM),
+                    child: PrimaryButtonWidget(
+                      width: double.infinity,
+                      text: l.soReviewOrderBtn(money(state.pricing.net)),
+                      onPressed: () => _review(state),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  /// The search and filters in force as chips, each with a ✕, and "Clear all"; null while nothing
+  /// is applied.
+  Widget? _activeBar(AppLocalizations l, SoCartState state) {
+    final chips = <AppFilterChip>[
+      if (state.search.isNotEmpty)
+        AppFilterChip(icon: Icons.search_rounded, label: '"${state.search}"', onRemove: _clearSearch),
+      ...ListFilterSheet.activeChips(
+        options: _filterOptions(l),
+        values: _filters,
+        onRemove: (keys) =>
+            setState(() => _filters = Map.unmodifiable({..._filters}..removeWhere((key, _) => keys.contains(key)))),
+      ),
+    ];
+    if (chips.isEmpty) return null;
+    return Padding(
+      padding: const EdgeInsets.only(top: UISpace.space1),
+      child: AppFilterChipBar(chips: chips, clearLabel: l.clearFilters, onClearAll: _clearAll),
+    );
+  }
+
+  Widget _catalogue(AppLocalizations l, SoCartState state) {
+    if (state.loading && state.products.isEmpty) return const SkeletonList();
+    if (state.failure != null && state.products.isEmpty) {
+      return SoMessageView(
+        message: ErrorText.ofFailure(l, state.failure!),
+        icon: Icons.error_outline_rounded,
+        action: GhostButtonWidget(text: l.retry, size: ButtonSize.sm, onPressed: _cubit.loadProducts),
       );
     }
 
-    return SizedBox(
-      height: 60,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: UISpace.paddingM, vertical: UISpace.space3),
-        children: [
-          pill(l.allFilter, null),
-          for (final category in categories) ...[
-            const SizedBox(width: UISpace.space2),
-            pill(category.name, category.id, count: category.productCount),
-          ],
-        ],
-      ),
-    );
-  }
-}
+    final searching = state.search.isNotEmpty || _filters.isNotEmpty;
+    final groups = [
+      for (final category in state.categories)
+        (category, [for (final p in state.products) if (p.categoryId == category.id && _passes(p)) p]),
+    ].where((g) => !searching || g.$2.isNotEmpty).toList();
 
-/// A product: badge, name, code, MRP, MSL tag and offer; the TP of the picked pack; the stock;
-/// the packs and − qty +. Out of stock it can't be added; in the cart it is raised with a brand
-/// edge and shows its line amount — in red when it asks for more than the stock.
-class _ProductCard extends StatelessWidget {
-  final SoProduct product;
-  final SoPack pack;
-  final double qty;
-  final ValueChanged<SoPack> onPack;
-  final ValueChanged<double> onQty;
+    if (groups.isEmpty) return SoMessageView(message: l.soNoProducts, icon: Icons.inventory_2_outlined);
 
-  const _ProductCard({required this.product, required this.pack, required this.qty, required this.onPack, required this.onQty});
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
-    final text = Theme.of(context).textTheme;
-    final inCart = qty > 0;
-    final price = product.tpFor(pack);
-    final outOfStock = product.stock <= 0;
-    final overStock = qty * pack.factor > product.stock;
-    final offer = product.offer;
-
-    return Opacity(
-      opacity: outOfStock && !inCart ? 0.6 : 1,
-      child: SmartCard(
-        accent: overStock ? SmartTone.danger : (inCart ? SmartTone.brand : null),
-        depth: inCart ? SmartDepth.high : SmartDepth.mid,
-        padding: const EdgeInsets.all(UISpace.space3Half),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SoProductBadge(name: product.name, categoryId: product.categoryId),
-                const SizedBox(width: UISpace.space3),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        product.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: AppColors.fgDefault),
-                      ),
-                      const SizedBox(height: UISpace.space0),
-                      Text(
-                        '${product.code} · ${l.soMrp(money(product.mrp))}',
-                        style: text.bodySmall?.copyWith(color: AppColors.fgMuted),
-                      ),
-                      if (offer != null || product.msl) ...[
-                        const SizedBox(height: UISpace.space1),
-                        Wrap(
-                          spacing: UISpace.space1Half,
-                          runSpacing: UISpace.space1,
-                          children: [
-                            if (product.msl) SmartStatusChip(label: l.soMsl, tone: SmartTone.info),
-                            if (offer != null) SoOfferChip(label: offerText(l, offer)),
-                          ],
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(width: UISpace.space2),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+    return ListView.builder(
+      physics: const AlwaysScrollableScrollPhysics(),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: const EdgeInsets.fromLTRB(UISpace.paddingM, 0, UISpace.paddingM, UISpace.space20),
+      itemCount: groups.length,
+      itemBuilder: (context, index) {
+        final (category, products) = groups[index];
+        // While searching or filtering, every category with a match is open.
+        final open = searching || _expanded.contains(category.id);
+        return SoCategoryCard(
+          categoryName: category.name,
+          itemCount: searching ? products.length : category.productCount,
+          selectedCount: products.where((p) => state.cart.containsKey(p.id)).length,
+          isExpanded: open,
+          onTap: () => _toggle(category.id),
+          body: products.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.all(UISpace.paddingM),
+                  child: Center(child: BodySmall(l.soNoProductsBody, color: AppColors.fgMuted)),
+                )
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      money(price),
-                      style: text.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: AppColors.primary),
-                    ),
-                    Text(l.soPerPack(pack.name), style: text.labelSmall?.copyWith(color: AppColors.fgMuted)),
-                    const SizedBox(height: UISpace.space1),
-                    Text(
-                      outOfStock ? l.soOutOfStock : l.soStock(qtyText(product.stockIn(pack)), pack.name),
-                      style: text.labelSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: outOfStock || overStock ? AppColors.danger : AppColors.success,
-                      ),
-                    ),
+                    for (var i = 0; i < products.length; i++)
+                      _row(l, state, products[i], showBottomBorder: i < products.length - 1),
                   ],
                 ),
-              ],
-            ),
-            const SizedBox(height: UISpace.space3),
-            Row(
-              children: [
-                Expanded(child: SoPackPicker(packs: product.packs, selected: pack, onSelected: onPack)),
-                const SizedBox(width: UISpace.space2),
-                if (outOfStock && !inCart)
-                  SmartStatusChip(label: l.soOutOfStock, tone: SmartTone.danger)
-                else
-                  SoQtyStepper(value: qty, onChanged: onQty),
-              ],
-            ),
-            AnimatedSize(
-              duration: const Duration(milliseconds: 200),
-              alignment: Alignment.topCenter,
-              child: inCart
-                  ? Padding(
-                      padding: const EdgeInsets.only(top: UISpace.space2Half),
-                      child: Row(
-                        children: [
-                          Icon(
-                            overStock ? Icons.warning_amber_rounded : Icons.shopping_cart_checkout_rounded,
-                            size: 16,
-                            color: overStock ? AppColors.danger : AppColors.primary,
-                          ),
-                          const SizedBox(width: UISpace.space1Half),
-                          Expanded(
-                            child: Text(
-                              overStock ? l.soOverStock : '${qtyText(qty)} ${pack.name} × ${money(price)}',
-                              style: text.bodySmall?.copyWith(color: overStock ? AppColors.danger : AppColors.fgMuted),
-                            ),
-                          ),
-                          Text(
-                            money(price * qty),
-                            style: text.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: AppColors.fgDefault),
-                          ),
-                        ],
-                      ),
-                    )
-                  : const SizedBox(width: double.infinity),
-            ),
-          ],
+        );
+      },
+    );
+  }
+
+  /// The Selected tab: the cart, each line removable.
+  Widget _selected(AppLocalizations l, SoCartState state) {
+    final lines = state.lines;
+    if (lines.isEmpty) return SoMessageView(message: l.soNoSelected, icon: Icons.shopping_cart_outlined);
+
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(UISpace.paddingM, UISpace.space3, UISpace.paddingM, UISpace.space20),
+      children: [
+        Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: const BoxDecoration(color: AppColors.bgDefault, borderRadius: UIRadius.md),
+          child: Column(
+            children: [
+              for (var i = 0; i < lines.length; i++)
+                _row(l, state, lines[i].product, showBottomBorder: i < lines.length - 1, removable: true),
+            ],
+          ),
         ),
+      ],
+    );
+  }
+
+  Widget _row(AppLocalizations l, SoCartState state, SoProduct product, {bool showBottomBorder = true, bool removable = false}) {
+    final pack = state.packOf(product);
+    final qty = state.qtyOf(product);
+    final inCart = qty > 0;
+    final stock = product.stockIn(pack);
+    final outOfStock = product.stock <= 0;
+    final overStock = inCart && state.cart[product.id]!.overStock;
+    final atStock = qty >= stock;
+    final offer = product.offer;
+
+    return SoProductRow(
+      name: product.name,
+      meta: [
+        SoRowMeta(l.soTpPer(money(product.tpFor(pack)), pack.name), style: SoRowMetaStyle.emphasis),
+        SoRowMeta(l.soMrp(money(product.mrp * pack.factor))),
+        SoRowMeta(
+          outOfStock ? l.soOutOfStock : l.soStock(qtyText(stock), pack.name),
+          style: outOfStock || atStock ? SoRowMetaStyle.warning : SoRowMetaStyle.normal,
+        ),
+      ],
+      statusBadge: outOfStock
+          ? SoRowStatusBadge(
+              text: l.soOutOfStock,
+              icon: Icons.block_rounded,
+              background: AppColors.danger50,
+              ink: AppColors.danger700,
+            )
+          : null,
+      qtyControl: SoQtyStepper(
+        quantity: qty,
+        atLimit: overStock,
+        onDecrement: () => _cubit.setQty(product, qty - 1),
+        onIncrement: outOfStock || atStock ? null : () => _cubit.setQty(product, qty + 1),
+        onQtyTap: outOfStock ? null : () => _typeQty(product, state),
       ),
+      packControl: SoPackDropdown(
+        options: [
+          for (final p in product.packs) SoPackOption(id: p.id, name: p.name, priceLabel: money(product.tpFor(p))),
+        ],
+        selectedId: pack.id,
+        isActive: inCart,
+        onChanged: (id) => _cubit.setPack(product, product.packs.firstWhere((p) => p.id == id)),
+      ),
+      trailingAction: offer == null
+          ? null
+          : SoOfferButton(
+              tooltip: offerText(l, offer),
+              onTap: () => SoOfferSheet.show(context, product: product, offer: offer, line: state.cart[product.id]),
+            ),
+      footerNote: overStock ? l.soOverStock : null,
+      showBottomBorder: showBottomBorder,
+      onRemove: removable ? () => _cubit.remove(product.id) : null,
+      removeLabel: removable ? l.soRemove : null,
     );
   }
 }

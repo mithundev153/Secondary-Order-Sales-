@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/presentation/smart/image_widgets/asset_svg_widget.dart';
-import 'package:job_play/core/presentation/smart/texts/bodys.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/utils/asset_icons.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/core/presentation/smart/image_widgets/asset_svg_widget.dart';
+import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/asset_icons.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
 
 /// The amber notice a [DashboardHeader] shows under its profile row while offline, e.g.
 /// "You're offline. Showing data saved at 9:14 AM."

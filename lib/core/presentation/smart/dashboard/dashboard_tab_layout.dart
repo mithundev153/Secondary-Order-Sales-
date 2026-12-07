@@ -2,15 +2,15 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_header_gradient.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_offline_banner.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_profile_row.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_tab_header.dart';
-import 'package:job_play/core/presentation/smart/image_widgets/brand_watermark.dart';
-import 'package:job_play/core/presentation/smart/texts/bodys.dart';
-import 'package:job_play/core/presentation/smart/texts/headline.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_header_gradient.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_offline_banner.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_profile_row.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_tab_header.dart';
+import 'package:secondary_sales/core/presentation/smart/image_widgets/brand_watermark.dart';
+import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
+import 'package:secondary_sales/core/presentation/smart/texts/headline.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
 
 /// A role dashboard's list tab: the [header]'s gradient over the [body], which sits on a rounded
 /// sheet at the foot of the header.

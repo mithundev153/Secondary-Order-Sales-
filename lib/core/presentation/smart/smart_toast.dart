@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:job_play/core/presentation/smart/smart_depth.dart';
-import 'package:job_play/core/presentation/smart/smart_tone.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/core/presentation/smart/smart_depth.dart';
+import 'package:secondary_sales/core/presentation/smart/smart_tone.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
 
 /// A short message that slides down from the top, stays a few seconds and slides away; swipe it
 /// up to close it sooner. A new toast replaces the one showing. Errors buzz.

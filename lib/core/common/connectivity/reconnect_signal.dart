@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:job_play/core/common/lifecycle/app_return_listener.dart';
+import 'package:secondary_sales/core/common/lifecycle/app_return_listener.dart';
 
 /// Ticks at the moments the server may have become reachable again: the phone's network comes
 /// back, the app returns to the screen, and every [every] as a safety net (a network can be "up"

@@ -1,27 +1,27 @@
 import 'package:flutter/material.dart';
-import 'package:primary_order/core/offline/sync/sync_cubit.dart';
-import 'package:primary_order/core/presentation/smart/smart.dart';
-import 'package:primary_order/core/routes/app_routes.dart';
-import 'package:primary_order/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:primary_order/features/auth/presentation/bloc/auth_event.dart';
-import 'package:primary_order/features/dashboard/presentation/cubit/dashboard_tab_cubit.dart';
-import 'package:primary_order/features/primary_order/domain/entities/primary_order_entities.dart';
-import 'package:primary_order/features/primary_order/presentation/cubit/primary_orders_cubit.dart';
-import 'package:primary_order/l10n/app_localizations.dart';
+import 'package:secondary_sales/core/offline/sync/sync_cubit.dart';
+import 'package:secondary_sales/core/presentation/smart/smart.dart';
+import 'package:secondary_sales/core/routes/app_routes.dart';
+import 'package:secondary_sales/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:secondary_sales/features/auth/presentation/bloc/auth_event.dart';
+import 'package:secondary_sales/features/dashboard/presentation/cubit/dashboard_tab_cubit.dart';
+import 'package:secondary_sales/features/secondary_order/domain/entities/secondary_order_entities.dart';
+import 'package:secondary_sales/features/secondary_order/presentation/cubit/secondary_orders_cubit.dart';
+import 'package:secondary_sales/l10n/app_localizations.dart';
 
 /// What more than one part of the main screen does — a tab, the side menu, a card — in one place.
 ///
 /// They take the objects they need rather than a context to read them from, so the side menu
 /// can call them after it has closed (its own context is gone by then).
 abstract final class DashboardActions {
-  /// New primary order; the orders reload once it is done.
-  static Future<void> newOrder(NavigatorState navigator, PrimaryOrdersCubit orders) async {
-    await navigator.pushNamed(AppRoutes.primaryOrder);
+  /// New secondary order; the orders reload once it is done.
+  static Future<void> newOrder(NavigatorState navigator, SecondaryOrdersCubit orders) async {
+    await navigator.pushNamed(AppRoutes.soOutlets);
     if (!orders.isClosed) await orders.load();
   }
 
   /// The Orders tab, filtered to [status] (null: all).
-  static void showOrders(DashboardTabCubit tabs, PrimaryOrdersCubit orders, [PrimaryOrderStatus? status]) {
+  static void showOrders(DashboardTabCubit tabs, SecondaryOrdersCubit orders, [SecondaryOrderStatus? status]) {
     orders.filter(status);
     tabs.show(DashboardTab.orders);
   }

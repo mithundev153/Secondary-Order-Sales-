@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:job_play/core/error/error_text.dart';
-import 'package:job_play/core/presentation/smart/smart.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
-import 'package:job_play/features/dashboard/presentation/cubit/dashboard_summary_cubit.dart';
-import 'package:job_play/l10n/app_localizations.dart';
+import 'package:secondary_sales/core/error/error_text.dart';
+import 'package:secondary_sales/core/presentation/smart/smart.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/features/dashboard/presentation/cubit/dashboard_summary_cubit.dart';
+import 'package:secondary_sales/l10n/app_localizations.dart';
 
 /// The dashboard's figures — from the server when online, from the phone when not, and it says
 /// which: "Updated 9:14 AM" or "Saved on this phone · 9:14 AM".

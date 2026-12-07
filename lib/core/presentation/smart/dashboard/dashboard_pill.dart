@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_tone.dart';
-import 'package:job_play/core/presentation/smart/image_widgets/asset_svg_widget.dart';
-import 'package:job_play/core/presentation/smart/texts/bodys.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_tone.dart';
+import 'package:secondary_sales/core/presentation/smart/image_widgets/asset_svg_widget.dart';
+import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
 
 /// Small status pill on the tone's soft fill: a leading dot, or an [icon] (an SVG asset), and a
 /// short label. The [dense] pill is the slimmer one that sits under a figure.

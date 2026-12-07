@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
-import 'package:job_play/core/common/device/device_info_service.dart';
-import 'package:job_play/core/common/device/network_ip_service.dart';
-import 'package:job_play/core/common/device/public_ip_service.dart';
+import 'package:secondary_sales/core/common/device/device_info_service.dart';
+import 'package:secondary_sales/core/common/device/network_ip_service.dart';
+import 'package:secondary_sales/core/common/device/public_ip_service.dart';
 
 /// Stamps the device-identity headers the backend uses to bind an account to
 /// the device it signed in from. Applied to every outgoing request, the token

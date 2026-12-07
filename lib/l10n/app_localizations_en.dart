@@ -15,7 +15,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allFilter => 'All';
 
   @override
-  String get appName => 'GBS Sales';
+  String get appName => 'Secondary Sales';
 
   @override
   String appVersion(Object version) {
@@ -183,7 +183,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginForgotPassword => 'Forgot password?';
 
   @override
-  String get loginHeroSubtitle => 'Sign in to manage your orders, outlets and deliveries.';
+  String get loginHeroSubtitle => 'Take orders for your outlets, with trade offers and stock worked out for you.';
 
   @override
   String get loginPasswordHint => 'Your password';
@@ -680,4 +680,936 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get leaveStatusFailed => 'Not accepted';
+
+  @override
+  String get drawerPrimaryOrder => 'Primary order';
+
+  @override
+  String get poNewTitle => 'New primary order';
+
+  @override
+  String get poNewHint => 'Order stock from the company';
+
+  @override
+  String get poOrdersTitle => 'My primary orders';
+
+  @override
+  String get poOrdersHint => 'Status of what you ordered';
+
+  @override
+  String poOrdersCount(Object count) {
+    return '$count orders';
+  }
+
+  @override
+  String get poStepPick => 'Step 1 of 2 · Pick products';
+
+  @override
+  String get poStepReview => 'Step 2 of 2 · Review and submit';
+
+  @override
+  String get poSearchHint => 'Search by name or code';
+
+  @override
+  String get poNoProducts => 'No products found';
+
+  @override
+  String get poNoProductsBody => 'Try another category or search.';
+
+  @override
+  String poMrp(Object price) {
+    return 'MRP $price';
+  }
+
+  @override
+  String get poNoPrice => 'No price';
+
+  @override
+  String poPerPack(Object pack) {
+    return 'per $pack';
+  }
+
+  @override
+  String get poEnterQty => 'Quantity';
+
+  @override
+  String poCartSummary(Object lines, Object qty) {
+    return '$lines products · $qty qty';
+  }
+
+  @override
+  String get poReviewButton => 'Review';
+
+  @override
+  String get poLeaveTitle => 'Leave this order?';
+
+  @override
+  String get poLeaveMessage => 'The products you picked will be removed.';
+
+  @override
+  String get poLeaveConfirm => 'Leave';
+
+  @override
+  String get poReviewTitle => 'Review order';
+
+  @override
+  String get poNetPayable => 'Net payable';
+
+  @override
+  String get poFigureLines => 'Products';
+
+  @override
+  String get poFigureQty => 'Total quantity';
+
+  @override
+  String poUnpricedNote(Object count) {
+    return '$count products have no distributor price and count as ৳0.';
+  }
+
+  @override
+  String get poLinesTitle => 'Order lines';
+
+  @override
+  String get poAddMore => 'Add more';
+
+  @override
+  String get poRemove => 'Remove';
+
+  @override
+  String get poTotalsTitle => 'Totals';
+
+  @override
+  String get poSubtotal => 'Subtotal';
+
+  @override
+  String get poRounding => 'Rounding';
+
+  @override
+  String get poNoteTitle => 'Note';
+
+  @override
+  String get poNoteHint => 'Anything the company should know (optional)';
+
+  @override
+  String get poApprovalHint => 'After you submit, the order goes to the company for approval.';
+
+  @override
+  String get poSubmit => 'Submit order';
+
+  @override
+  String get poConfirmTitle => 'Submit this order?';
+
+  @override
+  String poConfirmMessage(Object count, Object total) {
+    return '$count products, $total in all. It goes to the company for approval.';
+  }
+
+  @override
+  String get poConfirmSubmit => 'Submit';
+
+  @override
+  String get poBackToEdit => 'Back to edit';
+
+  @override
+  String get poSuccessTitle => 'Order submitted';
+
+  @override
+  String get poSuccessBody => 'The company will review it. You\'ll see its status in My primary orders.';
+
+  @override
+  String get poBackToDashboard => 'Back to dashboard';
+
+  @override
+  String get poAllOrders => 'All orders';
+
+  @override
+  String get poNoOrders => 'No orders here';
+
+  @override
+  String get poNoOrdersBody => 'Orders you submit show up here with their status.';
+
+  @override
+  String get poStatusPending => 'Pending approval';
+
+  @override
+  String get poStatusApproved => 'Approved';
+
+  @override
+  String get poStatusRejected => 'Rejected';
+
+  @override
+  String get poStatusReceived => 'Received';
+
+  @override
+  String get tabDashboard => 'Dashboard';
+
+  @override
+  String get tabOrders => 'Orders';
+
+  @override
+  String poDashMonthValue(Object month) {
+    return 'Ordered in $month';
+  }
+
+  @override
+  String get poDashOrdersThisMonth => 'Orders this month';
+
+  @override
+  String get poDashOnTheWay => 'Awaiting (pending + approved)';
+
+  @override
+  String get poDashStatusTitle => 'Orders by status';
+
+  @override
+  String get poDashTrendTitle => 'Last 6 months';
+
+  @override
+  String get poDashTrendBody => 'Order value per month (rejected left out)';
+
+  @override
+  String get poDashRecentTitle => 'Latest orders';
+
+  @override
+  String get poQuickNew => 'New order';
+
+  @override
+  String get poQuickOrders => 'Orders';
+
+  @override
+  String get poShowAll => 'See all';
+
+  @override
+  String get poDetailTitle => 'Order details';
+
+  @override
+  String get poTimelineTitle => 'Status';
+
+  @override
+  String get poStepSubmitted => 'Submitted';
+
+  @override
+  String get poStepWaiting => 'Not yet';
+
+  @override
+  String get poReceiveTitle => 'Goods received?';
+
+  @override
+  String poReceiveMessage(Object number) {
+    return 'Confirm that everything in $number has arrived.';
+  }
+
+  @override
+  String get poReceiveConfirm => 'Confirm receipt';
+
+  @override
+  String get poReceived => 'Order received';
+
+  @override
+  String poReceivedQty(Object qty) {
+    return 'Received $qty';
+  }
+
+  @override
+  String get poOrdersSearchHint => 'Search by order number';
+
+  @override
+  String get poFilterTitle => 'Filter by status';
+
+  @override
+  String get poFilterBody => 'Show only the orders in one status.';
+
+  @override
+  String poFilterActive(Object status) {
+    return 'Status: $status';
+  }
+
+  @override
+  String poOrdersFound(Object count) {
+    return '$count orders';
+  }
+
+  @override
+  String get poDashNewBody => 'Pick products, review, submit — it goes to the company for approval.';
+
+  @override
+  String get poDashGlanceTitle => 'This month at a glance';
+
+  @override
+  String get poDashAverage => 'Average order';
+
+  @override
+  String get poDashLargest => 'Largest order';
+
+  @override
+  String get poDashReceived => 'Orders received';
+
+  @override
+  String get poDashAttentionTitle => 'Needs your attention';
+
+  @override
+  String get poDashAttentionClear => 'All clear — nothing waiting on you.';
+
+  @override
+  String poDashAttentionCount(Object count) {
+    return '$count orders waiting on you';
+  }
+
+  @override
+  String get poDashToReceive => 'Approved — confirm when the goods arrive';
+
+  @override
+  String get poDashRejectedSeeWhy => 'Rejected — see why';
+
+  @override
+  String get tabProfile => 'Profile';
+
+  @override
+  String get profileOrdersPlaced => 'Orders placed';
+
+  @override
+  String get profileAccountTitle => 'Account';
+
+  @override
+  String get profileUserId => 'User ID';
+
+  @override
+  String get profileAppTitle => 'App';
+
+  @override
+  String get profileVersion => 'Version';
+
+  @override
+  String get profileServer => 'Server';
+
+  @override
+  String get drawerSecondaryOrder => 'Orders';
+
+  @override
+  String get soNewTitle => 'Secondary order';
+
+  @override
+  String get soNewHint => 'Take an order for an outlet';
+
+  @override
+  String get soOrdersTitle => 'My orders';
+
+  @override
+  String get soOrdersHint => 'Every order and its status';
+
+  @override
+  String soOrdersCount(Object count) {
+    return '$count orders';
+  }
+
+  @override
+  String soOrdersFound(Object count) {
+    return '$count orders';
+  }
+
+  @override
+  String get soOrdersSearchHint => 'Search by order number or outlet';
+
+  @override
+  String get soStepOutlet => 'Step 1 of 3 · Outlet';
+
+  @override
+  String get soStepProducts => 'Step 2 of 3 · Products';
+
+  @override
+  String get soStepReview => 'Step 3 of 3 · Review and submit';
+
+  @override
+  String get soOutletSearchHint => 'Search outlet by name, code, owner or market';
+
+  @override
+  String get soNoOutlets => 'No outlets found';
+
+  @override
+  String get soNoOutletsBody => 'Try another name or code.';
+
+  @override
+  String soDue(Object amount) {
+    return 'Due $amount';
+  }
+
+  @override
+  String get soChange => 'Change';
+
+  @override
+  String get soOutlet => 'Outlet';
+
+  @override
+  String get soProductSearchHint => 'Search by name or code';
+
+  @override
+  String get soNoProducts => 'No products found';
+
+  @override
+  String get soNoProductsBody => 'Try another category or search.';
+
+  @override
+  String soMrp(Object price) {
+    return 'MRP $price';
+  }
+
+  @override
+  String soPerPack(Object pack) {
+    return 'per $pack';
+  }
+
+  @override
+  String get soMsl => 'MSL';
+
+  @override
+  String soStock(Object qty, Object pack) {
+    return 'Stock $qty $pack';
+  }
+
+  @override
+  String get soOutOfStock => 'Out of stock';
+
+  @override
+  String get soOverStock => 'More than the stock';
+
+  @override
+  String soOfferFreeGoods(Object buy, Object free) {
+    return 'Buy $buy get $free';
+  }
+
+  @override
+  String soOfferDiscount(Object percent) {
+    return '$percent% off';
+  }
+
+  @override
+  String soOfferDiscountFrom(Object percent, Object qty) {
+    return '$percent% off from $qty';
+  }
+
+  @override
+  String get soEnterQty => 'Quantity';
+
+  @override
+  String soCartSummary(Object lines, Object qty) {
+    return '$lines products · $qty qty';
+  }
+
+  @override
+  String get soReviewButton => 'Review';
+
+  @override
+  String get soLeaveTitle => 'Leave this order?';
+
+  @override
+  String get soLeaveMessage => 'The products you picked will be removed.';
+
+  @override
+  String get soLeaveConfirm => 'Leave';
+
+  @override
+  String get soReviewTitle => 'Review order';
+
+  @override
+  String get soNetPayable => 'Net payable';
+
+  @override
+  String soYouSave(Object amount) {
+    return 'You save $amount';
+  }
+
+  @override
+  String get soFigureLines => 'Products';
+
+  @override
+  String get soFigureQty => 'Quantity';
+
+  @override
+  String get soFreeItems => 'Free items';
+
+  @override
+  String soPieces(Object qty) {
+    return '$qty pcs';
+  }
+
+  @override
+  String soNextOffer(Object amount, Object percent) {
+    return 'Add $amount more to get $percent% off the whole order.';
+  }
+
+  @override
+  String soOverStockNote(Object count) {
+    return '$count products ask for more than the stock.';
+  }
+
+  @override
+  String soOverStockSubmit(Object product) {
+    return 'Not enough stock: $product';
+  }
+
+  @override
+  String get soLinesTitle => 'Order lines';
+
+  @override
+  String get soAddMore => 'Add more';
+
+  @override
+  String get soRemove => 'Remove';
+
+  @override
+  String soFreeGot(Object qty) {
+    return '$qty free';
+  }
+
+  @override
+  String soDiscountGot(Object amount) {
+    return '$amount off';
+  }
+
+  @override
+  String get soPaymentTitle => 'Payment';
+
+  @override
+  String get soPaymentCash => 'Cash';
+
+  @override
+  String get soPaymentCredit => 'Credit';
+
+  @override
+  String soCreditDueNote(Object due) {
+    return 'This outlet already owes $due.';
+  }
+
+  @override
+  String get soDeliveryDate => 'Delivery date';
+
+  @override
+  String get soTotalsTitle => 'Totals';
+
+  @override
+  String get soGross => 'Gross';
+
+  @override
+  String get soProductDiscount => 'Product offers';
+
+  @override
+  String soInvoiceDiscount(Object percent) {
+    return 'Invoice offer ($percent%)';
+  }
+
+  @override
+  String get soInvoiceDiscountPlain => 'Invoice offer';
+
+  @override
+  String get soDiscountTotal => 'Discount';
+
+  @override
+  String get soRounding => 'Rounding';
+
+  @override
+  String get soNoteTitle => 'Note';
+
+  @override
+  String get soNoteHint => 'Anything the distributor should know (optional)';
+
+  @override
+  String get soSubmit => 'Submit order';
+
+  @override
+  String get soConfirmTitle => 'Submit this order?';
+
+  @override
+  String soConfirmMessage(Object outlet, Object count, Object total) {
+    return '$outlet: $count products, $total in all.';
+  }
+
+  @override
+  String get soConfirmSubmit => 'Submit';
+
+  @override
+  String get soBackToEdit => 'Back to edit';
+
+  @override
+  String get soSuccessTitle => 'Order placed';
+
+  @override
+  String get soSuccessBody => 'The distributor will confirm it. You\'ll see its status in My orders.';
+
+  @override
+  String get soSuccessOfflineBody =>
+      'You\'re offline, so it\'s saved on this phone. It goes out by itself when you\'re back online.';
+
+  @override
+  String get soBackToDashboard => 'Back to dashboard';
+
+  @override
+  String get soDetailTitle => 'Order details';
+
+  @override
+  String get soTimelineTitle => 'Status';
+
+  @override
+  String get soStepWaiting => 'Not yet';
+
+  @override
+  String get soCancelTitle => 'Cancel this order?';
+
+  @override
+  String soCancelMessage(Object number) {
+    return '$number will be cancelled. The distributor won\'t deliver it.';
+  }
+
+  @override
+  String get soCancelConfirm => 'Cancel order';
+
+  @override
+  String get soKeepOrder => 'Keep order';
+
+  @override
+  String get soCancelled => 'Order cancelled';
+
+  @override
+  String get soAllOrders => 'All orders';
+
+  @override
+  String get soNoOrders => 'No orders here';
+
+  @override
+  String get soNoOrdersBody => 'Orders you take show up here with their status.';
+
+  @override
+  String get soFilterTitle => 'Filter by status';
+
+  @override
+  String get soFilterBody => 'Show only the orders in one status.';
+
+  @override
+  String soFilterActive(Object status) {
+    return 'Status: $status';
+  }
+
+  @override
+  String get soStatusSaved => 'Saved on phone';
+
+  @override
+  String get soStatusPlaced => 'Placed';
+
+  @override
+  String get soStatusConfirmed => 'Confirmed';
+
+  @override
+  String get soStatusDelivered => 'Delivered';
+
+  @override
+  String get soStatusCancelled => 'Cancelled';
+
+  @override
+  String soDashMonthValue(Object month) {
+    return 'Sales in $month';
+  }
+
+  @override
+  String get soDashOrdersThisMonth => 'Orders';
+
+  @override
+  String get soDashOutlets => 'Outlets';
+
+  @override
+  String get soDashOnTheWay => 'Awaiting';
+
+  @override
+  String get soDashAttentionTitle => 'Needs your attention';
+
+  @override
+  String get soDashAttentionClear => 'All clear — nothing waiting on you.';
+
+  @override
+  String soDashAttentionCount(Object count) {
+    return '$count orders need you';
+  }
+
+  @override
+  String get soDashSaved => 'Saved on phone — sends when online';
+
+  @override
+  String get soDashToDeliver => 'Confirmed — due for delivery';
+
+  @override
+  String get soDashCancelledSeeWhy => 'Cancelled — see why';
+
+  @override
+  String get soDashTrendTitle => 'Last 6 months';
+
+  @override
+  String get soDashTrendBody => 'Sales per month (cancelled left out)';
+
+  @override
+  String get soAddress => 'Address';
+
+  @override
+  String get soAnotherOrder => 'Another order';
+
+  @override
+  String get soApply => 'Apply';
+
+  @override
+  String get soChangeOutlet => 'Change outlet';
+
+  @override
+  String get soConfirmedTitle => 'Order confirmed';
+
+  @override
+  String get soDueLabel => 'Due';
+
+  @override
+  String get soEditItems => 'Edit items';
+
+  @override
+  String get soExpDelivery => 'Exp. delivery';
+
+  @override
+  String get soFilterInStock => 'In stock only';
+
+  @override
+  String get soFilterMsl => 'MSL products only';
+
+  @override
+  String get soFilterWithOffer => 'With trade offer';
+
+  @override
+  String soFiltersApplied(Object count) {
+    return '$count filters';
+  }
+
+  @override
+  String get soFree => 'Free';
+
+  @override
+  String soFreeCount(Object count) {
+    return '$count free';
+  }
+
+  @override
+  String soInDays(Object days) {
+    return 'In $days days';
+  }
+
+  @override
+  String get soItems => 'Items';
+
+  @override
+  String get soItemsSubtotal => 'Items subtotal';
+
+  @override
+  String get soMarket => 'Market';
+
+  @override
+  String get soNoMoreOrders => 'No more orders';
+
+  @override
+  String get soNoSelected => 'No products selected yet.';
+
+  @override
+  String get soNotSubmitted => 'Not submitted';
+
+  @override
+  String get soOfferApplied => 'Trade offer applied';
+
+  @override
+  String soOfferBanner(Object amount) {
+    return 'Offers save this outlet $amount';
+  }
+
+  @override
+  String get soOptional => 'Optional';
+
+  @override
+  String get soOrderDate => 'Order date';
+
+  @override
+  String get soOrderNumber => 'Order number';
+
+  @override
+  String get soOrderNumberOnSubmit => 'Given on submit';
+
+  @override
+  String get soOrderValue => 'Order value';
+
+  @override
+  String get soOrdered => 'Ordered';
+
+  @override
+  String get soOutletAndTeam => 'Outlet & team';
+
+  @override
+  String get soOutletPhone => 'Outlet phone';
+
+  @override
+  String get soOwner => 'Owner';
+
+  @override
+  String get soPaymentAndDelivery => 'Payment & delivery';
+
+  @override
+  String get soPaymentSummary => 'Payment summary';
+
+  @override
+  String get soPickOutlet => 'Pick an outlet';
+
+  @override
+  String soProductCount(Object count) {
+    return '$count products';
+  }
+
+  @override
+  String soProductsTab(Object count) {
+    return 'Products ($count)';
+  }
+
+  @override
+  String soQtyTotal(Object qty) {
+    return 'Qty $qty';
+  }
+
+  @override
+  String soReviewOrderBtn(Object amount) {
+    return 'Review order ($amount)';
+  }
+
+  @override
+  String get soSavedOnPhoneTitle => 'Saved on this phone';
+
+  @override
+  String soSearchNoResults(Object search) {
+    return 'No orders match \"$search\"';
+  }
+
+  @override
+  String soSelectedTab(Object count) {
+    return 'Selected ($count)';
+  }
+
+  @override
+  String get soSendsWhenOnline => 'Sends when online';
+
+  @override
+  String get soTakenBy => 'Taken by';
+
+  @override
+  String get soToday => 'Today';
+
+  @override
+  String get soTomorrow => 'Tomorrow';
+
+  @override
+  String soTp(Object price) {
+    return 'TP $price';
+  }
+
+  @override
+  String soTpPer(Object price, Object pack) {
+    return 'TP $price / $pack';
+  }
+
+  @override
+  String get soViewDetails => 'View order details';
+
+  @override
+  String soWorth(Object amount) {
+    return 'Worth $amount';
+  }
+
+  @override
+  String get soDetailsAfterSync => 'Details open once the order is sent.';
+
+  @override
+  String get soStatus => 'Status';
+
+  @override
+  String get soFromDate => 'From';
+
+  @override
+  String get soToDate => 'To';
+
+  @override
+  String get soFilterStock => 'Stock';
+
+  @override
+  String get soInStock => 'In stock';
+
+  @override
+  String get soFilterOffer => 'Trade offer';
+
+  @override
+  String get soWithOffer => 'With offer';
+
+  @override
+  String get soNoOffer => 'No offer';
+
+  @override
+  String get soMslOnly => 'MSL products';
+
+  @override
+  String get soNonMsl => 'Not MSL';
+
+  @override
+  String get soOfferSheetTitle => 'Trade offer';
+
+  @override
+  String get soClose => 'Close';
+
+  @override
+  String get soOfferType => 'Offer type';
+
+  @override
+  String get soOfferTypeFree => 'Free goods';
+
+  @override
+  String get soOfferTypeDiscount => 'Discount';
+
+  @override
+  String get soOfferBuy => 'Buy';
+
+  @override
+  String get soOfferGetFree => 'Get free';
+
+  @override
+  String get soOfferRepeats => 'Repeats';
+
+  @override
+  String soOfferRepeatsBody(Object qty, Object pack) {
+    return 'For every $qty $pack';
+  }
+
+  @override
+  String get soOfferDiscountLabel => 'Discount';
+
+  @override
+  String get soOfferMinQty => 'From';
+
+  @override
+  String get soOfferInOrder => 'In this order';
+
+  @override
+  String get soOfferNotInCart => 'Add this product to the order to get the offer.';
+
+  @override
+  String soOfferEarned(Object qty, Object pack) {
+    return 'This order gets $qty $pack free.';
+  }
+
+  @override
+  String soOfferNeedMore(Object qty, Object pack) {
+    return 'Add $qty $pack more to get the offer.';
+  }
+
+  @override
+  String soOfferSaving(Object amount) {
+    return 'This order saves $amount on this product.';
+  }
+
+  @override
+  String get splashTagline => 'Outlet orders, offers and stock';
+
+  @override
+  String get loginFeatureOffers => 'Trade offers';
 }

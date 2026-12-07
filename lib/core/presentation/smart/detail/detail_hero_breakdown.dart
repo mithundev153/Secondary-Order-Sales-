@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/presentation/smart/detail/detail_amount_tap.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/core/presentation/smart/detail/detail_amount_tap.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
 
 /// One figure in a [DetailHeroBreakdown]: "Subtotal ৳…", a [value] on its own such as "3 lines",
 /// or a worded [DetailHeroFigure.phrase] such as "6 sale orders".

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
 
 /// What a widget that failed to build shows in release builds, in place of the red error screen.
 /// It may sit outside the app's localizations, so its one line is plain English.

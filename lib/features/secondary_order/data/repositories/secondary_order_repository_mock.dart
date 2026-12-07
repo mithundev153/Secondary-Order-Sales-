@@ -1,11 +1,11 @@
 import 'dart:math';
 
 import 'package:dartz/dartz.dart';
-import 'package:primary_order/core/error/failures.dart';
-import 'package:primary_order/core/network/network_status.dart';
-import 'package:primary_order/features/secondary_order/domain/entities/secondary_order_entities.dart';
-import 'package:primary_order/features/secondary_order/domain/pricing/so_pricing.dart';
-import 'package:primary_order/features/secondary_order/domain/repositories/secondary_order_repository.dart';
+import 'package:secondary_sales/core/error/failures.dart';
+import 'package:secondary_sales/core/network/network_status.dart';
+import 'package:secondary_sales/features/secondary_order/domain/entities/secondary_order_entities.dart';
+import 'package:secondary_sales/features/secondary_order/domain/pricing/so_pricing.dart';
+import 'package:secondary_sales/features/secondary_order/domain/repositories/secondary_order_repository.dart';
 
 /// Sample data for the secondary order screens until the API is wired.
 ///

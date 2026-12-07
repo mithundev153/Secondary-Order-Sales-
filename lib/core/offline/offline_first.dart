@@ -1,14 +1,14 @@
 import 'package:dartz/dartz.dart';
-import 'package:job_play/core/base/guard.dart';
-import 'package:job_play/core/common/auth/auth_session.dart';
-import 'package:job_play/core/base/paged.dart';
-import 'package:job_play/core/error/failures.dart';
-import 'package:job_play/core/network/network_status.dart';
-import 'package:job_play/core/offline/cache/cache_store.dart';
-import 'package:job_play/core/offline/database/app_database.dart';
-import 'package:job_play/core/offline/sync/local_id.dart';
-import 'package:job_play/core/offline/sync/sync_engine.dart';
-import 'package:job_play/core/offline/sync/sync_queue.dart';
+import 'package:secondary_sales/core/base/guard.dart';
+import 'package:secondary_sales/core/common/auth/auth_session.dart';
+import 'package:secondary_sales/core/base/paged.dart';
+import 'package:secondary_sales/core/error/failures.dart';
+import 'package:secondary_sales/core/network/network_status.dart';
+import 'package:secondary_sales/core/offline/cache/cache_store.dart';
+import 'package:secondary_sales/core/offline/database/app_database.dart';
+import 'package:secondary_sales/core/offline/sync/local_id.dart';
+import 'package:secondary_sales/core/offline/sync/sync_engine.dart';
+import 'package:secondary_sales/core/offline/sync/sync_queue.dart';
 
 /// Where a read takes its data from.
 enum FetchPolicy {

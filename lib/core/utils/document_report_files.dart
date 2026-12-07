@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:job_play/core/common/domain/entities/document_report.dart';
+import 'package:secondary_sales/core/common/domain/entities/document_report.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// Where a downloaded [DocumentReportEntity] is saved on the device.

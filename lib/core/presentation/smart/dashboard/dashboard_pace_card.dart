@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_amount_tooltip.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_animated_bar.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_count_up.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_entrance.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_mini_stat.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_motion.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_section_card.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_tag.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_tint_tile.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_tone.dart';
-import 'package:job_play/core/presentation/smart/texts/bodys.dart';
-import 'package:job_play/core/presentation/smart/texts/headline.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
-import 'package:job_play/l10n/app_localizations.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_amount_tooltip.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_animated_bar.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_count_up.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_entrance.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_mini_stat.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_motion.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_section_card.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_tag.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_tint_tile.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_tone.dart';
+import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
+import 'package:secondary_sales/core/presentation/smart/texts/headline.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/l10n/app_localizations.dart';
 
 /// The verdict beside a [DashboardPaceCard]'s title, e.g. "On pace · 1.02" with a rising arrow.
 class DashboardPaceTag {

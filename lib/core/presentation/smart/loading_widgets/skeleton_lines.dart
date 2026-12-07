@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:job_play/core/presentation/smart/loading_widgets/shimmer_loading.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/core/presentation/smart/loading_widgets/shimmer_loading.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
 
 /// A few lines of text in outline: full-width lines with a shorter last one, the way a paragraph
 /// ragged-ends. Place inside a [ShimmerLoading] to animate.

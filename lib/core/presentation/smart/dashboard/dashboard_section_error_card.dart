@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/presentation/smart/buttons/button_token.dart';
-import 'package:job_play/core/presentation/smart/buttons/soft_button_widget.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_motion.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_section_card.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_tag.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_tone.dart';
-import 'package:job_play/core/presentation/smart/texts/bodys.dart';
-import 'package:job_play/core/presentation/smart/texts/headline.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
-import 'package:job_play/l10n/app_localizations.dart';
+import 'package:secondary_sales/core/presentation/smart/buttons/button_token.dart';
+import 'package:secondary_sales/core/presentation/smart/buttons/soft_button_widget.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_motion.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_section_card.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_tag.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_tone.dart';
+import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
+import 'package:secondary_sales/core/presentation/smart/texts/headline.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/l10n/app_localizations.dart';
 
 /// Stands in for a dashboard card whose section failed to load: the card's own [title], so it is
 /// clear which part of the page is missing, why it is missing, and a button that loads just that

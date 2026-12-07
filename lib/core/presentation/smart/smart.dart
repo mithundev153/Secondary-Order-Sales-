@@ -1,7 +1,7 @@
 /// The whole UI kit — the smart widgets and every common widget — in one import:
 ///
 /// ```dart
-/// import 'package:job_play/core/presentation/smart/smart.dart';
+/// import 'package:secondary_sales/core/presentation/smart/smart.dart';
 /// ```
 ///
 /// See it all live: drawer → Developer → Smart UI kit.

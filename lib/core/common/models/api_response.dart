@@ -1,4 +1,4 @@
-import 'package:job_play/core/common/models/error_response.dart';
+import 'package:secondary_sales/core/common/models/error_response.dart';
 
 class ApiResponse<T> {
   final bool success;

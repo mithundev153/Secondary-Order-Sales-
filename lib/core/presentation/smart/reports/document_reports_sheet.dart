@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:job_play/core/common/domain/entities/document_report.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_entrance.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_motion.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_pressable.dart';
-import 'package:job_play/core/presentation/smart/dialogs/app_error_dialog.dart';
-import 'package:job_play/core/presentation/smart/image_widgets/asset_svg_widget.dart';
-import 'package:job_play/core/presentation/smart/reports/document_reports_cubit.dart';
-import 'package:job_play/core/presentation/smart/reports/document_reports_state.dart';
-import 'package:job_play/core/presentation/smart/texts/bodys.dart';
-import 'package:job_play/core/presentation/smart/texts/headline.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/theme/app_shadows.dart';
-import 'package:job_play/core/utils/asset_icons.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
-import 'package:job_play/l10n/app_localizations.dart';
+import 'package:secondary_sales/core/common/domain/entities/document_report.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_entrance.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_motion.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_pressable.dart';
+import 'package:secondary_sales/core/presentation/smart/dialogs/app_error_dialog.dart';
+import 'package:secondary_sales/core/presentation/smart/image_widgets/asset_svg_widget.dart';
+import 'package:secondary_sales/core/presentation/smart/reports/document_reports_cubit.dart';
+import 'package:secondary_sales/core/presentation/smart/reports/document_reports_state.dart';
+import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
+import 'package:secondary_sales/core/presentation/smart/texts/headline.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/theme/app_shadows.dart';
+import 'package:secondary_sales/core/utils/asset_icons.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/l10n/app_localizations.dart';
 import 'package:open_file/open_file.dart';
 
 /// A record's printable reports, from the print button on its detail page's header: each a PDF the

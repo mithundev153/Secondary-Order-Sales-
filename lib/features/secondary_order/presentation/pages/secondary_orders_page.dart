@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
-import 'package:primary_order/core/di/service_locator.dart';
-import 'package:primary_order/core/error/error_text.dart';
-import 'package:primary_order/core/presentation/smart/smart.dart';
-import 'package:primary_order/core/routes/app_routes.dart';
-import 'package:primary_order/core/theme/app_colors.dart';
-import 'package:primary_order/core/utils/ui_spacing.dart';
-import 'package:primary_order/features/secondary_order/domain/entities/secondary_order_entities.dart';
-import 'package:primary_order/features/secondary_order/presentation/cubit/secondary_orders_cubit.dart';
-import 'package:primary_order/features/secondary_order/presentation/widgets/so_widgets.dart';
-import 'package:primary_order/l10n/app_localizations.dart';
+import 'package:secondary_sales/core/common/domain/entities/list_query_options.dart';
+import 'package:secondary_sales/core/di/service_locator.dart';
+import 'package:secondary_sales/core/error/error_text.dart';
+import 'package:secondary_sales/core/presentation/smart/smart.dart';
+import 'package:secondary_sales/core/routes/app_routes.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/date_time_helper.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/features/secondary_order/domain/entities/secondary_order_entities.dart';
+import 'package:secondary_sales/features/secondary_order/presentation/cubit/secondary_orders_cubit.dart';
+import 'package:secondary_sales/features/secondary_order/presentation/widgets/so_widgets.dart';
+import 'package:secondary_sales/l10n/app_localizations.dart';
 
-/// My secondary orders as a page of its own (from the success page).
+/// My secondary orders as a page of its own (from the confirm page).
 class SecondaryOrdersPage extends StatefulWidget {
   const SecondaryOrdersPage({super.key});
 
@@ -43,7 +44,7 @@ class _SecondaryOrdersPageState extends State<SecondaryOrdersPage> {
       buildWhen: (previous, current) => previous.orders.length != current.orders.length,
       builder: (context, state) => Scaffold(
         backgroundColor: AppColors.bg,
-        appBar: SmartAppBar(title: l.soOrdersTitle, subtitle: l.soOrdersCount(state.orders.length)),
+        appBar: PrimaryAppBarWidget(title: l.soOrdersTitle, subtitle: l.soOrdersCount(state.orders.length)),
         // Closes to its icon while the list scrolls down, opens again on the way back up.
         body: ScrollCollapsingFab(
           icon: Icons.add_shopping_cart_rounded,
@@ -56,9 +57,10 @@ class _SecondaryOrdersPageState extends State<SecondaryOrdersPage> {
   }
 }
 
-/// The orders list: a search field with a filter button beside it (the button opens a sheet to
-/// pick Pending / Approved / Rejected / Received), the filter in force as a chip, then the orders.
-/// A tap on an order opens its details.
+/// The order list, as the order history screen: the search pill with the filter button beside it
+/// (the button opens the common filter sheet: status and date range), the search and filters in force as chips with "Clear all",
+/// then the orders as one grouped card — number, outlet, date, products, value and status. Only the
+/// list scrolls; the header, search and chips stay put. A tap opens the order.
 ///
 /// Used by [SecondaryOrdersPage] and by the Orders tab of the main screen.
 class SecondaryOrdersView extends StatefulWidget {
@@ -74,7 +76,7 @@ class SecondaryOrdersView extends StatefulWidget {
     this.header,
     this.padding = const EdgeInsets.fromLTRB(
       UISpace.paddingM,
-      UISpace.space4,
+      UISpace.space3,
       UISpace.paddingM,
       ScrollCollapsingFab.clearance,
     ),
@@ -90,6 +92,9 @@ class SecondaryOrdersView extends StatefulWidget {
 }
 
 class _SecondaryOrdersViewState extends State<SecondaryOrdersView> {
+  /// The gap between the rows of the grouped card.
+  static const double _rowGap = 2;
+
   late final _search = TextEditingController(text: widget.cubit.state.search);
 
   @override
@@ -98,317 +103,221 @@ class _SecondaryOrdersViewState extends State<SecondaryOrdersView> {
     super.dispose();
   }
 
+  /// The filters the common sheet offers: status (a dropdown) and a date range.
+  List<FilterFieldOption> _filterOptions(AppLocalizations l) => [
+    FilterFieldOption(
+      key: SecondaryOrdersState.statusKey,
+      label: l.soStatus,
+      type: FilterFieldType.dropdown,
+      values: [
+        for (final status in SecondaryOrderStatus.values)
+          FilterValueOption(label: soStatusLabel(l, status).$1, value: status.name),
+      ],
+    ),
+    FilterFieldOption(key: SecondaryOrdersState.fromKey, label: l.soFromDate, type: FilterFieldType.date),
+    FilterFieldOption(key: SecondaryOrdersState.toKey, label: l.soToDate, type: FilterFieldType.date),
+  ];
+
   Future<void> _openFilter(SecondaryOrdersState state) async {
-    final picked = await SoStatusFilterSheet.show(context, state: state);
+    FocusScope.of(context).unfocus();
+    final picked = await ListFilterSheet.show(
+      context,
+      options: _filterOptions(AppLocalizations.of(context)!),
+      current: state.filterValues,
+    );
     if (picked == null || !mounted) return;
-    widget.cubit.filter(picked.status);
+    widget.cubit.applyFilters(picked);
+  }
+
+  void _clearSearch() {
+    _search.clear();
+    FocusScope.of(context).unfocus();
+    widget.cubit.searchFor('');
+  }
+
+  void _clearAll() {
+    _clearSearch();
+    widget.cubit.applyFilters(const {});
+  }
+
+  BorderRadius _radius(int index, int count) {
+    const corner = Radius.circular(UIRadius.radiusLg);
+    if (count == 1) return UIRadius.lg;
+    if (index == 0) return const BorderRadius.vertical(top: corner);
+    if (index == count - 1) return const BorderRadius.vertical(bottom: corner);
+    return BorderRadius.zero;
+  }
+
+  /// The search and filters in force as chips, or null while nothing is applied.
+  Widget? _activeBar(AppLocalizations l, SecondaryOrdersState state) {
+    final values = state.filterValues;
+    final chips = <AppFilterChip>[
+      if (state.search.isNotEmpty)
+        AppFilterChip(icon: Icons.search_rounded, label: '"${state.search}"', onRemove: _clearSearch),
+      ...ListFilterSheet.activeChips(
+        options: _filterOptions(l),
+        values: values,
+        onRemove: (keys) => widget.cubit.applyFilters({...values}..removeWhere((key, _) => keys.contains(key))),
+      ),
+    ];
+    if (chips.isEmpty) return null;
+    return Padding(
+      padding: const EdgeInsets.only(top: UISpace.space2),
+      child: AppFilterChipBar(
+        chips: chips,
+        clearLabel: l.clearFilters,
+        onClearAll: _clearAll,
+        padding: EdgeInsets.zero,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final text = Theme.of(context).textTheme;
     final cubit = widget.cubit;
+
+    // The header, the search and the chips stay put; only the list under them scrolls.
+    final padding = widget.padding.resolve(Directionality.of(context));
 
     return BlocBuilder<SecondaryOrdersCubit, SecondaryOrdersState>(
       bloc: cubit,
       builder: (context, state) {
         final shown = state.shown;
-        final status = state.status;
+        final bar = _activeBar(l, state);
+        final listPadding = EdgeInsets.fromLTRB(padding.left, 0, padding.right, padding.bottom);
 
-        return RefreshIndicator(
-          color: AppColors.primary,
-          onRefresh: cubit.load,
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: widget.padding,
-            children: [
-              ?widget.header,
-              // Search, and the filter button beside it.
-              Row(
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(padding.left, padding.top, padding.right, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: SmartTextField(
-                      controller: _search,
-                      hint: l.soOrdersSearchHint,
-                      prefixIcon: Icons.search_rounded,
-                      textInputAction: TextInputAction.search,
-                      onChanged: cubit.searchFor,
-                      onSubmitted: cubit.searchFor,
-                    ),
+                  ?widget.header,
+                  SearchFieldWidget<void>(
+                    controller: _search,
+                    hintText: l.soOrdersSearchHint,
+                    padding: EdgeInsets.zero,
+                    onChanged: cubit.searchFor,
+                    onSubmitted: cubit.searchFor,
+                    onClear: _clearSearch,
+                    trailing: SearchFilterButton(active: state.hasFilters, onTap: () => _openFilter(state)),
                   ),
-                  const SizedBox(width: UISpace.space2),
-                  SmartIconButton(
-                    icon: Icons.tune_rounded,
-                    size: 48,
-                    tone: status == null ? SmartTone.neutral : SmartTone.brand,
-                    badge: status == null ? 0 : 1,
-                    tooltip: l.soFilterTitle,
-                    onPressed: () => _openFilter(state),
-                  ),
-                ],
-              ),
-              // The filter in force, removable.
-              if (status != null) ...[
-                const SizedBox(height: UISpace.space3),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: _FilterChip(
-                    status: status,
-                    onRemove: () => cubit.filter(null),
-                  ),
-                ),
-              ],
-              const SizedBox(height: UISpace.space4),
-              Text(
-                l.soOrdersFound(shown.length),
-                style: text.bodySmall?.copyWith(color: AppColors.fgMuted, fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: UISpace.space2),
-              if (state.loading && state.orders.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.only(top: UISpace.space10),
-                  child: Center(child: CircularProgressIndicator()),
-                )
-              else if (state.failure != null && state.orders.isEmpty)
-                SmartErrorState(message: ErrorText.ofFailure(l, state.failure!), onRetry: cubit.load)
-              else if (shown.isEmpty)
-                SmartEmptyState(icon: Icons.receipt_long_outlined, title: l.soNoOrders, message: l.soNoOrdersBody)
-              else
-                for (final order in shown) ...[
-                  SoOrderCard(order: order, onTap: () => SecondaryOrdersView.openOrder(context, cubit, order)),
+                  ?bar,
                   const SizedBox(height: UISpace.space3),
+                  if (shown.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: UISpace.space2),
+                      child: Caption(l.soOrdersFound(shown.length), color: AppColors.fgMuted),
+                    ),
                 ],
-            ],
-          ),
+              ),
+            ),
+            Expanded(
+              child: RefreshIndicator(
+                color: AppColors.primary,
+                onRefresh: cubit.load,
+                child: switch (state) {
+                  _ when state.loading && state.orders.isEmpty => ListView.separated(
+                    physics: const NeverScrollableScrollPhysics(),
+                    padding: listPadding,
+                    itemCount: 5,
+                    separatorBuilder: (_, _) => const SizedBox(height: UISpace.space2),
+                    itemBuilder: (_, _) => const SkeletonListCard(),
+                  ),
+                  _ when state.failure != null && state.orders.isEmpty => ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: listPadding,
+                    children: [
+                      _Message(
+                        icon: Icons.error_outline_rounded,
+                        color: AppColors.danger,
+                        text: ErrorText.ofFailure(l, state.failure!),
+                        action: PrimaryButtonWidget(text: l.retry, size: ButtonSize.md, onPressed: cubit.load),
+                      ),
+                    ],
+                  ),
+                  _ when shown.isEmpty => ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: listPadding,
+                    children: [
+                      _Message(
+                        icon: Icons.receipt_long_outlined,
+                        color: AppColors.fgFaint,
+                        text: state.search.isEmpty && !state.hasFilters
+                            ? l.soNoOrders
+                            : l.soSearchNoResults(state.search),
+                      ),
+                    ],
+                  ),
+                  _ => ListView.separated(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: listPadding,
+                    // The orders, then "No more orders".
+                    itemCount: shown.length + 1,
+                    separatorBuilder: (_, i) => SizedBox(height: i < shown.length - 1 ? _rowGap : 0),
+                    itemBuilder: (context, i) {
+                      if (i == shown.length) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: UISpace.paddingL),
+                          child: Center(child: Caption(l.soNoMoreOrders, color: AppColors.fgFaint)),
+                        );
+                      }
+                      final order = shown[i];
+                      final (label, tone) = soStatusLabel(l, order.status);
+                      return OrderListCardWidget(
+                        groupedRadius: _radius(i, shown.length),
+                        leadingIcon: Icons.receipt_long_outlined,
+                        leadingColor: AppColors.primary,
+                        title: order.number,
+                        subtitle: order.outlet.name,
+                        metaText: '${DateTimeHelper.toDate(date: order.date)} · ${paymentLabel(l, order.payment)}',
+                        countLabel: l.soProductCount(order.lineCount),
+                        amountText: money(order.net),
+                        statusLabel: label,
+                        statusColor: tone.strong,
+                        statusIcon: soStatusIcon(order.status),
+                        onTap: () => SecondaryOrdersView.openOrder(context, cubit, order),
+                      );
+                    },
+                  ),
+                },
+              ),
+            ),
+          ],
         );
       },
     );
   }
 }
 
-/// "Status: Pending ✕"
-class _FilterChip extends StatelessWidget {
-  final SecondaryOrderStatus status;
-  final VoidCallback onRemove;
+/// The empty or failed state of the list: a round icon, the words, and an optional button.
+class _Message extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String text;
+  final Widget? action;
 
-  const _FilterChip({required this.status, required this.onRemove});
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
-    final text = Theme.of(context).textTheme;
-    final (label, tone) = soStatusLabel(l, status);
-
-    return SmartPressable(
-      onTap: onRemove,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(UISpace.space3, UISpace.space1Half, UISpace.space2, UISpace.space1Half),
-        decoration: BoxDecoration(
-          gradient: Smart3D.surface(tone.soft, strength: 1.6),
-          borderRadius: UIRadius.pill,
-          border: Border.all(color: Smart3D.darken(tone.soft, 0.08)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(soStatusIcon(status), size: 16, color: tone.strong),
-            const SizedBox(width: UISpace.space1Half),
-            Text(
-              l.soFilterActive(label),
-              style: text.labelMedium?.copyWith(fontWeight: FontWeight.w700, color: tone.ink),
-            ),
-            const SizedBox(width: UISpace.space1),
-            Icon(Icons.close_rounded, size: 16, color: tone.ink),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// What the filter sheet returns: the status picked (null: all).
-typedef SoFilterPick = ({SecondaryOrderStatus? status});
-
-/// The status filter as a bottom sheet: All, Pending approval, Approved, Rejected, Received —
-/// each with its count; the one in force is ticked. A tap picks it and closes the sheet.
-class SoStatusFilterSheet extends StatelessWidget {
-  final SecondaryOrdersState state;
-
-  const SoStatusFilterSheet({super.key, required this.state});
-
-  static Future<SoFilterPick?> show(BuildContext context, {required SecondaryOrdersState state}) =>
-      showModalBottomSheet<SoFilterPick>(
-        context: context,
-        backgroundColor: Colors.transparent,
-        isScrollControlled: true,
-        // Edge to edge, half the screen high.
-        constraints: const BoxConstraints(maxWidth: double.infinity),
-        builder: (_) => SoStatusFilterSheet(state: state),
-      );
+  const _Message({required this.icon, required this.color, required this.text, this.action});
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
-    final text = Theme.of(context).textTheme;
-
-    Widget option({required SecondaryOrderStatus? status, required String label, required int count, required SmartTone tone, required IconData icon}) {
-      final selected = state.status == status;
-      return SmartPressable(
-        onTap: () => Navigator.of(context).pop<SoFilterPick>((status: status)),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          margin: const EdgeInsets.only(bottom: UISpace.space2),
-          padding: const EdgeInsets.symmetric(horizontal: UISpace.space3, vertical: UISpace.space3),
-          decoration: BoxDecoration(
-            gradient: selected ? Smart3D.surface(tone.soft, strength: 1.8) : Smart3D.surface(AppColors.bgDefault),
-            borderRadius: UIRadius.lg,
-            border: Border.all(color: selected ? tone.strong : AppColors.borderDefault, width: selected ? 1.5 : 1),
-            boxShadow: Smart3D.shadow(SmartDepth.low),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(gradient: Smart3D.surface(tone.soft, strength: 2), borderRadius: UIRadius.md),
-                child: Icon(icon, size: 20, color: tone.strong),
-              ),
-              const SizedBox(width: UISpace.space3),
-              Expanded(
-                child: Text(
-                  label,
-                  style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: AppColors.fgDefault),
-                ),
-              ),
-              Text('$count', style: text.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: tone.ink)),
-              const SizedBox(width: UISpace.space2),
-              Icon(
-                selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-                color: selected ? tone.strong : AppColors.fgMuted,
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return Container(
-      width: double.infinity,
-      height: MediaQuery.sizeOf(context).height * 0.5,
-      padding: EdgeInsets.fromLTRB(
-        UISpace.paddingM,
-        UISpace.space3,
-        UISpace.paddingM,
-        UISpace.space3 + MediaQuery.paddingOf(context).bottom,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.bgDefault,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        boxShadow: Smart3D.shadow(SmartDepth.high),
-      ),
-      child: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(color: AppColors.borderStrong, borderRadius: UIRadius.pill),
-            ),
-          ),
-          const SizedBox(height: UISpace.space4),
-          Text(l.soFilterTitle, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: AppColors.fgDefault)),
-          const SizedBox(height: UISpace.space1),
-          Text(l.soFilterBody, style: text.bodySmall?.copyWith(color: AppColors.fgMuted)),
-          const SizedBox(height: UISpace.space4),
-          option(
-            status: null,
-            label: l.soAllOrders,
-            count: state.orders.length,
-            tone: SmartTone.brand,
-            icon: Icons.all_inbox_rounded,
-          ),
-          for (final status in SecondaryOrderStatus.values)
-            () {
-              final (label, tone) = soStatusLabel(l, status);
-              return option(status: status, label: label, count: state.count(status), tone: tone, icon: soStatusIcon(status));
-            }(),
-        ],
-      ),
-    );
-  }
-}
-
-/// An order in a list: number, status, date, size and total. Tap: its details.
-class SoOrderCard extends StatelessWidget {
-  final SecondaryOrder order;
-  final VoidCallback? onTap;
-
-  const SoOrderCard({super.key, required this.order, this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
-    final text = Theme.of(context).textTheme;
-    final (status, tone) = soStatusLabel(l, order.status);
-
-    return SmartCard(
-      accent: tone,
-      onTap: onTap,
-      padding: const EdgeInsets.all(UISpace.space3Half),
+    return Padding(
+      padding: const EdgeInsets.only(top: UISpace.space10),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  order.number,
-                  style: text.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: AppColors.fgDefault),
-                ),
-              ),
-              SmartStatusChip(label: status, tone: tone),
-              if (onTap != null) ...[
-                const SizedBox(width: UISpace.space1),
-                const Icon(Icons.chevron_right_rounded, color: AppColors.fgMuted),
-              ],
-            ],
-          ),
-          const SizedBox(height: UISpace.space1),
-          Row(
-            children: [
-              const Icon(Icons.storefront_outlined, size: 15, color: AppColors.fgMuted),
-              const SizedBox(width: UISpace.space1),
-              Expanded(
-                child: Text(
-                  order.outlet.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600, color: AppColors.fgDefault),
-                ),
-              ),
-            ],
-          ),
-          Text(
-            '${DateFormat.yMMMd(l.localeName).add_jm().format(order.date)} · ${paymentLabel(l, order.payment)}',
-            style: text.bodySmall?.copyWith(color: AppColors.fgMuted),
+          Container(
+            width: UISpace.space16,
+            height: UISpace.space16,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: color.withValues(alpha: 0.1)),
+            child: Icon(icon, color: color, size: UISpace.iconM),
           ),
           const SizedBox(height: UISpace.space3),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l.soCartSummary(order.lineCount, qtyText(order.totalQty)),
-                  style: text.bodySmall?.copyWith(color: AppColors.fgMuted),
-                ),
-              ),
-              Text(
-                money(order.net),
-                style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: AppColors.primary),
-              ),
-            ],
-          ),
+          Label(text, color: AppColors.fgMuted, align: TextAlign.center),
+          if (action case final button?) ...[const SizedBox(height: UISpace.space4), button],
         ],
       ),
     );

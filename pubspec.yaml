@@ -1,5 +1,5 @@
-name: job_play
-description: "JobPlay: built on the GBS core with common widgets, theme, network, session, login and dashboard."
+name: secondary_sales
+description: "Secondary Sales: take secondary orders for outlets, on the GBS core."   # ←
 publish_to: 'none'
 
 version: 1.0.0+1
@@ -58,6 +58,8 @@ dev_dependencies:
   bloc_test: ^10.0.0
   mocktail: ^1.0.4
   flutter_native_splash: ^2.4.4
+  # App icon: dart run flutter_launcher_icons                                        # ←
+  flutter_launcher_icons: ^0.14.4                                                     # ←
   # Generates the database code: dart run build_runner build --delete-conflicting-outputs
   drift_dev: ^2.28.0
   build_runner: ^2.4.15
@@ -107,3 +109,14 @@ flutter_native_splash:
   android: true
   ios: true
   web: false
+
+# App icon (Secondary Sales). After changing it run:                                  # ←
+#   dart run flutter_launcher_icons                                                    # ←
+flutter_launcher_icons:                                                                # ←
+  image_path: "assets/icon/app_icon.png"                                               # ←
+  android: "launcher_icon"                                                             # ←
+  ios: true                                                                            # ←
+  remove_alpha_ios: true                                                               # ←
+  min_sdk_android: 21                                                                  # ←
+  adaptive_icon_background: "assets/icon/app_icon_background.png"                      # ←
+  adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"                      # ←

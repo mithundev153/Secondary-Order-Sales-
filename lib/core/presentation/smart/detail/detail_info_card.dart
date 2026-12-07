@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_section_card.dart';
-import 'package:job_play/core/presentation/smart/detail/detail_divided_list.dart';
-import 'package:job_play/core/presentation/smart/texts/bodys.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_section_card.dart';
+import 'package:secondary_sales/core/presentation/smart/detail/detail_divided_list.dart';
+import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
 
 /// An order's particulars as label–value rows — its number, dates, status, source, notes — on a
 /// v2 detail card with no title.

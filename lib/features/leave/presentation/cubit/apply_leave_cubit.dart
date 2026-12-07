@@ -1,10 +1,10 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:job_play/core/error/failures.dart';
-import 'package:job_play/core/offline/offline.dart';
-import 'package:job_play/features/leave/domain/entities/leave_application.dart';
-import 'package:job_play/features/leave/domain/entities/leave_type.dart';
-import 'package:job_play/features/leave/domain/usecases/leave_usecases.dart';
+import 'package:secondary_sales/core/error/failures.dart';
+import 'package:secondary_sales/core/offline/offline.dart';
+import 'package:secondary_sales/features/leave/domain/entities/leave_application.dart';
+import 'package:secondary_sales/features/leave/domain/entities/leave_type.dart';
+import 'package:secondary_sales/features/leave/domain/usecases/leave_usecases.dart';
 
 enum ApplyLeaveStatus { editing, submitting, sent, queued, failed }
 

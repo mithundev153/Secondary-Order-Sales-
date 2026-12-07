@@ -1,10 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:job_play/core/common/localization/locale_cubit.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_drawer.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_tone.dart';
-import 'package:job_play/core/utils/asset_icons.dart';
-import 'package:job_play/l10n/app_localizations.dart';
+import 'package:secondary_sales/core/common/localization/locale_cubit.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_drawer.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_tone.dart';
+import 'package:secondary_sales/core/utils/asset_icons.dart';
+import 'package:secondary_sales/l10n/app_localizations.dart';
 
 /// The side menu's language switch: toggles the app between English and Bangla through
 /// [LocaleCubit]. Its label names the language it switches to.

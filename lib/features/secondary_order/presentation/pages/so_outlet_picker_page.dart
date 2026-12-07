@@ -2,18 +2,21 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:primary_order/core/di/service_locator.dart';
-import 'package:primary_order/core/error/error_text.dart';
-import 'package:primary_order/core/presentation/smart/smart.dart';
-import 'package:primary_order/core/routes/app_routes.dart';
-import 'package:primary_order/core/theme/app_colors.dart';
-import 'package:primary_order/core/utils/ui_spacing.dart';
-import 'package:primary_order/features/secondary_order/domain/entities/secondary_order_entities.dart';
-import 'package:primary_order/features/secondary_order/presentation/cubit/outlets_cubit.dart';
-import 'package:primary_order/features/secondary_order/presentation/widgets/so_widgets.dart';
-import 'package:primary_order/l10n/app_localizations.dart';
+import 'package:secondary_sales/core/di/service_locator.dart';
+import 'package:secondary_sales/core/error/error_text.dart';
+import 'package:secondary_sales/core/presentation/smart/smart.dart';
+import 'package:secondary_sales/core/routes/app_routes.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/features/secondary_order/domain/entities/secondary_order_entities.dart';
+import 'package:secondary_sales/features/secondary_order/presentation/cubit/outlets_cubit.dart';
+import 'package:secondary_sales/features/secondary_order/presentation/widgets/so_catalogue_widgets.dart';
+import 'package:secondary_sales/features/secondary_order/presentation/widgets/so_widgets.dart';
+import 'package:secondary_sales/l10n/app_localizations.dart';
 
-/// New order, step 1: which outlet it is for. Search by name, code, owner or market.
+/// Secondary order, first: which outlet it is for. The search pill (name, code, owner or market),
+/// then the outlets as one grouped card — name, code and market, owner, and what it owes. A tap
+/// opens the catalogue for it.
 class SoOutletPickerPage extends StatefulWidget {
   const SoOutletPickerPage({super.key});
 
@@ -39,8 +42,23 @@ class _SoOutletPickerPageState extends State<SoOutletPickerPage> {
     _debounce = Timer(const Duration(milliseconds: 300), () => _cubit.searchFor(text));
   }
 
+  void _clearSearch() {
+    _debounce?.cancel();
+    _search.clear();
+    FocusScope.of(context).unfocus();
+    _cubit.searchFor('');
+  }
+
   /// The products page replaces this one, so back from products returns to where the order began.
   void _pick(Outlet outlet) => Navigator.of(context).pushReplacementNamed(AppRoutes.soProducts, arguments: outlet);
+
+  BorderRadius _radius(int index, int count) {
+    const corner = Radius.circular(UIRadius.radiusLg);
+    if (count == 1) return UIRadius.lg;
+    if (index == 0) return const BorderRadius.vertical(top: corner);
+    if (index == count - 1) return const BorderRadius.vertical(bottom: corner);
+    return BorderRadius.zero;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,116 +66,66 @@ class _SoOutletPickerPageState extends State<SoOutletPickerPage> {
 
     return Scaffold(
       backgroundColor: AppColors.bg,
-      appBar: SmartAppBar(title: l.soNewTitle, subtitle: l.soStepOutlet),
+      appBar: PrimaryAppBarWidget(title: l.soNewTitle, subtitle: l.soPickOutlet),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(UISpace.paddingM, UISpace.space3, UISpace.paddingM, UISpace.space2),
-            child: SmartTextField(
-              controller: _search,
-              hint: l.soOutletSearchHint,
-              prefixIcon: Icons.search_rounded,
-              textInputAction: TextInputAction.search,
-              onChanged: _onSearch,
-              onSubmitted: _cubit.searchFor,
-            ),
+          SearchFieldWidget<void>(
+            controller: _search,
+            hintText: l.soOutletSearchHint,
+            onChanged: _onSearch,
+            onSubmitted: _cubit.searchFor,
+            onClear: _clearSearch,
           ),
           Expanded(
             child: BlocBuilder<OutletsCubit, OutletsState>(
               bloc: _cubit,
               builder: (context, state) {
-                if (state.loading && state.outlets.isEmpty) return const Center(child: CircularProgressIndicator());
+                if (state.loading && state.outlets.isEmpty) return const SkeletonList();
                 if (state.failure != null && state.outlets.isEmpty) {
-                  return SmartErrorState(message: ErrorText.ofFailure(l, state.failure!), onRetry: _cubit.load);
+                  return SoMessageView(
+                    message: ErrorText.ofFailure(l, state.failure!),
+                    icon: Icons.error_outline_rounded,
+                    action: GhostButtonWidget(text: l.retry, size: ButtonSize.sm, onPressed: _cubit.load),
+                  );
                 }
                 if (state.outlets.isEmpty) {
-                  return SmartEmptyState(icon: Icons.storefront_outlined, title: l.soNoOutlets, message: l.soNoOutletsBody);
+                  return SoMessageView(message: l.soNoOutlets, icon: Icons.storefront_outlined);
                 }
+                final outlets = state.outlets;
                 return RefreshIndicator(
                   color: AppColors.primary,
                   onRefresh: _cubit.load,
-                  child: AnimatedOpacity(
-                    opacity: state.loading ? 0.55 : 1,
-                    duration: const Duration(milliseconds: 180),
-                    child: ListView.separated(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: EdgeInsets.fromLTRB(
-                        UISpace.paddingM,
-                        UISpace.space2,
-                        UISpace.paddingM,
-                        MediaQuery.paddingOf(context).bottom + UISpace.space8,
-                      ),
-                      itemCount: state.outlets.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: UISpace.space3),
-                      itemBuilder: (context, index) {
-                        final outlet = state.outlets[index];
-                        return SoOutletCard(outlet: outlet, onTap: () => _pick(outlet));
-                      },
+                  child: ListView.separated(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: EdgeInsets.fromLTRB(
+                      UISpace.paddingM,
+                      UISpace.space2,
+                      UISpace.paddingM,
+                      MediaQuery.paddingOf(context).bottom + UISpace.space8,
                     ),
+                    itemCount: outlets.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 2),
+                    itemBuilder: (context, index) {
+                      final outlet = outlets[index];
+                      return OrderListCardWidget(
+                        groupedRadius: _radius(index, outlets.length),
+                        leadingIcon: Icons.storefront_outlined,
+                        leadingColor: AppColors.success,
+                        title: outlet.name,
+                        subtitle: [outlet.code, outlet.market].where((part) => part.isNotEmpty).join(' · '),
+                        metaText: outlet.owner.isEmpty ? null : outlet.owner,
+                        amountText: outlet.due > 0 ? money(outlet.due) : null,
+                        statusLabel: outlet.due > 0 ? l.soDueLabel : null,
+                        statusColor: outlet.due > 0 ? AppColors.warning : null,
+                        onTap: () => _pick(outlet),
+                      );
+                    },
                   ),
                 );
               },
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-/// An outlet: initials, name, code and market, owner and phone, and what it owes.
-class SoOutletCard extends StatelessWidget {
-  final Outlet outlet;
-  final VoidCallback? onTap;
-
-  /// Shown as a header on later steps ("Order for …"), with [onChange] instead of the chevron.
-  final VoidCallback? onChange;
-
-  const SoOutletCard({super.key, required this.outlet, this.onTap, this.onChange});
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
-    final text = Theme.of(context).textTheme;
-
-    return SmartCard(
-      onTap: onTap,
-      depth: onTap == null ? SmartDepth.low : SmartDepth.mid,
-      padding: const EdgeInsets.all(UISpace.space3Half),
-      child: Row(
-        children: [
-          SoProductBadge(name: outlet.name, categoryId: outlet.id),
-          const SizedBox(width: UISpace.space3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  outlet.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: AppColors.fgDefault),
-                ),
-                Text(
-                  [outlet.code, if (outlet.market.isNotEmpty) outlet.market].join(' · '),
-                  style: text.bodySmall?.copyWith(color: AppColors.fgMuted),
-                ),
-                if (outlet.owner.isNotEmpty || outlet.phone.isNotEmpty)
-                  Text(
-                    [outlet.owner, outlet.phone].where((s) => s.isNotEmpty).join(' · '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.bodySmall?.copyWith(color: AppColors.fgMuted),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(width: UISpace.space2),
-          if (outlet.due > 0)
-            SmartStatusChip(label: l.soDue(money(outlet.due)), tone: SmartTone.danger)
-          else if (onTap != null)
-            const Icon(Icons.chevron_right_rounded, color: AppColors.fgMuted),
-          if (onChange != null) SmartButton.ghost(label: l.soChange, size: SmartButtonSize.sm, onPressed: onChange),
         ],
       ),
     );

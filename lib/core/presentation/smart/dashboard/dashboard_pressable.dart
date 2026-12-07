@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_motion.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_motion.dart';
 
 /// Tap target that sinks slightly while pressed, for tactile feedback on tiles and buttons.
 class DashboardPressable extends StatefulWidget {

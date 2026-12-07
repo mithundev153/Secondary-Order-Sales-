@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:job_play/core/socket/socket_client.dart';
+import 'package:secondary_sales/core/socket/socket_client.dart';
 
 /// Keeps the socket up exactly while a real session is open:
 ///

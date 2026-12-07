@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/presentation/smart/smart.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
-import 'package:job_play/features/auth/domain/entities/auth_user.dart';
-import 'package:job_play/features/dashboard/presentation/widgets/home/home_top_bar.dart';
-import 'package:job_play/l10n/app_localizations.dart';
+import 'package:secondary_sales/core/presentation/smart/smart.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/features/auth/domain/entities/auth_user.dart';
+import 'package:secondary_sales/features/dashboard/presentation/widgets/home/home_top_bar.dart';
+import 'package:secondary_sales/l10n/app_localizations.dart';
 
 /// The account sheet the avatar opens, in place of a side menu: who is signed in, their details,
 /// and the language switch and log out.

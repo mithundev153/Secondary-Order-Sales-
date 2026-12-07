@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/presentation/smart/texts/bodys.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
-import 'package:job_play/l10n/app_localizations.dart';
+import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/l10n/app_localizations.dart';
 
 /// The "need help?" line on one row, icon inline. It is a page footer: pass it as the
 /// [Scaffold.bottomNavigationBar] so it stays pinned to the bottom, clear of the system inset.

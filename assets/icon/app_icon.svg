@@ -13,7 +13,7 @@
 <rect width="1024" height="1024" fill="url(#bg)"/>
 <rect width="1024" height="1024" fill="url(#glow2)"/>
 <rect width="1024" height="1024" fill="url(#glow)"/>
-<g transform="translate(512,512) scale(0.86) translate(-552,-469)"><g id="art">
+<g transform="translate(512,516) scale(1.30) translate(-532,-485)"><g id="art">
   <!-- shop shadow -->
   <ellipse cx="500" cy="752" rx="250" ry="22" fill="#001F45" opacity="0.28"/>
   <!-- shop body -->
@@ -42,9 +42,9 @@
     <path d="M649 406 h99 a49.5 49.5 0 0 1 -99 0 Z" fill="#17908D"/>
   </g>
   <!-- growth badge -->
-  <circle cx="724" cy="292" r="128" fill="#004A9C"/>
-  <circle cx="724" cy="292" r="112" fill="#FFB020"/>
-  <path d="M664 334 L708 290 L736 318 L786 262" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M752 252 H796 V296" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="690" cy="318" r="122" fill="#004A9C"/>
+  <circle cx="690" cy="318" r="106" fill="#FFB020"/>
+  <path d="M632 358 L674 316 L702 344 L750 290" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M716 280 H760 V324" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
 </g></g>
 </svg>

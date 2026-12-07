@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_pressable.dart';
-import 'package:job_play/core/presentation/smart/image_widgets/asset_svg_widget.dart';
-import 'package:job_play/core/presentation/smart/texts/bodys.dart';
-import 'package:job_play/core/presentation/smart/texts/headline.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/utils/asset_icons.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
-import 'package:job_play/l10n/app_localizations.dart';
-import 'package:job_play/core/presentation/smart/smart_depth.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_pressable.dart';
+import 'package:secondary_sales/core/presentation/smart/image_widgets/asset_svg_widget.dart';
+import 'package:secondary_sales/core/presentation/smart/smart_depth.dart';
+import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
+import 'package:secondary_sales/core/presentation/smart/texts/headline.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/asset_icons.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/l10n/app_localizations.dart';
 
 /// Who the order is with — the outlet, or the supplier of a purchase order — on a frosted panel at
 /// the foot of a v2 detail header, with a call button when there is a number to call.
@@ -34,9 +34,14 @@ class DetailHeroPartyCard extends StatelessWidget {
     const onDark = AppColors.fgInverse;
     final call = onCall;
 
+    // The panel is see-through, so the band under it shows through: a light band turned it white
+    // behind the white text. A dark band keeps the raised look and the text readable, on the blue
+    // header and on a cancelled order's red one alike.
     return Smart3DBox(
       radius: UIRadius.xlPlus,
       sheen: false,
+      lipColor: Colors.black.withValues(alpha: 0.18),
+      shadowTint: AppColors.brand900,
       child: Container(
         padding: const EdgeInsets.all(UISpace.space3),
         decoration: BoxDecoration(

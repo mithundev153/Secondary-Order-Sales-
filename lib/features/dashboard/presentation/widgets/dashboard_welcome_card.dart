@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/presentation/smart/smart.dart';
-import 'package:job_play/l10n/app_localizations.dart';
+import 'package:secondary_sales/core/presentation/smart/smart.dart';
+import 'package:secondary_sales/l10n/app_localizations.dart';
 
 /// The card on the header gradient: a greeting by name.
 class DashboardWelcomeCard extends StatelessWidget {

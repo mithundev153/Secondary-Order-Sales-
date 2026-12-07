@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
 
 /// The round filter button beside a search bar, as on the Orders & Deliveries (product
 /// performance) page. While filters are applied its ring and icon turn brand blue and a dot shows

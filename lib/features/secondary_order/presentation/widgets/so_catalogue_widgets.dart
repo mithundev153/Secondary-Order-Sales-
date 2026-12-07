@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:primary_order/core/presentation/smart/smart.dart';
-import 'package:primary_order/core/theme/app_colors.dart';
-import 'package:primary_order/core/theme/app_shadows.dart';
-import 'package:primary_order/core/utils/ui_spacing.dart';
-import 'package:primary_order/l10n/app_localizations.dart';
+import 'package:secondary_sales/core/presentation/smart/smart.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/theme/app_shadows.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
 
 /// Geometry shared by the controls that sit side by side on a product row — [SoQtyStepper] and
 /// [SoPackDropdown] — so the two line up at their top and bottom edges.
@@ -12,90 +11,6 @@ abstract final class SoControlStyle {
   static const double borderWidth = 1.2;
   static const BorderRadius radius = UIRadius.sm;
   static const double dividerHeight = UISpace.space4;
-}
-
-/// The catalogue / cart switch at the top of the products screen: "Products (14)" and
-/// "Selected (3)".
-class SoSegmentedTabs extends StatelessWidget {
-  static const int catalogueTab = 0;
-  static const int selectedTab = 1;
-
-  final int productCount;
-  final int selectedCount;
-  final int activeIndex;
-  final ValueChanged<int> onChanged;
-
-  const SoSegmentedTabs({
-    super.key,
-    required this.productCount,
-    required this.selectedCount,
-    required this.activeIndex,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(UISpace.paddingM, UISpace.paddingM, UISpace.paddingM, 0),
-      child: Container(
-        padding: const EdgeInsets.all(UISpace.space1),
-        decoration: const BoxDecoration(color: AppColors.bgMuted, borderRadius: UIRadius.md),
-        child: Row(
-          children: [
-            _TabItem(
-              icon: Icons.view_list_rounded,
-              label: l.soProductsTab(productCount),
-              active: activeIndex == catalogueTab,
-              onTap: () => onChanged(catalogueTab),
-            ),
-            _TabItem(
-              icon: Icons.shopping_cart_outlined,
-              label: l.soSelectedTab(selectedCount),
-              active: activeIndex == selectedTab,
-              onTap: () => onChanged(selectedTab),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _TabItem extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-
-  const _TabItem({required this.icon, required this.label, required this.active, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(vertical: UISpace.space2),
-          decoration: BoxDecoration(
-            color: active ? AppColors.bgDefault : Colors.transparent,
-            borderRadius: UIRadius.sm,
-            boxShadow: active ? AppShadows.xs : AppShadows.none,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: UISpace.iconXs, color: active ? AppColors.primary : AppColors.fgMuted),
-              const SizedBox(width: UISpace.space1),
-              active ? Eyebrow(label, color: AppColors.primary) : Caption(label, color: AppColors.fgMuted),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// A catalogue category: a tappable header — its name, how many of its products are in the order
@@ -158,13 +73,7 @@ class SoCategoryCard extends StatelessWidget {
                         const SizedBox(height: UISpace.space1),
                         Row(
                           children: [
-                            Text(
-                              '$selected/$total',
-                              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                                color: accent,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
+                            Eyebrow('$selected/$total', color: accent),
                             const SizedBox(width: UISpace.space3),
                             Expanded(
                               child: AnimatedProgressBarWidget(
@@ -261,7 +170,7 @@ class SoProductRow extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const _Thumb(),
+                const DetailProductThumb(),
                 const SizedBox(width: UISpace.space3),
                 Expanded(
                   child: Column(
@@ -294,8 +203,12 @@ class SoProductRow extends StatelessWidget {
                           children: [
                             ?qtyControl,
                             if (qtyControl != null && packControl != null) const SizedBox(width: UISpace.space2),
-                            if (packControl case final pack?) Flexible(child: pack),
-                            if (trailingAction case final action?) ...[const Spacer(), action],
+                            // The pack takes the width left beside the stepper and hugs its label inside it, so
+                            // it never has to share that width with a spacer.
+                            Expanded(
+                              child: Align(alignment: Alignment.centerLeft, child: packControl ?? const SizedBox.shrink()),
+                            ),
+                            if (trailingAction case final action?) ...[const SizedBox(width: UISpace.space2), action],
                           ],
                         ),
                       ],
@@ -348,20 +261,6 @@ class SoProductRow extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-class _Thumb extends StatelessWidget {
-  const _Thumb();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: UISpace.space8,
-      height: UISpace.space8,
-      decoration: const BoxDecoration(color: AppColors.bgMuted, borderRadius: UIRadius.md),
-      child: const Icon(Icons.inventory_2_outlined, color: AppColors.fgFaint, size: UISpace.iconS),
     );
   }
 }
@@ -466,7 +365,6 @@ class SoQtyStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).textTheme;
     final divider = Center(child: Container(width: 1, height: SoControlStyle.dividerHeight, color: _border));
 
     return SizedBox(
@@ -498,11 +396,10 @@ class SoQtyStepper extends StatelessWidget {
                   child: Center(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(
+                      child: CaptionBold(
                         quantity.toStringAsFixed(quantity == quantity.roundToDouble() ? 0 : 2),
+                        color: _ink,
                         maxLines: 1,
-                        softWrap: false,
-                        style: theme.bodySmall?.copyWith(fontWeight: FontWeight.bold, color: _ink),
                       ),
                     ),
                   ),
@@ -625,34 +522,36 @@ class SoPackDropdown extends StatelessWidget {
   }
 }
 
-/// The offer button at the end of a row's controls: a small amber pill with a gift and the offer.
+/// The trade-offer icon at the end of a row's controls: a gift on an amber square, as tall as the
+/// stepper. A tap opens the offer's details.
 class SoOfferButton extends StatelessWidget {
-  final String label;
-  final VoidCallback? onTap;
+  final String tooltip;
+  final VoidCallback onTap;
 
-  const SoOfferButton({super.key, required this.label, this.onTap});
+  const SoOfferButton({super.key, required this.tooltip, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    final pill = Container(
-      height: SoControlStyle.height,
-      padding: const EdgeInsets.symmetric(horizontal: UISpace.space2),
-      decoration: BoxDecoration(
-        color: AppColors.tradeOfferBg,
-        borderRadius: SoControlStyle.radius,
-        border: Border.all(color: AppColors.warning100),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.card_giftcard_rounded, size: UISpace.iconXs, color: AppColors.warning700),
-          const SizedBox(width: UISpace.space1),
-          CaptionBold(label, color: AppColors.warning700),
-        ],
+    return Semantics(
+      button: true,
+      label: tooltip,
+      child: Tooltip(
+        message: tooltip,
+        child: DashboardPressable(
+          onTap: onTap,
+          child: Container(
+            width: SoControlStyle.height,
+            height: SoControlStyle.height,
+            decoration: BoxDecoration(
+              color: AppColors.tradeOfferBg,
+              borderRadius: SoControlStyle.radius,
+              border: Border.all(color: AppColors.warning100, width: SoControlStyle.borderWidth),
+            ),
+            child: const Icon(Icons.card_giftcard_rounded, size: UISpace.iconS, color: AppColors.warning700),
+          ),
+        ),
       ),
     );
-    final tap = onTap;
-    return tap == null ? pill : GestureDetector(onTap: tap, child: pill);
   }
 }
 
@@ -690,96 +589,6 @@ class SoMessageView extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// What the products filter sheet narrows the catalogue to.
-enum SoProductFilter { inStock, withOffer, msl }
-
-/// The products filter, as a bottom sheet of switches: in stock only, with an offer, MSL.
-/// Returns the set picked, or null when dismissed.
-class SoProductFiltersSheet extends StatefulWidget {
-  final Set<SoProductFilter> current;
-
-  const SoProductFiltersSheet({super.key, required this.current});
-
-  static Future<Set<SoProductFilter>?> show(BuildContext context, {required Set<SoProductFilter> current}) =>
-      showModalBottomSheet<Set<SoProductFilter>>(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: AppColors.bgDefault,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(UIRadius.radiusLg)),
-        ),
-        builder: (_) => SoProductFiltersSheet(current: current),
-      );
-
-  @override
-  State<SoProductFiltersSheet> createState() => _SoProductFiltersSheetState();
-}
-
-class _SoProductFiltersSheetState extends State<SoProductFiltersSheet> {
-  late final Set<SoProductFilter> _picked = {...widget.current};
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
-    final labels = {
-      SoProductFilter.inStock: (l.soFilterInStock, Icons.inventory_2_outlined),
-      SoProductFilter.withOffer: (l.soFilterWithOffer, Icons.card_giftcard_rounded),
-      SoProductFilter.msl: (l.soFilterMsl, Icons.verified_outlined),
-    };
-
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(UISpace.paddingM, UISpace.space3, UISpace.paddingM, UISpace.paddingM),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: UISpace.space10,
-                height: UISpace.space1,
-                decoration: const BoxDecoration(color: AppColors.borderStrong, borderRadius: UIRadius.pill),
-              ),
-            ),
-            const SizedBox(height: UISpace.space4),
-            TitleSmall(l.filtersTitle),
-            const SizedBox(height: UISpace.space2),
-            for (final MapEntry(key: filter, value: (label, icon)) in labels.entries)
-              SwitchListTile.adaptive(
-                contentPadding: EdgeInsets.zero,
-                secondary: Icon(icon, color: AppColors.primary),
-                title: Label(label),
-                value: _picked.contains(filter),
-                activeTrackColor: AppColors.primary,
-                onChanged: (on) => setState(() => on ? _picked.add(filter) : _picked.remove(filter)),
-              ),
-            const SizedBox(height: UISpace.space3),
-            Row(
-              children: [
-                Expanded(
-                  child: SecondaryButtonWidget(
-                    text: l.clearFilters,
-                    size: ButtonSize.lg,
-                    onPressed: () => Navigator.of(context).pop(<SoProductFilter>{}),
-                  ),
-                ),
-                const SizedBox(width: UISpace.space3),
-                Expanded(
-                  child: PrimaryButtonWidget(
-                    text: l.soApply,
-                    size: ButtonSize.lg,
-                    onPressed: () => Navigator.of(context).pop(_picked),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

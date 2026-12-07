@@ -5,7 +5,7 @@ import 'dart:math';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:job_play/core/common/device/device_info_model.dart';
+import 'package:secondary_sales/core/common/device/device_info_model.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 class DeviceInfoService {

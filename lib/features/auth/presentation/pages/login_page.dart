@@ -1,25 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:job_play/core/common/localization/locale_cubit.dart';
-import 'package:job_play/core/constants/app_test_keys.dart';
-import 'package:job_play/core/di/service_locator.dart';
-import 'package:job_play/core/error/error_text.dart';
-import 'package:job_play/core/local/local_storage.dart';
-import 'package:job_play/core/local/local_storage_key.dart';
-import 'package:job_play/core/presentation/smart/smart.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
-import 'package:job_play/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:job_play/features/auth/presentation/bloc/auth_event.dart';
-import 'package:job_play/features/auth/presentation/bloc/auth_state.dart';
-import 'package:job_play/features/auth/presentation/widgets/login_hero.dart';
-import 'package:job_play/l10n/app_localizations.dart';
+import 'package:secondary_sales/core/common/localization/locale_cubit.dart';
+import 'package:secondary_sales/core/constants/app_test_keys.dart';
+import 'package:secondary_sales/core/di/service_locator.dart';
+import 'package:secondary_sales/core/error/error_text.dart';
+import 'package:secondary_sales/core/local/local_storage.dart';
+import 'package:secondary_sales/core/local/local_storage_key.dart';
+import 'package:secondary_sales/core/presentation/smart/smart.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:secondary_sales/features/auth/presentation/bloc/auth_event.dart';
+import 'package:secondary_sales/features/auth/presentation/bloc/auth_state.dart';
+import 'package:secondary_sales/features/auth/presentation/widgets/login_hero.dart';
+import 'package:secondary_sales/l10n/app_localizations.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
-/// Sign-in, in the home's style: the app tile and a language switch, a raised brand card with the
-/// greeting, and the form on a raised white card — all smart widgets. The last username is filled
-/// in for next time.
+/// Sign-in for Secondary Sales: the app tile and a language switch, the greeting open on the page
+/// (no card) — the shop on a soft halo and "Welcome back" — and the form on a
+/// raised white card. The last username is filled in for next time.
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -102,16 +102,16 @@ class _LoginPageState extends State<LoginPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        LoginTopBar(appName: l.appName, languageLabel: l.switchLanguage, onLanguageTap: _switchLanguage),
+                        LoginTopBar(
+                          appName: l.appName,
+                          tagline: l.splashTagline,
+                          languageLabel: l.switchLanguage,
+                          onLanguageTap: _switchLanguage,
+                        ),
                         const SizedBox(height: UISpace.space5),
-                        LoginHeroCard(
+                        LoginWelcome(
                           title: l.loginWelcome,
                           subtitle: l.loginHeroSubtitle,
-                          features: [
-                            (Icons.shopping_bag_outlined, l.loginFeatureOrders),
-                            (Icons.storefront_outlined, l.loginFeatureOutlets),
-                            (Icons.local_shipping_outlined, l.loginFeatureDeliveries),
-                          ],
                         ),
                         const SizedBox(height: UISpace.space5),
                         LoginFadeIn(delay: const Duration(milliseconds: 120), child: _form(context, l, loading)),
@@ -131,8 +131,6 @@ class _LoginPageState extends State<LoginPage> {
 
   /// The form on a raised white card: title, the two fields, "Forgot password?" and the button.
   Widget _form(BuildContext context, AppLocalizations l, bool loading) {
-    final text = Theme.of(context).textTheme;
-
     return SmartCard(
       depth: SmartDepth.mid,
       padding: const EdgeInsets.all(UISpace.space5),
@@ -142,12 +140,9 @@ class _LoginPageState extends State<LoginPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                l.loginTitle,
-                style: text.titleLarge?.copyWith(color: AppColors.fgDefault, fontWeight: FontWeight.w800),
-              ),
+              TitleLarge(l.loginTitle),
               const SizedBox(height: UISpace.space1),
-              Text(l.loginSubtitle, style: text.bodyMedium?.copyWith(color: AppColors.fgMuted, height: 1.4)),
+              BodySmall(l.loginSubtitle, color: AppColors.fgMuted),
               const SizedBox(height: UISpace.space5),
               SmartTextField(
                 key: AppTestKeys.loginUsernameField,
@@ -210,7 +205,6 @@ class _Footer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final style = Theme.of(context).textTheme.labelMedium?.copyWith(color: AppColors.fgFaint);
 
     return Column(
       children: [
@@ -219,7 +213,7 @@ class _Footer extends StatelessWidget {
           children: [
             const Icon(Icons.verified_user_outlined, size: 16, color: AppColors.success),
             const SizedBox(width: UISpace.space1Half),
-            Text(l.loginSecure, style: style),
+            Caption(l.loginSecure, color: AppColors.fgFaint),
           ],
         ),
         const SizedBox(height: UISpace.space1),
@@ -227,7 +221,7 @@ class _Footer extends StatelessWidget {
           future: packageInfo,
           builder: (context, snapshot) {
             final version = snapshot.data?.version;
-            return Text(version == null ? '' : l.appVersion(version), style: style);
+            return Caption(version == null ? '' : l.appVersion(version), color: AppColors.fgFaint);
           },
         ),
       ],

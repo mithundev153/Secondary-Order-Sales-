@@ -1,11 +1,11 @@
 import 'package:dio/dio.dart';
-import 'package:job_play/core/common/auth/auth_api.dart';
-import 'package:job_play/core/common/auth/auth_tokens.dart';
-import 'package:job_play/core/network/device_header_interceptor.dart';
-import 'package:job_play/core/network/error_interceptor.dart';
-import 'package:job_play/core/network/redacted_log_interceptor.dart';
-import 'package:job_play/core/network/request_interceptor.dart';
-import 'package:job_play/core/network/retry_interceptor.dart';
+import 'package:secondary_sales/core/common/auth/auth_api.dart';
+import 'package:secondary_sales/core/common/auth/auth_tokens.dart';
+import 'package:secondary_sales/core/network/device_header_interceptor.dart';
+import 'package:secondary_sales/core/network/error_interceptor.dart';
+import 'package:secondary_sales/core/network/redacted_log_interceptor.dart';
+import 'package:secondary_sales/core/network/request_interceptor.dart';
+import 'package:secondary_sales/core/network/retry_interceptor.dart';
 
 class ApiClient {
   final Dio dio;

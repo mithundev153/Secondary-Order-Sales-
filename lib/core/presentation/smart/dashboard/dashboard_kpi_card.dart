@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_amount_tooltip.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_card_title.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_count_up.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_entrance.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_motion.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_section_card.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_tint_tile.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_tone.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_tone_legend.dart';
-import 'package:job_play/core/presentation/smart/texts/bodys.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_amount_tooltip.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_card_title.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_count_up.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_entrance.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_motion.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_section_card.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_tint_tile.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_tone.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_tone_legend.dart';
+import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
 
 /// One figure of a [DashboardKpiCard], tinted by its topic's [tone].
 class DashboardKpi {

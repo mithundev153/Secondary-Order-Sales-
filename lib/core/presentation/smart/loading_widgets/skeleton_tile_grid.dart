@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
-import 'package:job_play/core/presentation/smart/loading_widgets/shimmer_loading.dart';
-import 'package:job_play/core/presentation/smart/loading_widgets/skeleton_stat_row.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/core/presentation/smart/loading_widgets/shimmer_loading.dart';
+import 'package:secondary_sales/core/presentation/smart/loading_widgets/skeleton_stat_row.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
 
 /// KPI tiles in outline: [count] soft rounded tiles, [columns] to a row, each holding a label, a
 /// value and a caption. Place inside a [ShimmerLoading] to animate.

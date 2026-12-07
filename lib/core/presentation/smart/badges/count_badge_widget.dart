@@ -1,6 +1,6 @@
 // import 'package:flutter/material.dart';
-// import 'package:job_play/core/theme/app_colors.dart';
-// import 'package:job_play/core/utils/ui_spacing.dart';
+// import 'package:secondary_sales/core/theme/app_colors.dart';
+// import 'package:secondary_sales/core/utils/ui_spacing.dart';
 //
 // class CountBadgeWidget extends StatelessWidget {
 //   final int count;

@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
-import 'package:job_play/core/offline/database/app_database.dart';
-import 'package:job_play/core/offline/sync/local_id.dart';
+import 'package:secondary_sales/core/offline/database/app_database.dart';
+import 'package:secondary_sales/core/offline/sync/local_id.dart';
 
 /// A change to send to the server, as the feature describes it.
 class SyncRequest {

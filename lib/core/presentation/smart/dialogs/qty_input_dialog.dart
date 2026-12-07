@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/presentation/smart/buttons/button_token.dart';
-import 'package:job_play/core/presentation/smart/buttons/primary_button_widget.dart';
-import 'package:job_play/core/presentation/smart/buttons/secondary_button_widget.dart';
-import 'package:job_play/core/presentation/smart/dialogs/qty_lot_option.dart';
-import 'package:job_play/core/presentation/smart/texts/bodys.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/utils/app_number_format.dart';
-import 'package:job_play/core/utils/currency_input_formatter.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
-import 'package:job_play/l10n/app_localizations.dart';
+import 'package:secondary_sales/core/presentation/smart/buttons/button_token.dart';
+import 'package:secondary_sales/core/presentation/smart/buttons/primary_button_widget.dart';
+import 'package:secondary_sales/core/presentation/smart/buttons/secondary_button_widget.dart';
+import 'package:secondary_sales/core/presentation/smart/dialogs/qty_lot_option.dart';
+import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/app_number_format.dart';
+import 'package:secondary_sales/core/utils/currency_input_formatter.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/l10n/app_localizations.dart';
 
 class QtyInputDialog {
   static Future<({double qty, int? lotId})?> show({

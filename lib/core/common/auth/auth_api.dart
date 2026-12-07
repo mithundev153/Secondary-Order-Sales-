@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
-import 'package:job_play/core/common/auth/auth_tokens.dart';
-import 'package:job_play/core/common/models/api_response.dart';
-import 'package:job_play/core/network/api_endpoints.dart';
+import 'package:secondary_sales/core/common/auth/auth_tokens.dart';
+import 'package:secondary_sales/core/common/models/api_response.dart';
+import 'package:secondary_sales/core/network/api_endpoints.dart';
 
 class AuthApi {
   final Dio refreshDio;

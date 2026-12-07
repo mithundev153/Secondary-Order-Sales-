@@ -7,6 +7,10 @@ abstract class AssetImages {
   /// The brand mark without its tile, on a transparent ground.
   static const logoMark = "$_path/logo_mark.png";
 
+  /// The shop with its rising-sales badge, without a tile, on a transparent ground: the sign-in
+  /// page's hero card.
+  static const loginShop = "$_path/login_shop.png";
+
   /// The wordmark and tagline without the mark, on a transparent ground.
   static const logoWordmark = "$_path/logo_wordmark.svg";
 

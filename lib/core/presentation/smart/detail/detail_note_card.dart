@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_section_card.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_section_card.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
 
 /// A note left on an order — what the salesperson wrote when they placed it — on a v2 detail card:
 /// a [title], then the note as a quote, set off by an accent rule on its left. Line breaks are kept

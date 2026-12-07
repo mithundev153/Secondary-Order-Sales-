@@ -1,18 +1,18 @@
 import 'dart:async';
 
 import 'package:dartz/dartz.dart';
-import 'package:job_play/core/base/guard.dart';
-import 'package:job_play/core/common/auth/auth_session.dart';
-import 'package:job_play/core/common/auth/auth_tokens.dart';
-import 'package:job_play/core/error/failures.dart';
-import 'package:job_play/core/local/local_storage.dart';
-import 'package:job_play/core/local/local_storage_key.dart';
-import 'package:job_play/core/offline/offline_account.dart';
-import 'package:job_play/features/auth/data/datasources/auth_offline_data_source.dart';
-import 'package:job_play/features/auth/data/datasources/auth_remote_data_source.dart';
-import 'package:job_play/features/auth/data/models/auth_user_model.dart';
-import 'package:job_play/features/auth/domain/entities/auth_user.dart';
-import 'package:job_play/features/auth/domain/repositories/auth_repository.dart';
+import 'package:secondary_sales/core/base/guard.dart';
+import 'package:secondary_sales/core/common/auth/auth_session.dart';
+import 'package:secondary_sales/core/common/auth/auth_tokens.dart';
+import 'package:secondary_sales/core/error/failures.dart';
+import 'package:secondary_sales/core/local/local_storage.dart';
+import 'package:secondary_sales/core/local/local_storage_key.dart';
+import 'package:secondary_sales/core/offline/offline_account.dart';
+import 'package:secondary_sales/features/auth/data/datasources/auth_offline_data_source.dart';
+import 'package:secondary_sales/features/auth/data/datasources/auth_remote_data_source.dart';
+import 'package:secondary_sales/features/auth/data/models/auth_user_model.dart';
+import 'package:secondary_sales/features/auth/domain/entities/auth_user.dart';
+import 'package:secondary_sales/features/auth/domain/repositories/auth_repository.dart';
 
 /// Failure tokens of an offline sign-in; `ErrorText` turns them into words.
 abstract final class OfflineSignInError {

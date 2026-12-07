@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/presentation/smart/smart_depth.dart';
-import 'package:job_play/core/presentation/smart/smart_pressable.dart';
-import 'package:job_play/core/presentation/smart/smart_tone.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/core/presentation/smart/smart_depth.dart';
+import 'package:secondary_sales/core/presentation/smart/smart_pressable.dart';
+import 'package:secondary_sales/core/presentation/smart/smart_tone.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
 
 /// A white card with a soft shadow and an optional header (title, subtitle, trailing action).
 /// Give it [onTap] and the whole card presses; give it [accent] and a thin coloured bar runs

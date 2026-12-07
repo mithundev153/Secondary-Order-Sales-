@@ -1,4 +1,4 @@
-import 'package:job_play/env.dart';
+import 'package:secondary_sales/env.dart';
 
 enum Environment {
   production,

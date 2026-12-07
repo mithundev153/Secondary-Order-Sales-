@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/presentation/smart/texts/bodys.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
-import 'package:job_play/core/presentation/smart/smart_depth.dart';
+import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/core/presentation/smart/smart_depth.dart';
 
 /// A single icon + label + subtitle row with a chevron, used inside a
 /// "Quick Actions"-style card. Originally lived as a private widget in

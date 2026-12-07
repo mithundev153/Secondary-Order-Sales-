@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:job_play/core/utils/asset_images.dart';
-import 'package:job_play/l10n/app_localizations.dart';
+import 'package:secondary_sales/core/utils/asset_images.dart';
+import 'package:secondary_sales/l10n/app_localizations.dart';
 
 /// The full brand lockup, mark over wordmark and tagline, on a transparent ground: the logo in
 /// the sign-in header. "SALES" is white, so keep it on a dark ground.

@@ -1,5 +1,5 @@
-import 'package:job_play/core/error/failures.dart';
-import 'package:job_play/l10n/app_localizations.dart';
+import 'package:secondary_sales/core/error/failures.dart';
+import 'package:secondary_sales/l10n/app_localizations.dart';
 
 /// Turns a failure's message into words for the user.
 ///

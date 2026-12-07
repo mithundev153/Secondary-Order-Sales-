@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:primary_order/features/secondary_order/domain/entities/secondary_order_entities.dart';
+import 'package:secondary_sales/features/secondary_order/domain/entities/secondary_order_entities.dart';
 
 /// A cart line with its offer worked out.
 class PricedLine extends Equatable {

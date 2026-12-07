@@ -2,12 +2,20 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:primary_order/core/presentation/smart/smart.dart';
-import 'package:primary_order/core/theme/app_colors.dart';
-import 'package:primary_order/core/utils/ui_spacing.dart';
-import 'package:primary_order/features/secondary_order/domain/entities/secondary_order_entities.dart';
-import 'package:primary_order/features/secondary_order/presentation/widgets/so_widgets.dart';
-import 'package:primary_order/l10n/app_localizations.dart';
+import 'package:secondary_sales/core/presentation/smart/smart.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/features/secondary_order/domain/entities/secondary_order_entities.dart';
+import 'package:secondary_sales/features/secondary_order/presentation/widgets/so_widgets.dart';
+import 'package:secondary_sales/l10n/app_localizations.dart';
+
+/// Money in a few characters for a small tile: ৳950, ৳12.5k, ৳3.2L.
+String compactMoney(double amount) {
+  String trim(double v) => v.toStringAsFixed(1).replaceAll(RegExp(r'\.0$'), '');
+  if (amount >= 100000) return '৳${trim(amount / 100000)}L';
+  if (amount >= 1000) return '৳${trim(amount / 1000)}k';
+  return '৳${amount.toStringAsFixed(0)}';
+}
 
 /// The figures the dashboard shows, worked out from the orders list (no extra API).
 class SoDashboardStats {
@@ -36,7 +44,9 @@ class SoDashboardStats {
     for (var i = 5; i >= 0; i--) {
       final start = DateTime(_now.year, _now.month - i);
       final end = DateTime(_now.year, _now.month - i + 1);
-      final total = live.where((o) => !o.date.isBefore(start) && o.date.isBefore(end)).fold(0.0, (sum, o) => sum + o.net);
+      final total = live
+          .where((o) => !o.date.isBefore(start) && o.date.isBefore(end))
+          .fold(0.0, (sum, o) => sum + o.net);
       months.add((start, total));
     }
 
@@ -46,7 +56,9 @@ class SoDashboardStats {
     final twoWeeks = _now.subtract(const Duration(days: 14));
     attention = [
       ...orders.where((o) => o.status == SecondaryOrderStatus.savedOnPhone),
-      ...(orders.where((o) => o.status == SecondaryOrderStatus.confirmed && o.deliveryDate.isBefore(endOfToday)).toList()
+      ...(orders
+          .where((o) => o.status == SecondaryOrderStatus.confirmed && o.deliveryDate.isBefore(endOfToday))
+          .toList()
         ..sort((a, b) => a.deliveryDate.compareTo(b.deliveryDate))),
       ...orders.where((o) => o.status == SecondaryOrderStatus.cancelled && o.date.isAfter(twoWeeks)),
     ];
@@ -74,17 +86,21 @@ class SoMonthHero extends StatelessWidget {
   const SoMonthHero({super.key, required this.stats, this.loading = false});
 
   static const _radius = BorderRadius.all(Radius.circular(28));
+  static const double _tileHeight = 62;
+  static const double _figureHeight = 24;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final text = Theme.of(context).textTheme;
     final change = stats.change;
     final month = DateFormat.yMMMM(l.localeName).format(DateTime.now());
 
+    // The three tiles are one size: a fixed height, the figure in a fixed-height line (scaled down only
+    // if it still does not fit) and the label on one line under it.
     Widget figure(String label, String value) => Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: UISpace.space3, vertical: UISpace.space2Half),
+        height: _tileHeight,
+        padding: const EdgeInsets.symmetric(horizontal: UISpace.space3),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.14),
           borderRadius: UIRadius.lg,
@@ -92,13 +108,19 @@ class SoMonthHero extends StatelessWidget {
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(value, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: Colors.white)),
+            SizedBox(
+              height: _figureHeight,
+              width: double.infinity,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: TitleSmall(value, color: Colors.white, maxLines: 1),
+              ),
             ),
-            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.labelSmall?.copyWith(color: Colors.white70)),
+            const SizedBox(height: 2),
+            CaptionSmall(label, maxLines: 1, overflow: TextOverflow.ellipsis, color: Colors.white70),
           ],
         ),
       ),
@@ -133,13 +155,14 @@ class SoMonthHero extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Expanded(
-                        child: Text(l.soDashMonthValue(month), style: text.labelLarge?.copyWith(color: Colors.white70)),
-                      ),
+                      Expanded(child: Label(l.soDashMonthValue(month), color: Colors.white70)),
                       if (change != null)
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: UISpace.space2, vertical: UISpace.space0),
-                          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: UIRadius.pill),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.18),
+                            borderRadius: UIRadius.pill,
+                          ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -149,9 +172,9 @@ class SoMonthHero extends StatelessWidget {
                                 color: Colors.white,
                               ),
                               const SizedBox(width: UISpace.space1),
-                              Text(
+                              CaptionBold(
                                 '${change >= 0 ? '+' : ''}${change.toStringAsFixed(1)}%',
-                                style: text.labelSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+                                color: Colors.white,
                               ),
                             ],
                           ),
@@ -165,10 +188,7 @@ class SoMonthHero extends StatelessWidget {
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
-                      child: Text(
-                        money(stats.monthTotal),
-                        style: text.displaySmall?.copyWith(fontWeight: FontWeight.w800, color: Colors.white),
-                      ),
+                      child: HeadlineLarge(money(stats.monthTotal), color: Colors.white),
                     ),
                   ),
                   const SizedBox(height: UISpace.space4),
@@ -178,7 +198,7 @@ class SoMonthHero extends StatelessWidget {
                       const SizedBox(width: UISpace.space2),
                       figure(l.soDashOutlets, '${stats.monthOutlets}'),
                       const SizedBox(width: UISpace.space2),
-                      figure(l.soDashOnTheWay, money(stats.awaitingValue)),
+                      figure(l.soDashOnTheWay, compactMoney(stats.awaitingValue)),
                     ],
                   ),
                 ],
@@ -202,7 +222,6 @@ class SoAttentionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final text = Theme.of(context).textTheme;
     final shown = orders.take(4).toList();
 
     return SmartCard(
@@ -228,13 +247,14 @@ class SoAttentionCard extends StatelessWidget {
                       SecondaryOrderStatus.confirmed => l.soDashToDeliver,
                       _ => l.soDashCancelledSeeWhy,
                     };
-                    return InkWell(
-                      borderRadius: UIRadius.md,
+                    return DashboardPressable(
                       onTap: () => onOpen(order),
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: UISpace.space3),
                         decoration: BoxDecoration(
-                          border: i < shown.length - 1 ? const Border(bottom: BorderSide(color: AppColors.borderDefault)) : null,
+                          border: i < shown.length - 1
+                              ? const Border(bottom: BorderSide(color: AppColors.borderDefault))
+                              : null,
                         ),
                         child: Row(
                           children: [
@@ -252,20 +272,12 @@ class SoAttentionCard extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    order.outlet.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: AppColors.fgDefault),
-                                  ),
-                                  Text(hint, style: text.bodySmall?.copyWith(color: tone.ink)),
+                                  LabelBold(order.outlet.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                                  Caption(hint, color: tone.ink),
                                 ],
                               ),
                             ),
-                            Text(
-                              money(order.net),
-                              style: text.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: AppColors.fgDefault),
-                            ),
+                            LabelBold(money(order.net)),
                             const Icon(Icons.chevron_right_rounded, color: AppColors.fgMuted),
                           ],
                         ),
@@ -287,7 +299,6 @@ class SoTrendCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final text = Theme.of(context).textTheme;
     final top = months.fold(0.0, (m, e) => max(m, e.$2));
     final label = DateFormat.MMM(l.localeName);
 
@@ -310,10 +321,7 @@ class SoTrendCard extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      Text(
-                        total == 0 ? '–' : short(total),
-                        style: text.labelSmall?.copyWith(fontWeight: FontWeight.w700, color: AppColors.fgMuted),
-                      ),
+                      CaptionBold(total == 0 ? '–' : short(total), color: AppColors.fgMuted),
                       const SizedBox(height: UISpace.space1),
                       TweenAnimationBuilder<double>(
                         tween: Tween(begin: 0, end: top == 0 ? 0 : total / top),
@@ -326,19 +334,20 @@ class SoTrendCard extends StatelessWidget {
                               i == months.length - 1 ? AppColors.primary : AppColors.brand300,
                               strength: 1.4,
                             ),
-                            borderRadius: const BorderRadius.vertical(top: Radius.circular(8), bottom: Radius.circular(3)),
-                            boxShadow: i == months.length - 1 ? Smart3D.glow(AppColors.primary, alpha: 0.25, blur: 10) : null,
+                            borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(8),
+                              bottom: Radius.circular(3),
+                            ),
+                            boxShadow: i == months.length - 1
+                                ? Smart3D.glow(AppColors.primary, alpha: 0.25, blur: 10)
+                                : null,
                           ),
                         ),
                       ),
                       const SizedBox(height: UISpace.space1Half),
-                      Text(
-                        label.format(month),
-                        style: text.labelSmall?.copyWith(
-                          color: i == months.length - 1 ? AppColors.primary : AppColors.fgMuted,
-                          fontWeight: i == months.length - 1 ? FontWeight.w800 : FontWeight.w500,
-                        ),
-                      ),
+                      i == months.length - 1
+                          ? CaptionBold(label.format(month), color: AppColors.primary)
+                          : CaptionSmall(label.format(month), color: AppColors.fgMuted),
                     ],
                   ),
                 ),

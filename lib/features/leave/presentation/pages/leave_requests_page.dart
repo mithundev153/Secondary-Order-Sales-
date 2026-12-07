@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:job_play/core/di/service_locator.dart';
-import 'package:job_play/core/error/error_text.dart';
-import 'package:job_play/core/offline/presentation/widgets/offline_status_banner.dart';
-import 'package:job_play/core/presentation/smart/smart.dart';
-import 'package:job_play/core/routes/app_routes.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
-import 'package:job_play/features/leave/domain/entities/leave_request.dart';
-import 'package:job_play/features/leave/presentation/cubit/leave_requests_cubit.dart';
-import 'package:job_play/l10n/app_localizations.dart';
+import 'package:secondary_sales/core/di/service_locator.dart';
+import 'package:secondary_sales/core/error/error_text.dart';
+import 'package:secondary_sales/core/offline/presentation/widgets/offline_status_banner.dart';
+import 'package:secondary_sales/core/presentation/smart/smart.dart';
+import 'package:secondary_sales/core/routes/app_routes.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/features/leave/domain/entities/leave_request.dart';
+import 'package:secondary_sales/features/leave/presentation/cubit/leave_requests_cubit.dart';
+import 'package:secondary_sales/l10n/app_localizations.dart';
 
 /// My leave requests: what the server has (or the copy saved on the phone), and on top the
 /// applications still on the phone — "Not sent yet", or "Not accepted" with the server's reason.

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/presentation/smart/image_widgets/asset_svg_widget.dart';
-import 'package:job_play/core/presentation/smart/texts/bodys.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/core/presentation/smart/image_widgets/asset_svg_widget.dart';
+import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
 
 /// A status pill on a v2 detail header — "Not submitted", "Confirmed", "Partially received" — an
 /// icon and a label in [ink] on [fill].

@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:job_play/core/utils/password_hasher.dart';
-import 'package:job_play/features/auth/data/models/auth_user_model.dart';
+import 'package:secondary_sales/core/utils/password_hasher.dart';
+import 'package:secondary_sales/features/auth/data/models/auth_user_model.dart';
 
 /// What checking a sign-in on the phone found.
 enum OfflineSignInCheck {

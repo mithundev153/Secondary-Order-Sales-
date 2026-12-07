@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:job_play/core/presentation/smart/loading_widgets/shimmer_loading.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/core/presentation/smart/loading_widgets/shimmer_loading.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
 
 /// A column chart in outline: [bars] bars of uneven height over a row of axis labels. Place
 /// inside a [ShimmerLoading] to animate.

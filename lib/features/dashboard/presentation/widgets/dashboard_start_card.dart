@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/presentation/smart/smart.dart';
-import 'package:job_play/l10n/app_localizations.dart';
+import 'package:secondary_sales/core/presentation/smart/smart.dart';
+import 'package:secondary_sales/l10n/app_localizations.dart';
 
 /// A placeholder where the first feature's card will go.
 class DashboardStartCard extends StatelessWidget {

@@ -1,20 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:primary_order/core/di/service_locator.dart';
-import 'package:primary_order/core/error/error_text.dart';
-import 'package:primary_order/core/presentation/smart/smart.dart';
-import 'package:primary_order/core/theme/app_colors.dart';
-import 'package:primary_order/core/utils/ui_spacing.dart';
-import 'package:primary_order/features/secondary_order/domain/entities/secondary_order_entities.dart';
-import 'package:primary_order/features/secondary_order/presentation/cubit/secondary_order_detail_cubit.dart';
-import 'package:primary_order/features/secondary_order/presentation/pages/so_outlet_picker_page.dart';
-import 'package:primary_order/features/secondary_order/presentation/widgets/so_widgets.dart';
-import 'package:primary_order/l10n/app_localizations.dart';
+import 'package:secondary_sales/core/di/service_locator.dart';
+import 'package:secondary_sales/core/error/error_text.dart';
+import 'package:secondary_sales/core/presentation/smart/smart.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/asset_icons.dart';
+import 'package:secondary_sales/core/utils/date_time_helper.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/features/secondary_order/domain/entities/secondary_order_entities.dart';
+import 'package:secondary_sales/features/secondary_order/presentation/cubit/secondary_order_detail_cubit.dart';
+import 'package:secondary_sales/features/secondary_order/presentation/widgets/so_widgets.dart';
+import 'package:secondary_sales/l10n/app_localizations.dart';
 
-/// One order: where it stands (a timeline — placed, confirmed, delivered, or cancelled with why),
-/// the outlet, what is in it with its offers, what it comes to, payment and delivery date; and,
-/// while the distributor hasn't confirmed it, "Cancel order".
+/// One secondary order, in the detail design: the gradient header with its status, what it comes
+/// to and the outlet; then where it stands (a timeline — placed, confirmed, delivered, or cancelled
+/// with why), the items with their offers, the payment summary, the note, the outlet's contacts and
+/// the order's particulars. While the distributor hasn't confirmed it, "Cancel order" is pinned to
+/// the bottom.
 ///
 /// Pops `true` when its status changed here, so the list reloads.
 class SecondaryOrderDetailPage extends StatefulWidget {
@@ -36,26 +39,28 @@ class _SecondaryOrderDetailPageState extends State<SecondaryOrderDetailPage> {
     super.dispose();
   }
 
+  void _back() => Navigator.of(context).pop(_changed);
+
   Future<void> _cancel(SecondaryOrderDetail detail) async {
     final l = AppLocalizations.of(context)!;
-    final sure = await SmartDialog.confirm(
+    final sure = await ConfirmActionDialog.show(
       context: context,
       icon: Icons.cancel_outlined,
-      tone: SmartTone.danger,
       title: l.soCancelTitle,
       message: l.soCancelMessage(detail.order.number),
       confirmText: l.soCancelConfirm,
-      cancelText: l.soKeepOrder,
+      discardText: l.soKeepOrder,
+      accentColor: AppColors.danger,
     );
     if (!(sure ?? false)) return;
 
     final failure = await _cubit.cancel();
     if (!mounted) return;
     if (failure != null) {
-      SmartToast.error(context, ErrorText.ofFailure(l, failure));
+      await AppErrorDialog.show(context: context, message: ErrorText.ofFailure(l, failure));
     } else {
       _changed = true;
-      SmartToast.success(context, l.soCancelled);
+      AppSnackBar.showSuccess(context: context, message: l.soCancelled);
     }
   }
 
@@ -66,165 +71,235 @@ class _SecondaryOrderDetailPageState extends State<SecondaryOrderDetailPage> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) Navigator.of(context).pop(_changed);
+        if (!didPop) _back();
       },
       child: BlocBuilder<SecondaryOrderDetailCubit, SecondaryOrderDetailState>(
         bloc: _cubit,
-        builder: (context, state) {
-          final detail = state.detail;
-
-          return Scaffold(
-            backgroundColor: AppColors.bg,
-            appBar: SmartAppBar(
-              title: detail?.order.number ?? l.soDetailTitle,
-              subtitle: detail == null ? null : l.soDetailTitle,
-              onBack: () => Navigator.of(context).pop(_changed),
+        builder: (context, state) => switch ((state.detail, state.failure)) {
+          (null, final failure?) => DetailPlainScaffold(
+            title: l.soDetailTitle,
+            body: DetailErrorView(
+              message: ErrorText.ofFailure(l, failure),
+              onRetry: () => _cubit.load(widget.orderId),
             ),
-            body: switch ((detail, state.failure)) {
-              (null, final Failure failure) => SmartErrorState(
-                message: ErrorText.ofFailure(l, failure),
-                onRetry: () => _cubit.load(widget.orderId),
-              ),
-              (null, _) => const Center(child: CircularProgressIndicator()),
-              (final SecondaryOrderDetail loaded, _) => RefreshIndicator(
-                color: AppColors.primary,
-                onRefresh: () => _cubit.load(widget.orderId),
-                child: ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  // Bottom: clear of the phone's navigation bar and of the Confirm receipt bar, with room
-                  // for the last card's shadow, so nothing is cut off at the end of the scroll.
-                  padding: EdgeInsets.fromLTRB(
-                    UISpace.paddingM,
-                    UISpace.space4,
-                    UISpace.paddingM,
-                    MediaQuery.paddingOf(context).bottom + UISpace.space10 * 2,
-                  ),
-                  children: [
-                    _DetailHero(order: loaded.order),
-                    const SizedBox(height: UISpace.space4),
-                    SoOutletCard(outlet: loaded.order.outlet),
-                    const SizedBox(height: UISpace.space4),
-                    _Timeline(detail: loaded),
-                    const SizedBox(height: UISpace.space4),
-                    _Lines(detail: loaded),
-                    const SizedBox(height: UISpace.space4),
-                    SmartCard(
-                      icon: Icons.calculate_outlined,
-                      iconTone: SmartTone.success,
-                      title: l.soTotalsTitle,
-                      child: Column(
-                        children: [
-                          SoFactRow(label: l.soGross, value: money(loaded.order.gross)),
-                          if (loaded.order.discount - loaded.invoiceDiscount > 0.004)
-                            SoFactRow(
-                              label: l.soProductDiscount,
-                              value: '− ${money(loaded.order.discount - loaded.invoiceDiscount)}',
-                            ),
-                          if (loaded.invoiceDiscount > 0)
-                            SoFactRow(label: l.soInvoiceDiscountPlain, value: '− ${money(loaded.invoiceDiscount)}'),
-                          SoFactRow(label: l.soPaymentTitle, value: paymentLabel(l, loaded.order.payment)),
-                          SoFactRow(
-                            label: l.soDeliveryDate,
-                            value: DateFormat.yMMMd(l.localeName).format(loaded.order.deliveryDate),
-                          ),
-                          const Divider(height: UISpace.space5),
-                          SoFactRow(label: l.soNetPayable, value: money(loaded.order.net), strong: true),
-                        ],
-                      ),
-                    ),
-                    if (loaded.order.note.isNotEmpty) ...[
-                      const SizedBox(height: UISpace.space4),
-                      SmartCard(
-                        icon: Icons.sticky_note_2_outlined,
-                        iconTone: SmartTone.warning,
-                        title: l.soNoteTitle,
-                        subtitle: loaded.order.note,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            },
-            bottomNavigationBar:
-                detail != null &&
-                    (detail.order.status == SecondaryOrderStatus.placed ||
-                        detail.order.status == SecondaryOrderStatus.savedOnPhone)
-                ? SafeArea(
-                    minimum: const EdgeInsets.fromLTRB(UISpace.paddingM, UISpace.space2, UISpace.paddingM, UISpace.space3),
-                    child: SmartButton.danger(
-                      label: l.soCancelConfirm,
-                      icon: Icons.cancel_outlined,
-                      loading: state.cancelling,
-                      onPressed: state.cancelling ? null : () => _cancel(detail),
-                    ),
-                  )
-                : null,
-          );
+          ),
+          (null, _) => DetailPlainScaffold.loading(title: l.soDetailTitle),
+          (final SecondaryOrderDetail detail, _) => _loaded(l, detail, state.cancelling),
         },
       ),
     );
   }
-}
 
-/// Total, status and date, on the status's colour.
-class _DetailHero extends StatelessWidget {
-  final SecondaryOrder order;
-
-  const _DetailHero({required this.order});
-
-  static const _radius = BorderRadius.all(Radius.circular(24));
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
-    final text = Theme.of(context).textTheme;
+  Widget _loaded(AppLocalizations l, SecondaryOrderDetail detail, bool cancelling) {
+    final order = detail.order;
+    final outlet = order.outlet;
+    final cancelled = order.status == SecondaryOrderStatus.cancelled;
+    final cancellable = order.status == SecondaryOrderStatus.placed || order.status == SecondaryOrderStatus.savedOnPhone;
+    final painter = cancelled ? const DetailHeroGradientPainter.danger() : const DetailHeroGradientPainter();
     final (status, tone) = soStatusLabel(l, order.status);
+    final productDiscount = detail.lines.fold(0.0, (sum, line) => sum + line.discount);
+    final freeLines = detail.lines.where((line) => line.freeQty > 0).length;
 
-    return Smart3DBox(
-      radius: _radius,
-      depth: SmartDepth.high,
-      lipColor: Smart3D.darken(tone.strong, 0.18),
-      shadowTint: tone.strong,
-      child: Container(
-        padding: const EdgeInsets.all(UISpace.space5),
-        decoration: BoxDecoration(gradient: Smart3D.surface(tone.strong, strength: 1.6), borderRadius: _radius),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return DetailHeroScaffold(
+      onRefresh: () => _cubit.load(widget.orderId),
+      bar: (layout) => DetailHeroBar(
+        title: order.number,
+        subtitle: l.soDetailTitle,
+        gutter: layout.gutter,
+        maxContentWidth: layout.maxContentWidth,
+        onBack: _back,
+        painter: painter,
+      ),
+      hero: (layout) => DetailHero(
+        overlap: layout.overlap,
+        gutter: layout.gutter,
+        maxContentWidth: layout.maxContentWidth,
+        painter: painter,
+        chips: [
+          DetailHeroChip(label: status, icon: AssetIcons.receipt, fill: tone.soft, ink: tone.ink),
+          DetailHeroChip(
+            label: paymentLabel(l, order.payment),
+            icon: AssetIcons.tag,
+            fill: AppColors.bgMuted,
+            ink: AppColors.fgSoft,
+          ),
+        ],
+        amount: DetailHeroAmount(
+          label: l.soNetPayable,
+          amount: order.net,
+          format: money,
+          date: order.date,
+          struck: cancelled,
+        ),
+        breakdown: DetailHeroBreakdown(
+          figures: [
+            DetailHeroFigure(label: l.soGross, value: money(order.gross)),
+            if (order.discount > 0) DetailHeroFigure(label: l.soDiscountTotal, value: '− ${money(order.discount)}'),
+          ],
+        ),
+        party: DetailHeroPartyCard(
+          icon: AssetIcons.store,
+          name: outlet.name,
+          subtitle: [outlet.code, outlet.market].where((part) => part.isNotEmpty).join(' · '),
+        ),
+      ),
+      cards: [
+        _Timeline(key: const ValueKey('timeline'), detail: detail),
+        DashboardSectionCard(
+          key: const ValueKey('items'),
+          title: l.soItems,
+          trailingText: [
+            l.soProductCount(detail.lines.length),
+            if (freeLines > 0) l.soFreeCount(freeLines),
+          ].join(' · '),
+          spacing: UISpace.space2Half,
           children: [
-            Row(
+            DetailUnitChips.totals([for (final line in detail.lines) (line.qty, line.packName)]),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Icon(soStatusIcon(order.status), color: Colors.white, size: 20),
-                const SizedBox(width: UISpace.space2),
-                Text(status, style: text.titleSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
+                for (var i = 0; i < detail.lines.length; i++)
+                  _LineTile(line: detail.lines[i], isFirst: i == 0, isLast: i == detail.lines.length - 1),
               ],
-            ),
-            const SizedBox(height: UISpace.space3),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                money(order.net),
-                style: text.displaySmall?.copyWith(fontWeight: FontWeight.w800, color: Colors.white),
-              ),
-            ),
-            const SizedBox(height: UISpace.space1),
-            Text(
-              '${DateFormat.yMMMMd(l.localeName).add_jm().format(order.date)} · ${l.soCartSummary(order.lineCount, qtyText(order.totalQty))}',
-              style: text.bodySmall?.copyWith(color: Colors.white.withValues(alpha: 0.85)),
             ),
           ],
         ),
-      ),
+        DetailPaymentSummaryCard(
+          key: const ValueKey('summary'),
+          title: l.soPaymentSummary,
+          rows: [
+            DetailSummaryRow(
+              label: l.soItemsSubtotal,
+              note: l.soProductCount(detail.lines.length),
+              value: money(order.gross),
+            ),
+            if (productDiscount > 0)
+              DetailSummaryRow(
+                label: l.soProductDiscount,
+                value: '− ${money(productDiscount)}',
+                valueColor: AppColors.success700,
+              ),
+            if (detail.invoiceDiscount > 0)
+              DetailSummaryRow(
+                label: l.soInvoiceDiscountPlain,
+                value: '− ${money(detail.invoiceDiscount)}',
+                valueColor: AppColors.success700,
+              ),
+          ],
+          totalLabel: l.soNetPayable,
+          total: money(order.net),
+          note: order.discount > 0 ? DetailOfferNote(text: l.soOfferBanner(money(order.discount))) : null,
+        ),
+        if (order.note.isNotEmpty) DetailNoteCard(key: const ValueKey('note'), title: l.soNoteTitle, note: order.note),
+        DetailContactsCard(
+          key: const ValueKey('contacts'),
+          title: l.soOutletAndTeam,
+          rows: [
+            if (outlet.owner.isNotEmpty)
+              DetailContactRow(avatar: DetailInitialsAvatar(name: outlet.owner), label: l.soOwner, value: outlet.owner),
+            if (outlet.phone.isNotEmpty)
+              DetailContactRow(
+                avatar: const DetailIconAvatar(icon: AssetIcons.phone, fill: AppColors.brand50, ink: AppColors.primary),
+                label: l.soOutletPhone,
+                value: outlet.phone,
+              ),
+            if (DetailContactsCard.oneLine(outlet.address).isNotEmpty)
+              DetailContactRow(
+                avatar: const DetailIconAvatar(icon: AssetIcons.mapPin, fill: AppColors.bgMuted, ink: AppColors.fgSoft),
+                label: l.soAddress,
+                value: DetailContactsCard.oneLine(outlet.address),
+              ),
+          ],
+        ),
+        DetailInfoCard(
+          key: const ValueKey('info'),
+          rows: [
+            (l.soOrderNumber, order.number),
+            (l.soOrderDate, DateTimeHelper.toDate(date: order.date)),
+            (l.soDeliveryDate, DateTimeHelper.toDate(date: order.deliveryDate)),
+            if (outlet.market.isNotEmpty) (l.soMarket, outlet.market),
+            (l.soPaymentTitle, paymentLabel(l, order.payment)),
+          ],
+        ),
+      ],
+      footer: cancellable
+          ? DetailStickyFooter(
+              child: DangerButtonWidget(
+                text: l.soCancelConfirm,
+                width: double.infinity,
+                size: ButtonSize.lg,
+                isLoading: cancelling,
+                onPressed: () => _cancel(detail),
+              ),
+            )
+          : null,
     );
   }
 }
 
-/// Placed → Confirmed → Delivered, each with when and by whom; a step not reached yet is grey.
-/// A cancelled order ends at Cancelled, with why; one made offline starts at "Saved on phone".
+/// One line of a placed order: product, code, quantity × price and what it comes to, with the
+/// offer's discount (the price before it struck through) or the free pieces it earned.
+class _LineTile extends StatelessWidget {
+  final SecondaryOrderLine line;
+  final bool isFirst;
+  final bool isLast;
+
+  const _LineTile({required this.line, required this.isFirst, required this.isLast});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+
+    return DetailLineTile(
+      thumb: const DetailProductThumb(),
+      name: line.productName,
+      meta: DetailProductMeta(code: line.productCode),
+      strip: DetailPriceStrip(
+        quantity: '${qtyText(line.qty)} ${line.packName}',
+        rate: '× ${money(line.unitPrice)}',
+        total: money(line.net),
+        footer: line.discount > 0
+            ? Row(
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: DetailDiscountBadge(text: money(line.discount)),
+                    ),
+                  ),
+                  const SizedBox(width: UISpace.space2),
+                  Caption(
+                    money(line.gross),
+                    color: AppColors.warning700,
+                    decoration: TextDecoration.lineThrough,
+                    decorationColor: AppColors.warning700,
+                  ),
+                ],
+              )
+            : line.freeQty > 0
+            ? Align(
+                alignment: Alignment.centerLeft,
+                child: DashboardTag(
+                  text: l.soFreeGot(qtyText(line.freeQty)),
+                  background: AppColors.tradeOfferBg,
+                  ink: AppColors.warning700,
+                  size: DashboardTagSize.small,
+                ),
+              )
+            : null,
+      ),
+      isFirst: isFirst,
+      isLast: isLast,
+    );
+  }
+}
+
+/// Where the order stands: saved on the phone (if it was), placed, then confirmed and delivered —
+/// or cancelled, with why.
 class _Timeline extends StatelessWidget {
   final SecondaryOrderDetail detail;
 
-  const _Timeline({required this.detail});
+  const _Timeline({super.key, required this.detail});
 
   @override
   Widget build(BuildContext context) {
@@ -244,22 +319,25 @@ class _Timeline extends StatelessWidget {
       ],
     ];
 
-    return SmartCard(
-      icon: Icons.timeline_rounded,
+    return DashboardSectionCard(
       title: l.soTimelineTitle,
-      child: Column(
-        children: [
-          for (final (i, (status, label)) in steps.indexed)
-            _Step(
-              label: label,
-              event: detail.eventOf(status),
-              tone: soStatusLabel(l, status).$2,
-              last: i == steps.length - 1,
-              waitingText: i == 0 ? '' : l.soStepWaiting,
-              format: format,
-            ),
-        ],
-      ),
+      elevated: true,
+      spacing: UISpace.space3,
+      children: [
+        Column(
+          children: [
+            for (final (i, (status, label)) in steps.indexed)
+              _Step(
+                label: label,
+                event: detail.eventOf(status),
+                tone: soStatusLabel(l, status).$2,
+                last: i == steps.length - 1,
+                waitingText: i == 0 ? '' : l.soStepWaiting,
+                format: format,
+              ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -283,7 +361,6 @@ class _Step extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     final done = event != null;
     final color = done ? tone.strong : AppColors.borderStrong;
     final details = [
@@ -329,102 +406,21 @@ class _Step extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    label,
-                    style: text.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: done ? AppColors.fgDefault : AppColors.fgMuted,
-                    ),
-                  ),
+                  LabelBold(label, color: done ? AppColors.fgDefault : AppColors.fgMuted),
                   if (details.isNotEmpty || waitingText.isNotEmpty)
-                    Text(
-                      done ? details : waitingText,
-                      style: text.bodySmall?.copyWith(color: AppColors.fgMuted),
-                    ),
+                    Caption(done ? details : waitingText, color: AppColors.fgMuted),
                   if (event != null && event!.note.isNotEmpty) ...[
                     const SizedBox(height: UISpace.space1Half),
                     Container(
                       padding: const EdgeInsets.all(UISpace.space2Half),
                       decoration: BoxDecoration(color: tone.soft, borderRadius: UIRadius.md),
-                      child: Text(event!.note, style: text.bodySmall?.copyWith(color: tone.ink, height: 1.4)),
+                      child: BodySmall(event!.note, color: tone.ink),
                     ),
                   ],
                 ],
               ),
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-/// What the order holds: each product with qty × price, its offer (free pieces or money off), and
-/// the line's amount.
-class _Lines extends StatelessWidget {
-  final SecondaryOrderDetail detail;
-
-  const _Lines({required this.detail});
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
-    final text = Theme.of(context).textTheme;
-
-    return SmartCard(
-      icon: Icons.list_alt_rounded,
-      title: l.soLinesTitle,
-      subtitle: l.soCartSummary(detail.lines.length, qtyText(detail.order.totalQty)),
-      padding: const EdgeInsets.fromLTRB(UISpace.paddingM, UISpace.paddingM, UISpace.paddingM, UISpace.space2),
-      child: Column(
-        children: [
-          for (final (i, line) in detail.lines.indexed)
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: UISpace.space3),
-              decoration: BoxDecoration(
-                border: i < detail.lines.length - 1
-                    ? const Border(bottom: BorderSide(color: AppColors.borderDefault))
-                    : null,
-              ),
-              child: Row(
-                children: [
-                  SoProductBadge(name: line.productName, categoryId: line.productCode.hashCode, size: 40),
-                  const SizedBox(width: UISpace.space3),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          line.productName,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: AppColors.fgDefault),
-                        ),
-                        Text(
-                          '${line.productCode} · ${qtyText(line.qty)} ${line.packName} × ${money(line.unitPrice)}',
-                          style: text.bodySmall?.copyWith(color: AppColors.fgMuted),
-                        ),
-                        if (line.freeQty > 0)
-                          Padding(
-                            padding: const EdgeInsets.only(top: UISpace.space1),
-                            child: SoOfferChip(label: l.soFreeGot(qtyText(line.freeQty))),
-                          )
-                        else if (line.discount > 0)
-                          Padding(
-                            padding: const EdgeInsets.only(top: UISpace.space1),
-                            child: SoOfferChip(label: l.soDiscountGot(money(line.discount))),
-                          ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: UISpace.space2),
-                  Text(
-                    money(line.net),
-                    style: text.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: AppColors.fgDefault),
-                  ),
-                ],
-              ),
-            ),
         ],
       ),
     );

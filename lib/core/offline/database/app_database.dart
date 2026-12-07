@@ -1,10 +1,10 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
-import 'package:job_play/core/offline/database/tables/cache_entries_table.dart';
-import 'package:job_play/core/offline/database/tables/id_mappings_table.dart';
-import 'package:job_play/core/offline/database/tables/sync_tasks_table.dart';
+import 'package:secondary_sales/core/offline/database/tables/cache_entries_table.dart';
+import 'package:secondary_sales/core/offline/database/tables/id_mappings_table.dart';
+import 'package:secondary_sales/core/offline/database/tables/sync_tasks_table.dart';
 
-export 'package:job_play/core/offline/database/tables/sync_tasks_table.dart' show SyncTaskStatus;
+export 'package:secondary_sales/core/offline/database/tables/sync_tasks_table.dart' show SyncTaskStatus;
 
 part 'app_database.g.dart';
 

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/presentation/smart/badges/app_badge_widget.dart';
-import 'package:job_play/core/presentation/smart/card/app_card_widget.dart';
-import 'package:job_play/core/presentation/smart/texts/bodys.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/core/presentation/smart/badges/app_badge_widget.dart';
+import 'package:secondary_sales/core/presentation/smart/card/app_card_widget.dart';
+import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
 
 /// One order in a list — a tinted leading icon, what the order is and who it
 /// belongs to, its status, and what it comes to:

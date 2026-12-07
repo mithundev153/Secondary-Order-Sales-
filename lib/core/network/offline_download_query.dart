@@ -1,4 +1,4 @@
-import 'package:job_play/core/utils/date_time_helper.dart';
+import 'package:secondary_sales/core/utils/date_time_helper.dart';
 
 /// The query every offline download of the data sync carries.
 abstract final class OfflineDownloadQuery {

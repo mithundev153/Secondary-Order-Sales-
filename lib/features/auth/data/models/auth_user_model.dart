@@ -1,5 +1,5 @@
-import 'package:job_play/core/utils/json_parser.dart';
-import 'package:job_play/features/auth/domain/entities/auth_user.dart';
+import 'package:secondary_sales/core/utils/json_parser.dart';
+import 'package:secondary_sales/features/auth/domain/entities/auth_user.dart';
 
 class AuthUserModel extends AuthUser {
   const AuthUserModel({

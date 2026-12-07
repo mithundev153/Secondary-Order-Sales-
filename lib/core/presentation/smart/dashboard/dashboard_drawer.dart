@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_avatar.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_entrance.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_header_gradient.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_pressable.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_tone.dart';
-import 'package:job_play/core/presentation/smart/image_widgets/asset_svg_widget.dart';
-import 'package:job_play/core/presentation/smart/image_widgets/brand_watermark.dart';
-import 'package:job_play/core/presentation/smart/texts/bodys.dart';
-import 'package:job_play/core/presentation/smart/texts/headline.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/theme/app_shadows.dart';
-import 'package:job_play/core/utils/asset_icons.dart';
-import 'package:job_play/core/utils/asset_images.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
-import 'package:job_play/l10n/app_localizations.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_avatar.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_entrance.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_header_gradient.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_pressable.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_tone.dart';
+import 'package:secondary_sales/core/presentation/smart/image_widgets/asset_svg_widget.dart';
+import 'package:secondary_sales/core/presentation/smart/image_widgets/brand_watermark.dart';
+import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
+import 'package:secondary_sales/core/presentation/smart/texts/headline.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/theme/app_shadows.dart';
+import 'package:secondary_sales/core/utils/asset_icons.dart';
+import 'package:secondary_sales/core/utils/asset_images.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/l10n/app_localizations.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 /// Something the side menu opens: an SVG [icon] on its [tone]'s tint, a [label] and a line on

@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
-import 'package:job_play/core/offline/database/app_database.dart';
+import 'package:secondary_sales/core/offline/database/app_database.dart';
 
 /// An answer and when it was saved — [fromCache] when it came off the phone rather than the server
 /// just now (e.g. "Offline · showing data saved at 9:14 AM").

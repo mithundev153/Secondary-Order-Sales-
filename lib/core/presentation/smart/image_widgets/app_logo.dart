@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/utils/asset_images.dart';
+import 'package:secondary_sales/core/utils/asset_images.dart';
 
 /// The brand mark on a transparent ground, with its own drop shadow: the logo on the splash and
 /// sign-in pages, which sit on the brand gradient. The mark is light, so keep it on a dark ground.

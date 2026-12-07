@@ -1,8 +1,8 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:job_play/core/common/models/api_response.dart';
-import 'package:job_play/core/error/exceptions.dart';
-import 'package:job_play/core/error/failures.dart';
+import 'package:secondary_sales/core/common/models/api_response.dart';
+import 'package:secondary_sales/core/error/exceptions.dart';
+import 'package:secondary_sales/core/error/failures.dart';
 
 /// Maps a thrown error onto a [Failure], using the same precedence the
 /// hand-written repositories already follow: a [ServerException]'s message

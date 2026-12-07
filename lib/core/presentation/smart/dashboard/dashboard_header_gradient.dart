@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:job_play/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
 
 /// The header's two layered gradients: a 140° brand sweep, lit from the top-right by an
 /// elliptical glow 120% as wide and 90% as tall as the header.

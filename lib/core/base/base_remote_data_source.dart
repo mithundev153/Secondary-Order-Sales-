@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
-import 'package:job_play/core/base/paged.dart';
-import 'package:job_play/core/common/models/api_response.dart';
-import 'package:job_play/core/error/api_failure.dart';
-import 'package:job_play/core/error/exceptions.dart';
-import 'package:job_play/core/network/api_client.dart';
+import 'package:secondary_sales/core/base/paged.dart';
+import 'package:secondary_sales/core/common/models/api_response.dart';
+import 'package:secondary_sales/core/error/api_failure.dart';
+import 'package:secondary_sales/core/error/exceptions.dart';
+import 'package:secondary_sales/core/network/api_client.dart';
 
 /// What every remote datasource shares: one call per HTTP verb that sends the request, unwraps the
 /// `{ success, data, error, meta }` envelope and hands back typed data — or throws the right

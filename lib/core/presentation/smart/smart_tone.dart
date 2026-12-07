@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
 
 /// The colour a smart widget speaks in: a strong colour for icons and fills, a soft one for tinted
 /// backgrounds, and an ink that reads on the soft one.

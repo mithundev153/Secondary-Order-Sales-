@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/common/domain/entities/list_query_options.dart';
-import 'package:job_play/core/presentation/smart/buttons/button_token.dart';
-import 'package:job_play/core/presentation/smart/buttons/primary_button_widget.dart';
-import 'package:job_play/core/presentation/smart/buttons/secondary_button_widget.dart';
-import 'package:job_play/core/presentation/smart/chips/app_filter_chip.dart';
-import 'package:job_play/core/presentation/smart/dropdowns/filter_dropdown_box.dart';
-import 'package:job_play/core/presentation/smart/dropdowns/primary_dropdown_widget.dart';
-import 'package:job_play/core/presentation/smart/texts/bodys.dart';
-import 'package:job_play/core/presentation/smart/texts/headline.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
-import 'package:job_play/l10n/app_localizations.dart';
+import 'package:secondary_sales/core/common/domain/entities/list_query_options.dart';
+import 'package:secondary_sales/core/presentation/smart/buttons/button_token.dart';
+import 'package:secondary_sales/core/presentation/smart/buttons/primary_button_widget.dart';
+import 'package:secondary_sales/core/presentation/smart/buttons/secondary_button_widget.dart';
+import 'package:secondary_sales/core/presentation/smart/chips/app_filter_chip.dart';
+import 'package:secondary_sales/core/presentation/smart/dropdowns/filter_dropdown_box.dart';
+import 'package:secondary_sales/core/presentation/smart/dropdowns/primary_dropdown_widget.dart';
+import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
+import 'package:secondary_sales/core/presentation/smart/texts/headline.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 /// A list's filters, built from what its API offers (`meta.allowed_filters`): a date

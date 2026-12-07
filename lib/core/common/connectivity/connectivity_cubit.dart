@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:job_play/core/common/connectivity/connectivity_state.dart';
+import 'package:secondary_sales/core/common/connectivity/connectivity_state.dart';
 
 class ConnectivityCubit extends Cubit<ConnectivityState> {
   final Connectivity _connectivity;

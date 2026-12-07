@@ -1,4 +1,4 @@
-import 'package:job_play/features/auth/domain/repositories/auth_repository.dart';
+import 'package:secondary_sales/features/auth/domain/repositories/auth_repository.dart';
 
 class LogoutUseCase {
   LogoutUseCase(this.repository);

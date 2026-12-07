@@ -1,5 +1,5 @@
-import 'package:job_play/core/utils/json_parser.dart';
-import 'package:job_play/features/dashboard/domain/entities/dashboard_summary.dart';
+import 'package:secondary_sales/core/utils/json_parser.dart';
+import 'package:secondary_sales/features/dashboard/domain/entities/dashboard_summary.dart';
 
 /// Reads any flat summary the API sends — every number in `data` becomes a figure:
 ///

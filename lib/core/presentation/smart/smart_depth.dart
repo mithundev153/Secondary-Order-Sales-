@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
 
 /// How far a surface stands off the page.
 enum SmartDepth {

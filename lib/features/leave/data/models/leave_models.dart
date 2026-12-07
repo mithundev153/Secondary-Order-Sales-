@@ -1,8 +1,8 @@
 import 'package:intl/intl.dart';
-import 'package:job_play/core/utils/json_parser.dart';
-import 'package:job_play/features/leave/domain/entities/leave_application.dart';
-import 'package:job_play/features/leave/domain/entities/leave_request.dart';
-import 'package:job_play/features/leave/domain/entities/leave_type.dart';
+import 'package:secondary_sales/core/utils/json_parser.dart';
+import 'package:secondary_sales/features/leave/domain/entities/leave_application.dart';
+import 'package:secondary_sales/features/leave/domain/entities/leave_request.dart';
+import 'package:secondary_sales/features/leave/domain/entities/leave_type.dart';
 
 final _day = DateFormat('yyyy-MM-dd');
 

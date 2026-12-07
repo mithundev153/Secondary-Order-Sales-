@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
-import 'package:primary_order/core/error/failures.dart';
-import 'package:primary_order/features/secondary_order/domain/entities/secondary_order_entities.dart';
+import 'package:secondary_sales/core/error/failures.dart';
+import 'package:secondary_sales/features/secondary_order/domain/entities/secondary_order_entities.dart';
 
 /// What the secondary order screens need. Today `SecondaryOrderRepositoryMock` answers with sample
 /// data; the API version implements the same methods, and nothing above this changes.

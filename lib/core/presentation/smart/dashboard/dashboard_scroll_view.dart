@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_entrance.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_header.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_entrance.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_header.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
 
 /// The page a role dashboard is built on: its [header] sliver, the [hero] card sitting on the
 /// header's gradient, and the [cards] under it, with pull to refresh.

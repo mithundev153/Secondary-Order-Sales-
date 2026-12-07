@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:job_play/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
 
 /// The gradient behind a v2 detail page's header: a 165° sweep from the darkest brand blue to the
 /// primary, lit by a soft blue glow from the top-right and a fainter [lowerGlow] from the

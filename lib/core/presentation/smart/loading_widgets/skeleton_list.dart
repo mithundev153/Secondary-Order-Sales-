@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/presentation/smart/loading_widgets/shimmer_loading.dart';
-import 'package:job_play/core/presentation/smart/loading_widgets/skeleton_list_tile.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/theme/app_shadows.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/core/presentation/smart/loading_widgets/shimmer_loading.dart';
+import 'package:secondary_sales/core/presentation/smart/loading_widgets/skeleton_list_tile.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/theme/app_shadows.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
 
 /// A list page's first load in outline: [itemCount] white cards, each holding [item] — a
 /// [SkeletonListTile] unless you pass your own. Use it in place of a spinner wherever a list of

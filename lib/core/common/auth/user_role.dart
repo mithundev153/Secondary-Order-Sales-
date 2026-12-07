@@ -1,4 +1,4 @@
-import 'package:job_play/core/routes/app_routes.dart';
+import 'package:secondary_sales/core/routes/app_routes.dart';
 
 /// The roles the app serves, and where each one lands after authentication.
 ///

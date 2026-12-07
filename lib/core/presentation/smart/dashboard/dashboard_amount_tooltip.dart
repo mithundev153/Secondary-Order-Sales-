@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_motion.dart';
-import 'package:job_play/core/presentation/smart/texts/bodys.dart';
-import 'package:job_play/core/theme/app_colors.dart';
-import 'package:job_play/core/theme/app_shadows.dart';
-import 'package:job_play/core/utils/ui_spacing.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_motion.dart';
+import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
+import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:secondary_sales/core/theme/app_shadows.dart';
+import 'package:secondary_sales/core/utils/ui_spacing.dart';
 
 /// Makes a shortened figure (৳ 1.88 Cr, ৳ 62.4 L) tappable: a tap pops a dark bubble over it
 /// with the figure in full (৳ 1,88,45,230), counting up from zero. It closes on a second tap,

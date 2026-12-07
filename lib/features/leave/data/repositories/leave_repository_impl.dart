@@ -1,17 +1,17 @@
 import 'dart:convert';
 
 import 'package:dartz/dartz.dart';
-import 'package:job_play/core/error/failures.dart';
-import 'package:job_play/core/network/api_endpoints.dart';
-import 'package:job_play/core/offline/database/app_database.dart';
-import 'package:job_play/core/offline/offline.dart';
-import 'package:job_play/core/utils/json_parser.dart';
-import 'package:job_play/features/leave/data/datasources/leave_remote_data_source.dart';
-import 'package:job_play/features/leave/data/models/leave_models.dart';
-import 'package:job_play/features/leave/domain/entities/leave_application.dart';
-import 'package:job_play/features/leave/domain/entities/leave_request.dart';
-import 'package:job_play/features/leave/domain/entities/leave_type.dart';
-import 'package:job_play/features/leave/domain/repositories/leave_repository.dart';
+import 'package:secondary_sales/core/error/failures.dart';
+import 'package:secondary_sales/core/network/api_endpoints.dart';
+import 'package:secondary_sales/core/offline/database/app_database.dart';
+import 'package:secondary_sales/core/offline/offline.dart';
+import 'package:secondary_sales/core/utils/json_parser.dart';
+import 'package:secondary_sales/features/leave/data/datasources/leave_remote_data_source.dart';
+import 'package:secondary_sales/features/leave/data/models/leave_models.dart';
+import 'package:secondary_sales/features/leave/domain/entities/leave_application.dart';
+import 'package:secondary_sales/features/leave/domain/entities/leave_request.dart';
+import 'package:secondary_sales/features/leave/domain/entities/leave_type.dart';
+import 'package:secondary_sales/features/leave/domain/repositories/leave_repository.dart';
 
 /// Leave, offline-first: the types and the list are saved on the phone, and an application goes
 /// through the outbox — sent at once when online, kept and sent later when not.

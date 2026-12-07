@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:job_play/core/presentation/smart/dashboard/dashboard_motion.dart';
+import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_motion.dart';
 
 /// A dashboard card's place while it has no figures: its [skeleton] while they are on their way,
 /// or the [error] card (a DashboardSectionErrorCard) once their load has failed, fading between

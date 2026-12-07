@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:job_play/core/common/auth/user_role.dart';
-import 'package:job_play/core/routes/app_routes.dart';
-import 'package:job_play/features/auth/data/models/auth_user_model.dart';
-import 'package:job_play/features/auth/data/models/login_response_model.dart';
+import 'package:secondary_sales/core/common/auth/user_role.dart';
+import 'package:secondary_sales/core/routes/app_routes.dart';
+import 'package:secondary_sales/features/auth/data/models/auth_user_model.dart';
+import 'package:secondary_sales/features/auth/data/models/login_response_model.dart';
 
 /// The `data` of a real `POST /api/v1/auth/login` response (tokens shortened).
 const _loginData = {

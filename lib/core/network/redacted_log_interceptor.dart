@@ -3,7 +3,7 @@ import 'dart:developer';
 
 import 'package:dio/dio.dart';
 
-import 'package:job_play/core/network/environment.dart';
+import 'package:secondary_sales/core/network/environment.dart';
 
 class RedactedLogInterceptor extends Interceptor {
   RedactedLogInterceptor({

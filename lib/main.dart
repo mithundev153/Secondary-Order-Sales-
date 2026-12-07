@@ -5,17 +5,17 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:job_play/app.dart';
-import 'package:job_play/core/common/device/device_info_service.dart';
-import 'package:job_play/core/common/device/network_ip_service.dart';
-import 'package:job_play/core/common/device/public_ip_service.dart';
-import 'package:job_play/core/di/service_locator.dart' as di;
-import 'package:job_play/core/network/environment.dart';
-import 'package:job_play/core/offline/sync/sync_engine.dart';
-import 'package:job_play/core/presentation/smart/app_error_view.dart';
-import 'package:job_play/core/socket/socket_session.dart';
-import 'package:job_play/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:job_play/features/auth/presentation/bloc/auth_state.dart';
+import 'package:secondary_sales/app.dart';
+import 'package:secondary_sales/core/common/device/device_info_service.dart';
+import 'package:secondary_sales/core/common/device/network_ip_service.dart';
+import 'package:secondary_sales/core/common/device/public_ip_service.dart';
+import 'package:secondary_sales/core/di/service_locator.dart' as di;
+import 'package:secondary_sales/core/network/environment.dart';
+import 'package:secondary_sales/core/offline/sync/sync_engine.dart';
+import 'package:secondary_sales/core/presentation/smart/app_error_view.dart';
+import 'package:secondary_sales/core/socket/socket_session.dart';
+import 'package:secondary_sales/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:secondary_sales/features/auth/presentation/bloc/auth_state.dart';
 
 /// Which server the app talks to. Switch it at build time:
 /// `flutter run --dart-define=ENV=production` (production, uat, qa, development, local).

@@ -2,11 +2,11 @@ import 'dart:convert';
 import 'dart:developer';
 
 import 'package:dio/dio.dart';
-import 'package:job_play/core/common/auth/auth_api.dart';
-import 'package:job_play/core/common/auth/auth_tokens.dart';
-import 'package:job_play/core/network/api_endpoints.dart';
-import 'package:job_play/core/network/environment.dart';
-import 'package:job_play/core/network/error_interceptor.dart';
+import 'package:secondary_sales/core/common/auth/auth_api.dart';
+import 'package:secondary_sales/core/common/auth/auth_tokens.dart';
+import 'package:secondary_sales/core/network/api_endpoints.dart';
+import 'package:secondary_sales/core/network/environment.dart';
+import 'package:secondary_sales/core/network/error_interceptor.dart';
 
 /// Signs requests with the session's access token and keeps the session alive.
 ///
