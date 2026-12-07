@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#0A6AD6"/><stop offset="0.55" stop-color="#0057B8"/><stop offset="1" stop-color="#003064"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="0.18" cy="0.12" r="0.75">
+    <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.22"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="glow2" cx="0.9" cy="1" r="0.6">
+    <stop offset="0" stop-color="#1EA7A4" stop-opacity="0.45"/><stop offset="1" stop-color="#1EA7A4" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<rect width="1024" height="1024" fill="url(#glow2)"/>
+<rect width="1024" height="1024" fill="url(#glow)"/>
+<g transform="translate(512,512) scale(0.86) translate(-552,-469)"><g id="art">
+  <!-- shop shadow -->
+  <ellipse cx="500" cy="752" rx="250" ry="22" fill="#001F45" opacity="0.28"/>
+  <!-- shop body -->
+  <rect x="292" y="440" width="416" height="300" rx="26" fill="#FFFFFF"/>
+  <!-- counter line -->
+  <rect x="292" y="440" width="416" height="34" fill="#D6E8FF"/>
+  <!-- door -->
+  <path d="M452 740 V600 a26 26 0 0 1 26 -26 h44 a26 26 0 0 1 26 26 V740 Z" fill="#004A9C"/>
+  <circle cx="530" cy="662" r="7" fill="#4D9CFF"/>
+  <!-- windows -->
+  <rect x="332" y="512" width="88" height="86" rx="14" fill="#B3D4FF"/>
+  <rect x="580" y="512" width="88" height="86" rx="14" fill="#B3D4FF"/>
+  <!-- awning band -->
+  <path d="M300 306 H700 L748 406 H252 Z" fill="#FFFFFF"/>
+  <path d="M380 306 L364 406 H300 Z M460 306 L452 406 H404 Z" fill="#1EA7A4" opacity="0"/>
+  <!-- awning stripes -->
+  <path d="M300 306 H366 L350 406 H252 Z" fill="#1EA7A4"/>
+  <path d="M434 306 H500 L500 406 H412 Z" fill="#1EA7A4"/>
+  <path d="M566 306 H634 L688 406 H588 Z" fill="#1EA7A4"/>
+  <!-- scallops -->
+  <g>
+    <path d="M252 406 h99 a49.5 49.5 0 0 1 -99 0 Z" fill="#17908D"/>
+    <path d="M351 406 h99 a49.5 49.5 0 0 1 -99 0 Z" fill="#E6F1FF"/>
+    <path d="M450 406 h99 a49.5 49.5 0 0 1 -99 0 Z" fill="#17908D"/>
+    <path d="M549 406 h100 a50 50 0 0 1 -100 0 Z" fill="#E6F1FF"/>
+    <path d="M649 406 h99 a49.5 49.5 0 0 1 -99 0 Z" fill="#17908D"/>
+  </g>
+  <!-- growth badge -->
+  <circle cx="724" cy="292" r="128" fill="#004A9C"/>
+  <circle cx="724" cy="292" r="112" fill="#FFB020"/>
+  <path d="M664 334 L708 290 L736 318 L786 262" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M752 252 H796 V296" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+</g></g>
+</svg>
