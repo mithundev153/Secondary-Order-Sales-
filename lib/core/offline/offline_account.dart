@@ -1,6 +1,6 @@
-import 'package:secondary_sales/core/local/local_storage.dart';
-import 'package:secondary_sales/core/offline/database/app_database.dart';
-import 'package:secondary_sales/core/offline/sync/sync_engine.dart';
+import 'package:gbserp/core/local/local_storage.dart';
+import 'package:gbserp/core/offline/database/app_database.dart';
+import 'package:gbserp/core/offline/sync/sync_engine.dart';
 
 /// Keeps the phone's offline data with the account it belongs to.
 ///

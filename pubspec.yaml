@@ -1,4 +1,4 @@
-name: secondary_sales
+name: gbserp
 description: "Secondary Sales: take secondary orders for outlets, on the GBS core."   # ←
 publish_to: 'none'
 
@@ -101,11 +101,13 @@ flutter:
 #   dart run flutter_native_splash:create
 flutter_native_splash:
   color: "#004A9C"
-  image: assets/images/splash_logo.png
+  image: assets/images/splash_android12.png
+  branding: assets/images/splash_branding.png
   android_12:
     color: "#004A9C"
     image: assets/images/splash_android12.png
     icon_background_color: "#004A9C"
+    branding: assets/images/splash_branding.png
   android: true
   ios: true
   web: false

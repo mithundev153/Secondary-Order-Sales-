@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:secondary_sales/core/presentation/smart/badges/app_badge_widget.dart';
-import 'package:secondary_sales/core/presentation/smart/card/app_card_widget.dart';
-import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
-import 'package:secondary_sales/core/theme/app_colors.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:gbserp/core/presentation/smart/badges/app_badge_widget.dart';
+import 'package:gbserp/core/presentation/smart/card/app_card_widget.dart';
+import 'package:gbserp/core/presentation/smart/texts/bodys.dart';
+import 'package:gbserp/core/theme/app_colors.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
 
 /// One order in a list — a tinted leading icon, what the order is and who it
 /// belongs to, its status, and what it comes to:
@@ -123,10 +123,7 @@ class OrderListCardWidget extends StatelessWidget {
       children: [
         Container(
           padding: EdgeInsets.all(UISpace.space2),
-          decoration: BoxDecoration(
-            borderRadius: UIRadius.md,
-            color: leadingColor.withValues(alpha: 0.08),
-          ),
+          decoration: BoxDecoration(borderRadius: UIRadius.md, color: leadingColor.withValues(alpha: 0.08)),
           child: Icon(leadingIcon, color: leadingColor, size: UISpace.iconS),
         ),
 
@@ -162,12 +159,7 @@ class OrderListCardWidget extends StatelessWidget {
               LabelBold(title, maxLines: 1, overflow: TextOverflow.ellipsis),
 
               if (subtitleText.isNotEmpty)
-                Caption(
-                  subtitleText,
-                  maxLines: 1,
-                  color: AppColors.fgMuted,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                Caption(subtitleText, maxLines: 1, color: AppColors.fgMuted, overflow: TextOverflow.ellipsis),
             ],
           ),
         ),
@@ -199,53 +191,45 @@ class OrderListCardWidget extends StatelessWidget {
 
     return [
       const SizedBox(height: UISpace.space1),
+      // The date and count take the room the amount leaves and end in "…" when they run out of it;
+      // the amount is never cut.
       Row(
-        mainAxisAlignment: meta.isEmpty && count.isEmpty ? MainAxisAlignment.end : MainAxisAlignment.end,
         children: [
-          if (meta.isNotEmpty)
-            Caption(
-              meta,
-              color: AppColors.fgMuted,
-              overflow: TextOverflow.ellipsis,
-            ),
+          Expanded(
+            child: Row(
+              children: [
+                if (meta.isNotEmpty)
+                  Flexible(
+                    child: Caption(meta, color: AppColors.fgMuted, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ),
 
-          if (meta.isNotEmpty && count.isNotEmpty)
-            Container(
-              width: UISpace.space1,
-              height: UISpace.space1,
-              margin: const EdgeInsets.symmetric(horizontal: UISpace.space1),
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.bgMuted,
-              ),
-            ),
+                if (meta.isNotEmpty && count.isNotEmpty)
+                  Container(
+                    width: UISpace.space1,
+                    height: UISpace.space1,
+                    margin: const EdgeInsets.symmetric(horizontal: UISpace.space1),
+                    decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.bgMuted),
+                  ),
 
-          if (count.isNotEmpty)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: UISpace.space1, vertical: 2),
-              decoration: BoxDecoration(
-                color: AppColors.bgMuted,
-                borderRadius: UIRadius.sm,
-              ),
-              child: CaptionSmall(
-                count,
-                color: AppColors.fgMuted,
-                overflow: TextOverflow.ellipsis,
-              ),
+                if (count.isNotEmpty)
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: UISpace.space1, vertical: 2),
+                      decoration: BoxDecoration(color: AppColors.bgMuted, borderRadius: UIRadius.sm),
+                      child: CaptionSmall(
+                        count,
+                        color: AppColors.fgMuted,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+              ],
             ),
-          Spacer(),
+          ),
           if (hasTrailing) ...[
-            const SizedBox(width: UISpace.space1),
-            if (amount.isNotEmpty)
-              Expanded(
-                flex: 100,
-                child: LabelBold(
-                  amount,
-                  color: AppColors.primary,
-                  align: TextAlign.right,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
+            const SizedBox(width: UISpace.space2),
+            if (amount.isNotEmpty) LabelBold(amount, color: AppColors.primary, align: TextAlign.right, maxLines: 1),
             if (showChevron) ...[
               const SizedBox(width: 2),
               const Icon(Icons.chevron_right_rounded, size: UISpace.iconS, color: AppColors.fgFaint),

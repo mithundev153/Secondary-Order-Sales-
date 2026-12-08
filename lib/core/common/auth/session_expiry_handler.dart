@@ -1,7 +1,7 @@
-import 'package:secondary_sales/core/common/auth/auth_tokens.dart';
-import 'package:secondary_sales/core/common/navigator_key.dart';
-import 'package:secondary_sales/core/routes/app_routes.dart';
-import 'package:secondary_sales/core/routes/route_observer.dart';
+import 'package:gbserp/core/common/auth/auth_tokens.dart';
+import 'package:gbserp/core/common/navigator_key.dart';
+import 'package:gbserp/core/routes/app_routes.dart';
+import 'package:gbserp/core/routes/route_observer.dart';
 
 /// The single owner of the "the session is gone, get the user back to sign-in"
 /// path.

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:secondary_sales/core/common/auth/user_role.dart';
-import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
-import 'package:secondary_sales/core/theme/app_colors.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:gbserp/core/common/auth/user_role.dart';
+import 'package:gbserp/core/presentation/smart/texts/bodys.dart';
+import 'package:gbserp/core/theme/app_colors.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
 
 /// The outline of a [DashboardAvatar]. Each role keeps one shape on its header, tab app bars and
 /// side menu, so who is signed in reads the same everywhere and differs from the other roles.

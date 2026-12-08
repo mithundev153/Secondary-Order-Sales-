@@ -1,15 +1,15 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:secondary_sales/core/error/error_text.dart';
-import 'package:secondary_sales/core/error/failures.dart';
-import 'package:secondary_sales/features/auth/domain/entities/auth_user.dart';
-import 'package:secondary_sales/features/auth/domain/usecases/get_signed_in_user_usecase.dart';
-import 'package:secondary_sales/features/auth/domain/usecases/logout_usecase.dart';
-import 'package:secondary_sales/features/auth/domain/usecases/sign_in_usecase.dart';
-import 'package:secondary_sales/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:secondary_sales/features/auth/presentation/bloc/auth_event.dart';
-import 'package:secondary_sales/features/auth/presentation/bloc/auth_state.dart';
+import 'package:gbserp/core/error/error_text.dart';
+import 'package:gbserp/core/error/failures.dart';
+import 'package:gbserp/features/auth/domain/entities/auth_user.dart';
+import 'package:gbserp/features/auth/domain/usecases/get_signed_in_user_usecase.dart';
+import 'package:gbserp/features/auth/domain/usecases/logout_usecase.dart';
+import 'package:gbserp/features/auth/domain/usecases/sign_in_usecase.dart';
+import 'package:gbserp/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:gbserp/features/auth/presentation/bloc/auth_event.dart';
+import 'package:gbserp/features/auth/presentation/bloc/auth_state.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockSignIn extends Mock implements SignInUseCase {}

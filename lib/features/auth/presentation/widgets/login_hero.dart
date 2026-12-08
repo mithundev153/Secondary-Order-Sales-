@@ -1,123 +1,73 @@
 import 'package:flutter/material.dart';
-import 'package:secondary_sales/core/presentation/smart/smart.dart';
-import 'package:secondary_sales/core/theme/app_colors.dart';
-import 'package:secondary_sales/core/utils/asset_images.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:gbserp/core/presentation/smart/smart.dart';
+import 'package:gbserp/core/theme/app_colors.dart';
+import 'package:gbserp/core/utils/asset_images.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
 
-/// The sign-in page's top row: the Secondary Sales tile and name, and a language switch.
-class LoginTopBar extends StatelessWidget {
+/// The sign-in page's brand header: the gradient across the top with the language switch in its
+/// corner, and in the middle the app's tile, its name and the user's role in small capitals.
+/// The sign-in card sits over its lower edge.
+class LoginHeader extends StatelessWidget {
   final String appName;
-  final String tagline;
+  final String roleTag;
   final String languageLabel;
   final VoidCallback onLanguageTap;
 
-  const LoginTopBar({
+  /// How far the card below rides up over the header.
+  final double overlap;
+
+  const LoginHeader({
     super.key,
     required this.appName,
-    required this.tagline,
+    required this.roleTag,
     required this.languageLabel,
     required this.onLanguageTap,
+    required this.overlap,
   });
 
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Smart3DBox(
-          radius: UIRadius.md,
-          depth: SmartDepth.low,
-          child: ClipRRect(
-            borderRadius: UIRadius.md,
-            child: Image.asset(AssetImages.logo, width: 44, height: 44),
-          ),
-        ),
-        const SizedBox(width: UISpace.space3),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TitleSmall(appName, maxLines: 1, overflow: TextOverflow.ellipsis),
-              Caption(tagline, color: AppColors.fgMuted, maxLines: 1, overflow: TextOverflow.ellipsis),
-            ],
-          ),
-        ),
-        const SizedBox(width: UISpace.space2),
-        SmartPressable(
-          onTap: onLanguageTap,
-          child: Semantics(
-            button: true,
-            child: Smart3DBox(
-              radius: UIRadius.pill,
-              depth: SmartDepth.low,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: UISpace.space3, vertical: UISpace.space2),
-                decoration: BoxDecoration(
-                  color: AppColors.bgDefault,
-                  borderRadius: UIRadius.pill,
-                  border: Border.all(color: AppColors.borderDefault),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.translate_rounded, size: 16, color: AppColors.primary),
-                    const SizedBox(width: UISpace.space1Half),
-                    LabelBold(languageLabel, color: AppColors.primary),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// The greeting, open on the page — no card: the shop with its rising-sales badge floating on a soft
-/// brand halo, and "Welcome back" with a line about the app under it.
-class LoginWelcome extends StatelessWidget {
-  final String title;
-  final String subtitle;
-
-  const LoginWelcome({super.key, required this.title, required this.subtitle});
-
-  static const double _shopSize = 132;
-  static const double _haloSize = 196;
+  static const double _logoSize = 72;
+  static const _radius = BorderRadius.vertical(bottom: Radius.circular(32));
 
   @override
   Widget build(BuildContext context) {
-    return LoginFadeIn(
-      child: Column(
+    final top = MediaQuery.paddingOf(context).top;
+
+    return ClipRRect(
+      borderRadius: _radius,
+      child: Stack(
         children: [
-          SizedBox(
-            width: _haloSize,
-            height: _haloSize * 0.86,
-            child: Stack(
-              alignment: Alignment.center,
+          const Positioned.fill(child: DashboardHeaderGradient(watermark: BrandWatermark.header())),
+          Padding(
+            padding: EdgeInsets.fromLTRB(UISpace.paddingM, top + UISpace.space2, UISpace.paddingM, overlap + UISpace.space5),
+            child: Column(
               children: [
-                // The halo: a soft blue glow with two faint rings, so the shop sits on light, not on a box.
-                Container(
-                  width: _haloSize,
-                  height: _haloSize,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [AppColors.brand100.withValues(alpha: 0.75), AppColors.brand100.withValues(alpha: 0)],
-                    ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: _LanguagePill(label: languageLabel, onTap: onLanguageTap),
+                ),
+                const SizedBox(height: UISpace.space2),
+                LoginFadeIn(
+                  child: Column(
+                    children: [
+                      Smart3DBox(
+                        radius: UIRadius.xl,
+                        depth: SmartDepth.mid,
+                        lipColor: AppColors.brand800,
+                        shadowTint: AppColors.brand900,
+                        child: ClipRRect(
+                          borderRadius: UIRadius.xl,
+                          child: Image.asset(AssetImages.logo, width: _logoSize, height: _logoSize),
+                        ),
+                      ),
+                      const SizedBox(height: UISpace.space3),
+                      HeadlineMedium(appName, color: AppColors.fgInverse, align: TextAlign.center),
+                      const SizedBox(height: UISpace.space1),
+                      Eyebrow(roleTag.toUpperCase(), color: AppColors.brand100, align: TextAlign.center),
+                    ],
                   ),
                 ),
-                const _Ring(size: _haloSize * 0.78, alpha: 0.10, width: 2, color: AppColors.primary),
-                const _Ring(size: _haloSize * 0.98, alpha: 0.06, width: 2, color: AppColors.primary),
-                const _FloatingShop(size: _shopSize),
               ],
             ),
-          ),
-          const SizedBox(height: UISpace.space3),
-          HeadlineMedium(title, align: TextAlign.center),
-          const SizedBox(height: UISpace.space2),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: UISpace.space4),
-            child: BodySmall(subtitle, color: AppColors.fgMuted, align: TextAlign.center),
           ),
         ],
       ),
@@ -125,60 +75,34 @@ class LoginWelcome extends StatelessWidget {
   }
 }
 
-/// The shop illustration, bobbing gently up and down.
-class _FloatingShop extends StatefulWidget {
-  final double size;
+/// The language switch on the header: a frosted pill.
+class _LanguagePill extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
 
-  const _FloatingShop({required this.size});
-
-  @override
-  State<_FloatingShop> createState() => _FloatingShopState();
-}
-
-class _FloatingShopState extends State<_FloatingShop> with SingleTickerProviderStateMixin {
-  late final AnimationController _bob = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400))
-    ..repeat(reverse: true);
-
-  @override
-  void dispose() {
-    _bob.dispose();
-    super.dispose();
-  }
+  const _LanguagePill({required this.label, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    final image = Image.asset(AssetImages.loginShop, width: widget.size, height: widget.size, fit: BoxFit.contain);
-    // Still for those who turned animations off.
-    if (MediaQuery.disableAnimationsOf(context)) return image;
-
-    return AnimatedBuilder(
-      animation: _bob,
-      builder: (context, child) => Transform.translate(
-        offset: Offset(0, -6 * Curves.easeInOut.transform(_bob.value)),
-        child: child,
-      ),
-      child: image,
-    );
-  }
-}
-
-class _Ring extends StatelessWidget {
-  final double size;
-  final double alpha;
-  final double width;
-  final Color color;
-
-  const _Ring({required this.size, required this.alpha, this.width = 18, this.color = AppColors.fgInverse});
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: color.withValues(alpha: alpha), width: width),
+    return Semantics(
+      button: true,
+      child: SmartPressable(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: UISpace.space3, vertical: UISpace.space1Half),
+          decoration: BoxDecoration(
+            color: AppColors.fgInverse.withValues(alpha: 0.14),
+            borderRadius: UIRadius.pill,
+            border: Border.all(color: AppColors.fgInverse.withValues(alpha: 0.24)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.translate_rounded, size: 15, color: AppColors.fgInverse),
+              const SizedBox(width: UISpace.space1Half),
+              CaptionBold(label, color: AppColors.fgInverse),
+            ],
+          ),
         ),
       ),
     );

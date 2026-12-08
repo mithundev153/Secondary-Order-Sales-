@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:secondary_sales/features/auth/domain/entities/auth_user.dart';
+import 'package:gbserp/features/auth/domain/entities/auth_user.dart';
 
 sealed class AuthState extends Equatable {
   const AuthState();

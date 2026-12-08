@@ -1,5 +1,5 @@
-import 'package:secondary_sales/core/utils/json_parser.dart';
-import 'package:secondary_sales/features/dashboard/domain/entities/dashboard_summary.dart';
+import 'package:gbserp/core/utils/json_parser.dart';
+import 'package:gbserp/features/dashboard/domain/entities/dashboard_summary.dart';
 
 /// Reads any flat summary the API sends — every number in `data` becomes a figure:
 ///

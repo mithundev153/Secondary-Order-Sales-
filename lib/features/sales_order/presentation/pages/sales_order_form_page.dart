@@ -1,0 +1,424 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gbserp/core/di/service_locator.dart';
+import 'package:gbserp/core/error/error_text.dart';
+import 'package:gbserp/core/presentation/smart/smart.dart';
+import 'package:gbserp/core/routes/app_routes.dart';
+import 'package:gbserp/core/theme/app_colors.dart';
+import 'package:gbserp/core/utils/asset_icons.dart';
+import 'package:gbserp/core/utils/date_time_helper.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
+import 'package:gbserp/features/sales_order/domain/entities/sales_order_entities.dart';
+import 'package:gbserp/features/sales_order/domain/pricing/sales_order_math.dart';
+import 'package:gbserp/features/sales_order/presentation/cubit/sales_order_form_cubit.dart';
+import 'package:gbserp/features/sales_order/presentation/pages/sales_order_review_page.dart';
+import 'package:gbserp/features/sales_order/presentation/widgets/sales_line_widgets.dart';
+import 'package:gbserp/features/sales_order/presentation/widgets/sales_order_widgets.dart';
+import 'package:gbserp/l10n/app_localizations.dart';
+
+/// A new sales order for one customer — the web's order form, one card at a time:
+///
+/// * **Customer** — name, code and type, balance against credit limit.
+/// * **Order info** — sales channel, type, pricelist, payment terms, region (Local / Foreign),
+///   VAT / Non VAT, Bonded / Non Bonded, demo SO.
+/// * **Delivery** — invoice and delivery address, delivery mode, operating unit, expiration,
+///   PO / reference and PO date.
+/// * **Order lines** — each product with quantity × price and its subtotal; "Add product" opens the
+///   catalogue, a tap on a line opens its fields (packing, commission, discounts).
+/// * **Totals** — taxable amount (VAT excluded), VAT, total amount due; and why the order will need
+///   acceptance, live, as the lines change.
+///
+/// "Review order" at the bottom.
+class SalesOrderFormPage extends StatefulWidget {
+  final Customer customer;
+
+  const SalesOrderFormPage({super.key, required this.customer});
+
+  @override
+  State<SalesOrderFormPage> createState() => _SalesOrderFormPageState();
+}
+
+class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
+  late final SalesOrderFormCubit _cubit = sl<SalesOrderFormCubit>(param1: widget.customer)..start();
+
+  @override
+  void dispose() {
+    _cubit.close();
+    super.dispose();
+  }
+
+  // --- Actions ----------------------------------------------------------------------------------
+
+  Future<bool> _confirmLeave() async {
+    if (_cubit.state.lines.isEmpty) return true;
+    final l = AppLocalizations.of(context)!;
+    final leave = await ConfirmActionDialog.show(
+      context: context,
+      icon: Icons.remove_shopping_cart_outlined,
+      title: l.salesLeaveTitle,
+      message: l.salesLeaveMessage,
+      confirmText: l.salesLeaveConfirm,
+      discardText: l.cancel,
+    );
+    return leave ?? false;
+  }
+
+  Future<void> _changeCustomer() async {
+    final navigator = Navigator.of(context);
+    if (await _confirmLeave()) navigator.pushReplacementNamed(AppRoutes.salesCustomers);
+  }
+
+  Future<void> _pickDate(DateTime initial, ValueChanged<DateTime> onPicked, {DateTime? first}) async {
+    final today = DateUtils.dateOnly(DateTime.now());
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: first ?? today.subtract(const Duration(days: 365)),
+      lastDate: today.add(const Duration(days: 365)),
+    );
+    if (picked != null && mounted) onPicked(picked);
+  }
+
+  Future<void> _addProduct() async {
+    final product = await ProductPickerSheet.show(context, _cubit);
+    if (product == null || !mounted) return;
+    await _editLine(_cubit.newLine(product), isNew: _cubit.state.lineOf(product.id) == null);
+  }
+
+  Future<void> _editLine(OrderLineDraft line, {bool isNew = false}) async {
+    final result = await LineEditorSheet.show(
+      context,
+      line: line,
+      listPrice: _cubit.state.listPriceOf(line.product),
+      isNew: isNew,
+    );
+    switch (result) {
+      case LineSaved(:final line):
+        _cubit.putLine(line);
+      case LineRemoved():
+        _cubit.removeLine(line.product.id);
+      case null:
+        break;
+    }
+  }
+
+  void _review(SalesOrderFormState state) {
+    final l = AppLocalizations.of(context)!;
+    final missing = state.missing;
+    if (missing.isNotEmpty) {
+      final message = switch (missing.first) {
+        SalesOrderFormMissing.lines => l.salesNeedLines,
+        SalesOrderFormMissing.price => l.salesEnterPrice,
+        SalesOrderFormMissing.salesChannel => l.salesFillRequired(l.salesChannel),
+        SalesOrderFormMissing.type => l.salesFillRequired(l.salesType),
+        SalesOrderFormMissing.pricelist => l.salesFillRequired(l.salesPricelist),
+        SalesOrderFormMissing.vat => l.salesFillRequired(l.salesVatApplicable),
+        SalesOrderFormMissing.bond => l.salesFillRequired(l.salesBondedApplicable),
+      };
+      AppSnackBar.showWarning(context: context, message: message);
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: AppRoutes.salesOrderReview),
+        builder: (_) => BlocProvider.value(value: _cubit, child: const SalesOrderReviewPage()),
+      ),
+    );
+  }
+
+  // --- Build ------------------------------------------------------------------------------------
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+
+    return BlocBuilder<SalesOrderFormCubit, SalesOrderFormState>(
+      bloc: _cubit,
+      builder: (context, state) => PopScope(
+        canPop: state.lines.isEmpty,
+        onPopInvokedWithResult: (didPop, _) async {
+          if (didPop) return;
+          final navigator = Navigator.of(context);
+          if (await _confirmLeave()) navigator.pop();
+        },
+        child: Scaffold(
+          backgroundColor: AppColors.bg,
+          appBar: PrimaryAppBarWidget(title: l.salesNewTitle, subtitle: state.header.customer.display),
+          body: switch (state) {
+            _ when state.loading => const SkeletonList(),
+            _ when state.failure != null => Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  BodySmall(ErrorText.ofFailure(l, state.failure!), color: AppColors.fgMuted, align: TextAlign.center),
+                  const SizedBox(height: UISpace.space2),
+                  GhostButtonWidget(text: l.retry, size: ButtonSize.sm, onPressed: _cubit.start),
+                ],
+              ),
+            ),
+            _ => _form(l, state),
+          },
+          bottomNavigationBar: state.loading || state.failure != null
+              ? null
+              : SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(UISpace.paddingM, UISpace.space2, UISpace.paddingM, UISpace.paddingM),
+                    child: PrimaryButtonWidget(
+                      width: double.infinity,
+                      text: l.salesReviewButton(money(state.totals.total)),
+                      onPressed: () => _review(state),
+                    ),
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+
+  Widget _form(AppLocalizations l, SalesOrderFormState state) {
+    final header = state.header;
+    final options = state.options;
+    final customer = header.customer;
+    final totals = state.totals;
+    final causes = state.causes;
+
+    List<DropdownMenuItem<T>> items<T>(List<T> list, String Function(T) name) => [
+      for (final item in list)
+        DropdownMenuItem(
+          value: item,
+          child: BodySmall(name(item), maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
+    ];
+
+    Widget choice(String label, Widget control) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Eyebrow(label, color: AppColors.fgMuted),
+        const SizedBox(height: UISpace.space1Half),
+        control,
+      ],
+    );
+
+    return ListView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: const EdgeInsets.fromLTRB(UISpace.paddingM, UISpace.space3, UISpace.paddingM, UISpace.space8),
+      children: [
+        // --- Customer
+        DashboardSectionCard(
+          title: l.salesCustomer,
+          elevated: true,
+          spacing: UISpace.space3,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      LabelBold(customer.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+                      Caption('${customer.code} · ${customer.customerType}', color: AppColors.fgMuted),
+                      if (customer.phone.isNotEmpty)
+                        Caption(
+                          [customer.contactPerson, customer.phone].where((s) => s.isNotEmpty).join(' · '),
+                          color: AppColors.fgMuted,
+                        ),
+                    ],
+                  ),
+                ),
+                GhostButtonWidget(text: l.salesChange, size: ButtonSize.sm, onPressed: _changeCustomer),
+              ],
+            ),
+            CustomerCreditFigures(customer: customer),
+          ],
+        ),
+        const SizedBox(height: UISpace.space4),
+
+        // --- Order info
+        DashboardSectionCard(
+          title: l.salesOrderInfo,
+          spacing: UISpace.space3,
+          children: [
+            PrimaryDropdownWidget<OrderOption>(
+              labelText: l.salesChannel,
+              isRequired: true,
+              value: header.salesChannel,
+              items: items(options.salesChannels, (o) => o.name),
+              onChanged: (v) => _cubit.update((h) => h.copyWith(salesChannel: v)),
+            ),
+            PrimaryDropdownWidget<OrderType>(
+              labelText: l.salesType,
+              isRequired: true,
+              value: header.type,
+              items: items(options.types, (t) => t.name),
+              onChanged: (v) => _cubit.update((h) => h.copyWith(type: v)),
+            ),
+            PrimaryDropdownWidget<Pricelist>(
+              labelText: l.salesPricelist,
+              isRequired: true,
+              value: header.pricelist,
+              items: items(options.pricelists, (p) => p.name),
+              onChanged: (v) {
+                if (v != null) _cubit.setPricelist(v);
+              },
+            ),
+            PrimaryDropdownWidget<OrderOption>(
+              labelText: l.salesPaymentTerms,
+              value: header.paymentTerm,
+              items: items(options.paymentTerms, (o) => o.name),
+              onChanged: (v) => _cubit.update((h) => h.copyWith(paymentTerm: v)),
+            ),
+            choice(
+              l.salesRegionType,
+              DashboardSegmentedControl(
+                labels: [l.salesRegionLocal, l.salesRegionForeign],
+                selected: header.region.index,
+                onSelected: (i) => _cubit.update((h) => h.copyWith(region: RegionType.values[i])),
+              ),
+            ),
+            choice(
+              l.salesVatApplicable,
+              DashboardSegmentedControl(
+                labels: [l.salesVat, l.salesNonVat],
+                selected: (header.vat ?? VatType.nonVat).index,
+                onSelected: (i) => _cubit.update((h) => h.copyWith(vat: VatType.values[i])),
+              ),
+            ),
+            choice(
+              l.salesBondedApplicable,
+              DashboardSegmentedControl(
+                labels: [l.salesBonded, l.salesNonBonded],
+                selected: (header.bond ?? BondType.nonBonded).index,
+                onSelected: (i) => _cubit.update((h) => h.copyWith(bond: BondType.values[i])),
+              ),
+            ),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: Label(l.salesDemoSo),
+              subtitle: Caption(l.salesDemoSoHint, color: AppColors.fgMuted),
+              value: header.demo,
+              activeTrackColor: AppColors.primary,
+              onChanged: (v) => _cubit.update((h) => h.copyWith(demo: v)),
+            ),
+          ],
+        ),
+        const SizedBox(height: UISpace.space4),
+
+        // --- Delivery
+        DashboardSectionCard(
+          title: l.salesDeliveryInfo,
+          spacing: UISpace.space3,
+          children: [
+            PrimaryDropdownWidget<CustomerAddress>(
+              labelText: l.salesInvoiceAddress,
+              value: header.invoiceAddress,
+              items: items(customer.addresses, (a) => '${a.label} — ${a.address}'),
+              onChanged: (v) => _cubit.update((h) => h.copyWith(invoiceAddress: v)),
+            ),
+            PrimaryDropdownWidget<CustomerAddress>(
+              labelText: l.salesDeliveryAddress,
+              value: header.deliveryAddress,
+              items: items(customer.addresses, (a) => '${a.label} — ${a.address}'),
+              onChanged: (v) => _cubit.update((h) => h.copyWith(deliveryAddress: v)),
+            ),
+            PrimaryDropdownWidget<OrderOption>(
+              labelText: l.salesDeliveryMode,
+              value: header.deliveryMode,
+              items: items(options.deliveryModes, (o) => o.name),
+              onChanged: (v) => _cubit.update((h) => h.copyWith(deliveryMode: v)),
+            ),
+            PrimaryDropdownWidget<OrderOption>(
+              labelText: l.salesOperatingUnit,
+              value: header.operatingUnit,
+              items: items(options.operatingUnits, (o) => o.name),
+              onChanged: (v) => _cubit.update((h) => h.copyWith(operatingUnit: v)),
+            ),
+            choice(
+              l.salesExpiration,
+              FilterDropdownBox(
+                icon: Icons.event_busy_outlined,
+                label: DateTimeHelper.toDate(date: header.expiration),
+                isActive: true,
+                onTap: () => _pickDate(
+                  header.expiration,
+                  (d) => _cubit.update((h) => h.copyWith(expiration: d)),
+                  first: DateUtils.dateOnly(DateTime.now()),
+                ),
+              ),
+            ),
+            PrimaryTextFieldWidget(
+              labelText: l.salesPoReference,
+              optionalText: l.salesOptional,
+              initialValue: header.poReference,
+              textInputAction: TextInputAction.done,
+              onChanged: (v) => _cubit.update((h) => h.copyWith(poReference: v)),
+            ),
+            choice(
+              l.salesPoDate,
+              FilterDropdownBox(
+                icon: Icons.event_outlined,
+                label: header.poDate == null ? l.salesPickDate : DateTimeHelper.toDate(date: header.poDate!),
+                isActive: header.poDate != null,
+                onTap: () => _pickDate(header.poDate ?? DateTime.now(), (d) => _cubit.update((h) => h.copyWith(poDate: () => d))),
+                onClear: header.poDate == null ? null : () => _cubit.update((h) => h.copyWith(poDate: () => null)),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: UISpace.space4),
+
+        // --- Lines
+        DashboardSectionCard(
+          title: l.salesOrderLines,
+          trailingText: state.lines.isEmpty ? null : l.salesProductCount(state.lines.length),
+          elevated: true,
+          spacing: UISpace.space2,
+          children: [
+            if (state.lines.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: UISpace.space3),
+                child: Center(child: BodySmall(l.salesNoLines, color: AppColors.fgMuted, align: TextAlign.center)),
+              ),
+            for (final line in state.lines)
+              SalesLineTile(
+                line: line,
+                listPrice: state.listPriceOf(line.product),
+                onTap: () => _editLine(line),
+                onRemove: () => _cubit.removeLine(line.product.id),
+              ),
+            SecondaryButtonWidget(
+              text: l.salesAddProduct,
+              width: double.infinity,
+              size: ButtonSize.lg,
+              prefixIcon: const Icon(Icons.add_rounded, color: AppColors.primary, size: UISpace.iconS),
+              onPressed: _addProduct,
+            ),
+          ],
+        ),
+        const SizedBox(height: UISpace.space4),
+
+        // --- Totals
+        DetailPaymentSummaryCard(
+          title: l.salesTotals,
+          rows: [
+            DetailSummaryRow(label: l.salesTaxable, value: money(totals.taxable)),
+            if (header.vat == VatType.vat)
+              DetailSummaryRow(label: l.salesVatAmount(qtyText(SalesOrderMath.vatRate)), value: money(totals.vatAmount)),
+            if (totals.commission > 0)
+              DetailSummaryRow(label: l.salesCommission, note: l.salesCommissionNote, value: money(totals.commission)),
+          ],
+          totalLabel: l.salesTotalDue,
+          total: money(totals.total),
+        ),
+        if (causes.isNotEmpty) ...[
+          const SizedBox(height: UISpace.space4),
+          AcceptanceBanner(causes: causes),
+        ],
+        if (header.demo) ...[
+          const SizedBox(height: UISpace.space3),
+          DetailFooterNote(icon: AssetIcons.info, text: l.salesDemoNote, iconColor: AppColors.warning700),
+        ],
+      ],
+    );
+  }
+}

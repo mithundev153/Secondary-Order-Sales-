@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:secondary_sales/core/common/domain/entities/status_object.dart';
-import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_tone.dart';
-import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:gbserp/core/common/domain/entities/status_object.dart';
+import 'package:gbserp/core/presentation/smart/dashboard/dashboard_tone.dart';
+import 'package:gbserp/core/theme/app_colors.dart';
 
 /// Grey, for a status that is not moving yet (a draft) or one the app does not know.
 const DashboardTone _neutral = DashboardTone(AppColors.steel400, ink: AppColors.fgSoft, soft: AppColors.bgMuted);

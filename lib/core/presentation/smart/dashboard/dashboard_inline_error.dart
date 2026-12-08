@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:secondary_sales/core/presentation/smart/buttons/button_token.dart';
-import 'package:secondary_sales/core/presentation/smart/buttons/soft_button_widget.dart';
-import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_tone.dart';
-import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
-import 'package:secondary_sales/core/theme/app_colors.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
-import 'package:secondary_sales/l10n/app_localizations.dart';
+import 'package:gbserp/core/presentation/smart/buttons/button_token.dart';
+import 'package:gbserp/core/presentation/smart/buttons/soft_button_widget.dart';
+import 'package:gbserp/core/presentation/smart/dashboard/dashboard_tone.dart';
+import 'package:gbserp/core/presentation/smart/texts/bodys.dart';
+import 'package:gbserp/core/theme/app_colors.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
+import 'package:gbserp/l10n/app_localizations.dart';
 
 /// A part of a dashboard card that failed while the rest of the card came in, e.g. the running
 /// offers under the trade-offer figures: what is missing, why, and a button to load it again. The

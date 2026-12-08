@@ -1,28 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:secondary_sales/core/common/connectivity/connectivity_cubit.dart';
-import 'package:secondary_sales/core/common/connectivity/connectivity_state.dart';
-import 'package:secondary_sales/core/di/service_locator.dart';
-import 'package:secondary_sales/core/presentation/smart/smart.dart';
-import 'package:secondary_sales/core/routes/app_routes.dart';
-import 'package:secondary_sales/core/routes/route_observer.dart';
-import 'package:secondary_sales/core/theme/app_colors.dart';
-import 'package:secondary_sales/core/utils/asset_icons.dart';
-import 'package:secondary_sales/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:secondary_sales/features/auth/presentation/bloc/auth_state.dart';
-import 'package:secondary_sales/features/dashboard/presentation/cubit/dashboard_tab_cubit.dart';
-import 'package:secondary_sales/features/dashboard/presentation/tabs/home_tab.dart';
-import 'package:secondary_sales/features/dashboard/presentation/tabs/orders_tab.dart';
-import 'package:secondary_sales/features/dashboard/presentation/tabs/profile_tab.dart';
-import 'package:secondary_sales/features/dashboard/presentation/widgets/drawer/home_drawer.dart';
-import 'package:secondary_sales/features/secondary_order/presentation/cubit/secondary_orders_cubit.dart';
-import 'package:secondary_sales/l10n/app_localizations.dart';
+import 'package:gbserp/core/common/connectivity/connectivity_cubit.dart';
+import 'package:gbserp/core/common/connectivity/connectivity_state.dart';
+import 'package:gbserp/core/di/service_locator.dart';
+import 'package:gbserp/core/presentation/smart/smart.dart';
+import 'package:gbserp/core/routes/app_routes.dart';
+import 'package:gbserp/core/routes/route_observer.dart';
+import 'package:gbserp/core/theme/app_colors.dart';
+import 'package:gbserp/core/utils/asset_icons.dart';
+import 'package:gbserp/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:gbserp/features/auth/presentation/bloc/auth_state.dart';
+import 'package:gbserp/features/dashboard/presentation/cubit/dashboard_tab_cubit.dart';
+import 'package:gbserp/features/dashboard/presentation/tabs/home_tab.dart';
+import 'package:gbserp/features/dashboard/presentation/tabs/orders_tab.dart';
+import 'package:gbserp/features/dashboard/presentation/tabs/profile_tab.dart';
+import 'package:gbserp/features/dashboard/presentation/widgets/drawer/home_drawer.dart';
+import 'package:gbserp/features/sales_order/presentation/cubit/sales_orders_cubit.dart';
+import 'package:gbserp/l10n/app_localizations.dart';
 
 /// The main screen after sign-in: three tabs in the bottom bar — Dashboard, Orders, Profile — and
 /// the side menu. Each tab is its own widget under `tabs/`; this page only holds them together.
 ///
-/// It provides what the tabs share: the orders list ([SecondaryOrdersCubit], loaded once) and which
+/// It provides what the tabs share: the orders list ([SalesOrdersCubit], loaded once) and which
 /// tab is showing ([DashboardTabCubit], so a tab or the side menu can switch it).
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key});
@@ -32,7 +32,7 @@ class DashboardPage extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => DashboardTabCubit()),
-        BlocProvider(create: (_) => sl<SecondaryOrdersCubit>()..load()),
+        BlocProvider(create: (_) => sl<SalesOrdersCubit>()..load()),
       ],
       child: const _DashboardView(),
     );
@@ -113,14 +113,14 @@ class _DashboardViewState extends State<_DashboardView> {
           listenWhen: (previous, current) =>
               previous is Authenticated && previous.offline && current is Authenticated && !current.offline,
           listener: (context, _) {
-            context.read<SecondaryOrdersCubit>().load();
+            context.read<SalesOrdersCubit>().load();
             SmartToast.success(context, l.offlineSessionResumed);
           },
         ),
         // Back online: fresh orders.
         BlocListener<ConnectivityCubit, ConnectivityState>(
           listenWhen: (previous, current) => previous is ConnectivityOffline && current is ConnectivityOnline,
-          listener: (context, _) => context.read<SecondaryOrdersCubit>().load(),
+          listener: (context, _) => context.read<SalesOrdersCubit>().load(),
         ),
         // A tab opened from anywhere gets built.
         BlocListener<DashboardTabCubit, DashboardTab>(

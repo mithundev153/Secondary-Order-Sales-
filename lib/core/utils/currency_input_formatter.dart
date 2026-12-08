@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart';
-import 'package:secondary_sales/core/utils/app_number_format.dart';
+import 'package:gbserp/core/utils/app_number_format.dart';
 
 class CurrencyInputFormatter extends TextInputFormatter {
   static final _formatter = AppNumberFormat.integer;

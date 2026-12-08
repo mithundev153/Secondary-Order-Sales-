@@ -43,7 +43,7 @@ void main(List<String> args) {
     stdout.writeln('  created ${file.path}');
   }
 
-  final feature = 'package:secondary_sales/features/${names.snakes}';
+  final feature = 'package:gbserp/features/${names.snakes}';
   _insert('lib/core/network/api_endpoints.dart', '  // @generator:endpoints', [
     "  /// ${names.Plural}",
     "  static const ${names.camels} = '$path';",
@@ -146,8 +146,8 @@ class __Name__ extends Equatable {
 }
 ''';
 
-const _model = r'''import 'package:secondary_sales/core/utils/json_parser.dart';
-import 'package:secondary_sales/features/__snakes__/domain/entities/__snake__.dart';
+const _model = r'''import 'package:gbserp/core/utils/json_parser.dart';
+import 'package:gbserp/features/__snakes__/domain/entities/__snake__.dart';
 
 class __Name__Model extends __Name__ {
   const __Name__Model({required super.id, required super.name});
@@ -161,11 +161,11 @@ class __Name__Model extends __Name__ {
 }
 ''';
 
-const _dataSource = r'''import 'package:secondary_sales/core/base/base_remote_data_source.dart';
-import 'package:secondary_sales/core/base/paged.dart';
-import 'package:secondary_sales/core/network/api_client.dart';
-import 'package:secondary_sales/core/network/api_endpoints.dart';
-import 'package:secondary_sales/features/__snakes__/data/models/__snake___model.dart';
+const _dataSource = r'''import 'package:gbserp/core/base/base_remote_data_source.dart';
+import 'package:gbserp/core/base/paged.dart';
+import 'package:gbserp/core/network/api_client.dart';
+import 'package:gbserp/core/network/api_endpoints.dart';
+import 'package:gbserp/features/__snakes__/data/models/__snake___model.dart';
 
 abstract class __Name__RemoteDataSource {
   Future<Paged<__Name__Model>> get__Plural__({required int page, String? search});
@@ -185,9 +185,9 @@ class __Name__RemoteDataSourceImpl extends BaseRemoteDataSource implements __Nam
 ''';
 
 const _repository = r'''import 'package:dartz/dartz.dart';
-import 'package:secondary_sales/core/base/paged.dart';
-import 'package:secondary_sales/core/error/failures.dart';
-import 'package:secondary_sales/features/__snakes__/domain/entities/__snake__.dart';
+import 'package:gbserp/core/base/paged.dart';
+import 'package:gbserp/core/error/failures.dart';
+import 'package:gbserp/features/__snakes__/domain/entities/__snake__.dart';
 
 abstract class __Name__Repository {
   Future<Either<Failure, Paged<__Name__>>> get__Plural__({required int page, String? search});
@@ -195,12 +195,12 @@ abstract class __Name__Repository {
 ''';
 
 const _repositoryImpl = r'''import 'package:dartz/dartz.dart';
-import 'package:secondary_sales/core/base/guard.dart';
-import 'package:secondary_sales/core/base/paged.dart';
-import 'package:secondary_sales/core/error/failures.dart';
-import 'package:secondary_sales/features/__snakes__/data/datasources/__snake___remote_data_source.dart';
-import 'package:secondary_sales/features/__snakes__/domain/entities/__snake__.dart';
-import 'package:secondary_sales/features/__snakes__/domain/repositories/__snake___repository.dart';
+import 'package:gbserp/core/base/guard.dart';
+import 'package:gbserp/core/base/paged.dart';
+import 'package:gbserp/core/error/failures.dart';
+import 'package:gbserp/features/__snakes__/data/datasources/__snake___remote_data_source.dart';
+import 'package:gbserp/features/__snakes__/domain/entities/__snake__.dart';
+import 'package:gbserp/features/__snakes__/domain/repositories/__snake___repository.dart';
 
 class __Name__RepositoryImpl implements __Name__Repository {
   final __Name__RemoteDataSource remoteDataSource;
@@ -214,10 +214,10 @@ class __Name__RepositoryImpl implements __Name__Repository {
 ''';
 
 const _useCase = r'''import 'package:dartz/dartz.dart';
-import 'package:secondary_sales/core/base/paged.dart';
-import 'package:secondary_sales/core/error/failures.dart';
-import 'package:secondary_sales/features/__snakes__/domain/entities/__snake__.dart';
-import 'package:secondary_sales/features/__snakes__/domain/repositories/__snake___repository.dart';
+import 'package:gbserp/core/base/paged.dart';
+import 'package:gbserp/core/error/failures.dart';
+import 'package:gbserp/features/__snakes__/domain/entities/__snake__.dart';
+import 'package:gbserp/features/__snakes__/domain/repositories/__snake___repository.dart';
 
 class Get__Plural__UseCase {
   Get__Plural__UseCase(this.repository);
@@ -230,11 +230,11 @@ class Get__Plural__UseCase {
 ''';
 
 const _cubit = r'''import 'package:dartz/dartz.dart';
-import 'package:secondary_sales/core/base/paged.dart';
-import 'package:secondary_sales/core/base/paged_cubit.dart';
-import 'package:secondary_sales/core/error/failures.dart';
-import 'package:secondary_sales/features/__snakes__/domain/entities/__snake__.dart';
-import 'package:secondary_sales/features/__snakes__/domain/usecases/get___snakes___usecase.dart';
+import 'package:gbserp/core/base/paged.dart';
+import 'package:gbserp/core/base/paged_cubit.dart';
+import 'package:gbserp/core/error/failures.dart';
+import 'package:gbserp/features/__snakes__/domain/entities/__snake__.dart';
+import 'package:gbserp/features/__snakes__/domain/usecases/get___snakes___usecase.dart';
 
 class __Plural__Cubit extends PagedCubit<__Name__> {
   __Plural__Cubit(this._get__Plural__);
@@ -248,10 +248,10 @@ class __Plural__Cubit extends PagedCubit<__Name__> {
 
 const _page = r'''import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:secondary_sales/core/di/service_locator.dart';
-import 'package:secondary_sales/core/presentation/smart/smart.dart';
-import 'package:secondary_sales/core/theme/app_colors.dart';
-import 'package:secondary_sales/features/__snakes__/presentation/cubit/__snakes___cubit.dart';
+import 'package:gbserp/core/di/service_locator.dart';
+import 'package:gbserp/core/presentation/smart/smart.dart';
+import 'package:gbserp/core/theme/app_colors.dart';
+import 'package:gbserp/features/__snakes__/presentation/cubit/__snakes___cubit.dart';
 
 // The item type comes from the cubit, so the page never names the entity — a name like `Category`
 // would clash with Flutter's own.

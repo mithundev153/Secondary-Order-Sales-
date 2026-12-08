@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_tone.dart';
-import 'package:secondary_sales/core/presentation/smart/image_widgets/asset_svg_widget.dart';
-import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:gbserp/core/presentation/smart/dashboard/dashboard_tone.dart';
+import 'package:gbserp/core/presentation/smart/image_widgets/asset_svg_widget.dart';
+import 'package:gbserp/core/presentation/smart/texts/bodys.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
 
 /// A pill of text on a tone's soft fill, with no leading dot: band chips ("Healthy", "Over
 /// max"), expiry tags and offer end dates. An optional [icon] (SVG asset) leads the text.

@@ -1,8 +1,8 @@
 import 'dart:math';
 
 import 'package:flutter/widgets.dart';
-import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_motion.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:gbserp/core/presentation/smart/dashboard/dashboard_motion.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
 
 /// A horizontal bar that fills from empty to [fraction] when it first shows, and resizes
 /// smoothly when the value changes.

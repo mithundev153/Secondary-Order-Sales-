@@ -1,23 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gbserp/core/common/connectivity/connectivity_cubit.dart';
+import 'package:gbserp/core/common/connectivity/connectivity_state.dart';
+import 'package:gbserp/core/common/localization/locale_cubit.dart';
+import 'package:gbserp/core/offline/sync/sync_cubit.dart';
+import 'package:gbserp/core/presentation/smart/smart.dart';
+import 'package:gbserp/core/routes/app_routes.dart';
+import 'package:gbserp/core/theme/app_colors.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
+import 'package:gbserp/features/auth/domain/entities/auth_user.dart';
+import 'package:gbserp/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:gbserp/features/auth/presentation/bloc/auth_state.dart';
+import 'package:gbserp/features/dashboard/presentation/dashboard_actions.dart';
+import 'package:gbserp/l10n/app_localizations.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:secondary_sales/core/common/connectivity/connectivity_cubit.dart';
-import 'package:secondary_sales/core/common/connectivity/connectivity_state.dart';
-import 'package:secondary_sales/core/common/localization/locale_cubit.dart';
-import 'package:secondary_sales/core/network/environment.dart';
-import 'package:secondary_sales/core/offline/sync/sync_cubit.dart';
-import 'package:secondary_sales/core/presentation/smart/smart.dart';
-import 'package:secondary_sales/core/routes/app_routes.dart';
-import 'package:secondary_sales/core/theme/app_colors.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
-import 'package:secondary_sales/features/auth/domain/entities/auth_user.dart';
-import 'package:secondary_sales/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:secondary_sales/features/auth/presentation/bloc/auth_state.dart';
-import 'package:secondary_sales/features/dashboard/presentation/dashboard_actions.dart';
-import 'package:secondary_sales/l10n/app_localizations.dart';
 
 /// Tab 3 — Profile: who is signed in (fixed at the top), then — scrolling — account details,
-/// settings (language, sync, leave), the app version, and log out.
+/// settings (language, sync), the app version, and log out.
 class ProfileTab extends StatefulWidget {
   const ProfileTab({super.key});
 
@@ -140,14 +139,6 @@ class _ProfileTabState extends State<ProfileTab> {
                           ? l.syncHintPending(sync.pending)
                           : l.syncHintClear,
                       onTap: () => Navigator.of(context).pushNamed(AppRoutes.syncCenter),
-                      divider: true,
-                    ),
-                    SmartListTile(
-                      icon: Icons.event_available_rounded,
-                      tone: SmartTone.brand,
-                      title: l.leaveMyTitle,
-                      subtitle: l.leaveApplyTitle,
-                      onTap: () => Navigator.of(context).pushNamed(AppRoutes.leaveRequests),
                     ),
                   ],
                 ),
@@ -165,26 +156,16 @@ class _ProfileTabState extends State<ProfileTab> {
                         tone: SmartTone.neutral,
                         title: l.profileVersion,
                         value: snapshot.data == null ? '' : '${snapshot.data!.version} (${snapshot.data!.buildNumber})',
-                        divider: !EnvironmentConfig.isProd,
                       ),
                     ),
-                    if (!EnvironmentConfig.isProd) ...[
-                      SmartListTile(
-                        icon: Icons.dns_outlined,
-                        tone: SmartTone.warning,
-                        title: l.profileServer,
-                        subtitle: EnvironmentConfig.baseUrl,
-                        value: EnvironmentConfig.environment.name,
-                      ),
-                      // Smart UI kit — kept for later; uncomment to show it again.
-                      // SmartListTile(
-                      //   icon: Icons.view_in_ar_rounded,
-                      //   tone: SmartTone.info,
-                      //   title: l.uiKitTitle,
-                      //   subtitle: l.uiKitHint,
-                      //   onTap: () => Navigator.of(context).pushNamed(AppRoutes.uiKit),
-                      // ),
-                    ],
+                    // Smart UI kit — kept for later; uncomment to show it again.
+                    // SmartListTile(
+                    //   icon: Icons.view_in_ar_rounded,
+                    //   tone: SmartTone.info,
+                    //   title: l.uiKitTitle,
+                    //   subtitle: l.uiKitHint,
+                    //   onTap: () => Navigator.of(context).pushNamed(AppRoutes.uiKit),
+                    // ),
                   ],
                 ),
               ),

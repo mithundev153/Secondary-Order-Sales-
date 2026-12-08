@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_motion.dart';
-import 'package:secondary_sales/core/presentation/smart/detail/detail_hero_amount.dart';
-import 'package:secondary_sales/core/presentation/smart/detail/detail_hero_bar.dart';
-import 'package:secondary_sales/core/presentation/smart/detail/detail_hero_breakdown.dart';
-import 'package:secondary_sales/core/presentation/smart/detail/detail_hero_chip.dart';
-import 'package:secondary_sales/core/presentation/smart/detail/detail_hero_gradient_painter.dart';
-import 'package:secondary_sales/core/presentation/smart/detail/detail_hero_party_card.dart';
-import 'package:secondary_sales/core/presentation/smart/image_widgets/brand_watermark.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:gbserp/core/presentation/smart/dashboard/dashboard_motion.dart';
+import 'package:gbserp/core/presentation/smart/detail/detail_hero_amount.dart';
+import 'package:gbserp/core/presentation/smart/detail/detail_hero_bar.dart';
+import 'package:gbserp/core/presentation/smart/detail/detail_hero_breakdown.dart';
+import 'package:gbserp/core/presentation/smart/detail/detail_hero_chip.dart';
+import 'package:gbserp/core/presentation/smart/detail/detail_hero_gradient_painter.dart';
+import 'package:gbserp/core/presentation/smart/detail/detail_hero_party_card.dart';
+import 'package:gbserp/core/presentation/smart/image_widgets/brand_watermark.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
 
 /// A v2 detail page's gradient header, top to bottom: status [chips], the [amount], the
 /// [breakdown] behind it and the [party] the order is with, over a faint [BrandWatermark].

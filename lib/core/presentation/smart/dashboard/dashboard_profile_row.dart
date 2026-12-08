@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_avatar.dart';
-import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_pressable.dart';
-import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
-import 'package:secondary_sales/core/presentation/smart/texts/headline.dart';
-import 'package:secondary_sales/core/theme/app_colors.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:gbserp/core/presentation/smart/dashboard/dashboard_avatar.dart';
+import 'package:gbserp/core/presentation/smart/dashboard/dashboard_pressable.dart';
+import 'package:gbserp/core/presentation/smart/texts/bodys.dart';
+import 'package:gbserp/core/presentation/smart/texts/headline.dart';
+import 'package:gbserp/core/theme/app_colors.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
 
 /// The top row of a dashboard's gradient header: the signed-in user's avatar (or [leading]), a
 /// [title] over a [subtitle], and the round [actions] at the end. [DashboardHeader] and

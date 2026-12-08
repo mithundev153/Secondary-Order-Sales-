@@ -15,7 +15,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get allFilter => 'সব';
 
   @override
-  String get appName => 'সেকেন্ডারি সেলস';
+  String get appName => 'GBSERP';
 
   @override
   String appVersion(Object version) {
@@ -183,10 +183,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get loginForgotPassword => 'পাসওয়ার্ড ভুলে গেছেন?';
 
   @override
-  String get loginHeroSubtitle => 'আউটলেটের অর্ডার নিন, ট্রেড অফার আর স্টকের হিসাব অ্যাপই করে দেবে।';
-
-  @override
-  String get loginPasswordHint => 'আপনার পাসওয়ার্ড';
+  String get loginPasswordHint => 'পাসওয়ার্ড লিখুন';
 
   @override
   String get loginPasswordLabel => 'পাসওয়ার্ড';
@@ -198,22 +195,19 @@ class AppLocalizationsBn extends AppLocalizations {
   String get loginSecure => 'নিরাপদ সংযোগ';
 
   @override
-  String get loginSubtitle => 'চালিয়ে যেতে আপনার অ্যাকাউন্ট দিয়ে সাইন ইন করুন';
+  String get loginSubtitle => 'পোর্টালে ঢুকতে আপনার তথ্য দিন';
 
   @override
   String get loginTitle => 'সাইন ইন';
 
   @override
-  String get loginUsernameHint => 'যেমন name@company.com';
+  String get loginUsernameHint => 'আইডি লিখুন';
 
   @override
-  String get loginUsernameLabel => 'ইউজারনেম বা ইমেইল';
+  String get loginUsernameLabel => 'কর্মী আইডি';
 
   @override
-  String get loginUsernameRequired => 'ইউজারনেম লিখুন';
-
-  @override
-  String get loginWelcome => 'আবার স্বাগতম';
+  String get loginUsernameRequired => 'আপনার কর্মী আইডি লিখুন';
 
   @override
   String get logout => 'লগ আউট';
@@ -362,15 +356,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get dashboardWelcomeBody => 'আপনি সাইন ইন করেছেন। আপনার ফিচারগুলো এখানে দেখাবে।';
-
-  @override
-  String get loginFeatureOrders => 'অর্ডার';
-
-  @override
-  String get loginFeatureOutlets => 'আউটলেট';
-
-  @override
-  String get loginFeatureDeliveries => 'ডেলিভারি';
 
   @override
   String get drawerSettings => 'সেটিংস';
@@ -982,633 +967,573 @@ class AppLocalizationsBn extends AppLocalizations {
   String get profileServer => 'সার্ভার';
 
   @override
-  String get drawerSecondaryOrder => 'অর্ডার';
+  String get splashTagline => 'সেলস, অর্ডার আর অনুমোদন';
 
   @override
-  String get soNewTitle => 'সেকেন্ডারি অর্ডার';
+  String get drawerSalesOrder => 'সেলস অর্ডার';
 
   @override
-  String get soNewHint => 'আউটলেটের জন্য অর্ডার নিন';
+  String get salesNewTitle => 'নতুন সেলস অর্ডার';
 
   @override
-  String get soOrdersTitle => 'আমার অর্ডার';
+  String get salesNewHint => 'কাস্টমারের জন্য অর্ডার তৈরি করুন';
 
   @override
-  String get soOrdersHint => 'সব অর্ডার ও তার অবস্থা';
+  String get salesOrdersTitle => 'আমার সেলস অর্ডার';
 
   @override
-  String soOrdersCount(Object count) {
+  String get salesOrdersHint => 'সব অর্ডার ও তার অনুমোদন';
+
+  @override
+  String salesOrdersCount(Object count) {
     return '$countটি অর্ডার';
   }
 
   @override
-  String soOrdersFound(Object count) {
+  String salesOrdersFound(Object count) {
     return '$countটি অর্ডার';
   }
 
   @override
-  String get soOrdersSearchHint => 'অর্ডার নম্বর বা আউটলেট দিয়ে খুঁজুন';
+  String get salesOrdersSearchHint => 'অর্ডার নম্বর বা কাস্টমার দিয়ে খুঁজুন';
 
   @override
-  String get soStepOutlet => 'ধাপ ১/৩ · আউটলেট';
+  String get salesNoOrders => 'এখানে এখনো কোনো অর্ডার নেই';
 
   @override
-  String get soStepProducts => 'ধাপ ২/৩ · পণ্য';
-
-  @override
-  String get soStepReview => 'ধাপ ৩/৩ · দেখে জমা দিন';
-
-  @override
-  String get soOutletSearchHint => 'নাম, কোড, মালিক বা মার্কেট দিয়ে আউটলেট খুঁজুন';
-
-  @override
-  String get soNoOutlets => 'কোনো আউটলেট পাওয়া যায়নি';
-
-  @override
-  String get soNoOutletsBody => 'অন্য নাম বা কোড চেষ্টা করুন।';
-
-  @override
-  String soDue(Object amount) {
-    return 'বাকি $amount';
-  }
-
-  @override
-  String get soChange => 'বদলান';
-
-  @override
-  String get soOutlet => 'আউটলেট';
-
-  @override
-  String get soProductSearchHint => 'নাম বা কোড দিয়ে খুঁজুন';
-
-  @override
-  String get soNoProducts => 'কোনো পণ্য পাওয়া যায়নি';
-
-  @override
-  String get soNoProductsBody => 'অন্য ক্যাটাগরি বা খোঁজ চেষ্টা করুন।';
-
-  @override
-  String soMrp(Object price) {
-    return 'এমআরপি $price';
-  }
-
-  @override
-  String soPerPack(Object pack) {
-    return 'প্রতি $pack';
-  }
-
-  @override
-  String get soMsl => 'এমএসএল';
-
-  @override
-  String soStock(Object qty, Object pack) {
-    return 'স্টক $qty $pack';
-  }
-
-  @override
-  String get soOutOfStock => 'স্টক নেই';
-
-  @override
-  String get soOverStock => 'স্টকের চেয়ে বেশি';
-
-  @override
-  String soOfferFreeGoods(Object buy, Object free) {
-    return '$buy কিনলে $free ফ্রি';
-  }
-
-  @override
-  String soOfferDiscount(Object percent) {
-    return '$percent% ছাড়';
-  }
-
-  @override
-  String soOfferDiscountFrom(Object percent, Object qty) {
-    return '$qty থেকে $percent% ছাড়';
-  }
-
-  @override
-  String get soEnterQty => 'পরিমাণ';
-
-  @override
-  String soCartSummary(Object lines, Object qty) {
-    return '$linesটি পণ্য · $qty পরিমাণ';
-  }
-
-  @override
-  String get soReviewButton => 'দেখুন';
-
-  @override
-  String get soLeaveTitle => 'অর্ডার ছেড়ে যাবেন?';
-
-  @override
-  String get soLeaveMessage => 'বাছাই করা পণ্যগুলো মুছে যাবে।';
-
-  @override
-  String get soLeaveConfirm => 'ছেড়ে যান';
-
-  @override
-  String get soReviewTitle => 'অর্ডার যাচাই';
-
-  @override
-  String get soNetPayable => 'মোট প্রদেয়';
-
-  @override
-  String soYouSave(Object amount) {
-    return 'সাশ্রয় $amount';
-  }
-
-  @override
-  String get soFigureLines => 'পণ্য';
-
-  @override
-  String get soFigureQty => 'পরিমাণ';
-
-  @override
-  String get soFreeItems => 'ফ্রি পণ্য';
-
-  @override
-  String soPieces(Object qty) {
-    return '$qty পিস';
-  }
-
-  @override
-  String soNextOffer(Object amount, Object percent) {
-    return 'আরও $amount হলে পুরো অর্ডারে $percent% ছাড় পাবেন।';
-  }
-
-  @override
-  String soOverStockNote(Object count) {
-    return '$countটি পণ্য স্টকের চেয়ে বেশি চাওয়া হয়েছে।';
-  }
-
-  @override
-  String soOverStockSubmit(Object product) {
-    return 'স্টক যথেষ্ট নয়: $product';
-  }
-
-  @override
-  String get soLinesTitle => 'অর্ডারের পণ্য';
-
-  @override
-  String get soAddMore => 'আরও যোগ করুন';
-
-  @override
-  String get soRemove => 'সরান';
-
-  @override
-  String soFreeGot(Object qty) {
-    return '$qty ফ্রি';
-  }
-
-  @override
-  String soDiscountGot(Object amount) {
-    return '$amount ছাড়';
-  }
-
-  @override
-  String get soPaymentTitle => 'পেমেন্ট';
-
-  @override
-  String get soPaymentCash => 'নগদ';
-
-  @override
-  String get soPaymentCredit => 'বাকি';
-
-  @override
-  String soCreditDueNote(Object due) {
-    return 'এই আউটলেটের আগের বাকি $due।';
-  }
-
-  @override
-  String get soDeliveryDate => 'ডেলিভারির তারিখ';
-
-  @override
-  String get soTotalsTitle => 'হিসাব';
-
-  @override
-  String get soGross => 'মোট';
-
-  @override
-  String get soProductDiscount => 'পণ্যের অফার';
-
-  @override
-  String soInvoiceDiscount(Object percent) {
-    return 'ইনভয়েস অফার ($percent%)';
-  }
-
-  @override
-  String get soInvoiceDiscountPlain => 'ইনভয়েস অফার';
-
-  @override
-  String get soDiscountTotal => 'ছাড়';
-
-  @override
-  String get soRounding => 'রাউন্ডিং';
-
-  @override
-  String get soNoteTitle => 'নোট';
-
-  @override
-  String get soNoteHint => 'ডিস্ট্রিবিউটরকে কিছু জানাতে চাইলে লিখুন (ঐচ্ছিক)';
-
-  @override
-  String get soSubmit => 'অর্ডার জমা দিন';
-
-  @override
-  String get soConfirmTitle => 'অর্ডারটি জমা দেবেন?';
-
-  @override
-  String soConfirmMessage(Object outlet, Object count, Object total) {
-    return '$outlet: $countটি পণ্য, মোট $total।';
-  }
-
-  @override
-  String get soConfirmSubmit => 'জমা দিন';
-
-  @override
-  String get soBackToEdit => 'ফিরে গিয়ে বদলান';
-
-  @override
-  String get soSuccessTitle => 'অর্ডার দেওয়া হয়েছে';
-
-  @override
-  String get soSuccessBody => 'ডিস্ট্রিবিউটর এটি নিশ্চিত করবে। আমার অর্ডারে অবস্থা দেখতে পাবেন।';
-
-  @override
-  String get soSuccessOfflineBody => 'আপনি অফলাইনে, তাই এটি ফোনে সেভ আছে। ইন্টারনেট ফিরলে নিজেই চলে যাবে।';
-
-  @override
-  String get soBackToDashboard => 'ড্যাশবোর্ডে ফিরুন';
-
-  @override
-  String get soDetailTitle => 'অর্ডারের বিস্তারিত';
-
-  @override
-  String get soTimelineTitle => 'অবস্থা';
-
-  @override
-  String get soStepWaiting => 'এখনো হয়নি';
-
-  @override
-  String get soCancelTitle => 'অর্ডারটি বাতিল করবেন?';
-
-  @override
-  String soCancelMessage(Object number) {
-    return '$number বাতিল হবে। ডিস্ট্রিবিউটর এটি ডেলিভারি দেবে না।';
-  }
-
-  @override
-  String get soCancelConfirm => 'অর্ডার বাতিল';
-
-  @override
-  String get soKeepOrder => 'অর্ডার রাখুন';
-
-  @override
-  String get soCancelled => 'অর্ডার বাতিল হয়েছে';
-
-  @override
-  String get soAllOrders => 'সব অর্ডার';
-
-  @override
-  String get soNoOrders => 'এখানে কোনো অর্ডার নেই';
-
-  @override
-  String get soNoOrdersBody => 'আপনার নেওয়া অর্ডার অবস্থাসহ এখানে দেখাবে।';
-
-  @override
-  String get soFilterTitle => 'অবস্থা দিয়ে ফিল্টার';
-
-  @override
-  String get soFilterBody => 'শুধু একটি অবস্থার অর্ডার দেখান।';
-
-  @override
-  String soFilterActive(Object status) {
-    return 'অবস্থা: $status';
-  }
-
-  @override
-  String get soStatusSaved => 'ফোনে সেভ';
-
-  @override
-  String get soStatusPlaced => 'দেওয়া হয়েছে';
-
-  @override
-  String get soStatusConfirmed => 'নিশ্চিত';
-
-  @override
-  String get soStatusDelivered => 'ডেলিভারি হয়েছে';
-
-  @override
-  String get soStatusCancelled => 'বাতিল';
-
-  @override
-  String soDashMonthValue(Object month) {
-    return '$month-এর বিক্রি';
-  }
-
-  @override
-  String get soDashOrdersThisMonth => 'অর্ডার';
-
-  @override
-  String get soDashOutlets => 'আউটলেট';
-
-  @override
-  String get soDashOnTheWay => 'অপেক্ষমাণ';
-
-  @override
-  String get soDashAttentionTitle => 'আপনার মনোযোগ দরকার';
-
-  @override
-  String get soDashAttentionClear => 'সব ঠিক আছে — আপনার জন্য কিছু অপেক্ষায় নেই।';
-
-  @override
-  String soDashAttentionCount(Object count) {
-    return '$countটি অর্ডারে আপনাকে দরকার';
-  }
-
-  @override
-  String get soDashSaved => 'ফোনে সেভ — অনলাইনে গেলে যাবে';
-
-  @override
-  String get soDashToDeliver => 'নিশ্চিত — ডেলিভারির সময় হয়েছে';
-
-  @override
-  String get soDashCancelledSeeWhy => 'বাতিল — কারণ দেখুন';
-
-  @override
-  String get soDashTrendTitle => 'গত ৬ মাস';
-
-  @override
-  String get soDashTrendBody => 'প্রতি মাসের বিক্রি (বাতিল বাদে)';
-
-  @override
-  String get soAddress => 'ঠিকানা';
-
-  @override
-  String get soAnotherOrder => 'আরেকটি অর্ডার';
-
-  @override
-  String get soApply => 'প্রয়োগ করুন';
-
-  @override
-  String get soChangeOutlet => 'আউটলেট বদলান';
-
-  @override
-  String get soConfirmedTitle => 'অর্ডার নিশ্চিত';
-
-  @override
-  String get soDueLabel => 'বাকি';
-
-  @override
-  String get soEditItems => 'পণ্য বদলান';
-
-  @override
-  String get soExpDelivery => 'সম্ভাব্য ডেলিভারি';
-
-  @override
-  String get soFilterInStock => 'শুধু স্টকে আছে';
-
-  @override
-  String get soFilterMsl => 'শুধু এমএসএল পণ্য';
-
-  @override
-  String get soFilterWithOffer => 'ট্রেড অফার আছে';
-
-  @override
-  String soFiltersApplied(Object count) {
-    return '$countটি ফিল্টার';
-  }
-
-  @override
-  String get soFree => 'ফ্রি';
-
-  @override
-  String soFreeCount(Object count) {
-    return '$countটি ফ্রি';
-  }
-
-  @override
-  String soInDays(Object days) {
-    return '$days দিন পর';
-  }
-
-  @override
-  String get soItems => 'পণ্যসমূহ';
-
-  @override
-  String get soItemsSubtotal => 'পণ্যের মোট';
-
-  @override
-  String get soMarket => 'মার্কেট';
-
-  @override
-  String get soNoMoreOrders => 'আর কোনো অর্ডার নেই';
-
-  @override
-  String get soNoSelected => 'এখনো কোনো পণ্য বাছাই হয়নি।';
-
-  @override
-  String get soNotSubmitted => 'জমা হয়নি';
-
-  @override
-  String get soOfferApplied => 'ট্রেড অফার প্রযোজ্য';
-
-  @override
-  String soOfferBanner(Object amount) {
-    return 'অফারে এই আউটলেটের সাশ্রয় $amount';
-  }
-
-  @override
-  String get soOptional => 'ঐচ্ছিক';
-
-  @override
-  String get soOrderDate => 'অর্ডারের তারিখ';
-
-  @override
-  String get soOrderNumber => 'অর্ডার নম্বর';
-
-  @override
-  String get soOrderNumberOnSubmit => 'জমা দিলে পাবেন';
-
-  @override
-  String get soOrderValue => 'অর্ডারের মূল্য';
-
-  @override
-  String get soOrdered => 'অর্ডার হয়েছে';
-
-  @override
-  String get soOutletAndTeam => 'আউটলেট ও টিম';
-
-  @override
-  String get soOutletPhone => 'আউটলেটের ফোন';
-
-  @override
-  String get soOwner => 'মালিক';
-
-  @override
-  String get soPaymentAndDelivery => 'পেমেন্ট ও ডেলিভারি';
-
-  @override
-  String get soPaymentSummary => 'পেমেন্টের সারাংশ';
-
-  @override
-  String get soPickOutlet => 'আউটলেট বাছাই করুন';
-
-  @override
-  String soProductCount(Object count) {
-    return '$countটি পণ্য';
-  }
-
-  @override
-  String soProductsTab(Object count) {
-    return 'পণ্য ($count)';
-  }
-
-  @override
-  String soQtyTotal(Object qty) {
-    return 'পরিমাণ $qty';
-  }
-
-  @override
-  String soReviewOrderBtn(Object amount) {
-    return 'অর্ডার দেখুন ($amount)';
-  }
-
-  @override
-  String get soSavedOnPhoneTitle => 'এই ফোনে সেভ হয়েছে';
-
-  @override
-  String soSearchNoResults(Object search) {
+  String salesSearchNoResults(Object search) {
     return '\"$search\" এর সাথে কোনো অর্ডার মেলেনি';
   }
 
   @override
-  String soSelectedTab(Object count) {
-    return 'বাছাই ($count)';
+  String get salesNoMoreOrders => 'আর কোনো অর্ডার নেই';
+
+  @override
+  String get salesStatus => 'অবস্থা';
+
+  @override
+  String get salesFromDate => 'শুরু';
+
+  @override
+  String get salesToDate => 'শেষ';
+
+  @override
+  String get salesStatusDraft => 'ড্রাফট';
+
+  @override
+  String get salesStatusApproval => 'সেলস অনুমোদন';
+
+  @override
+  String get salesStatusApproved => 'অনুমোদিত';
+
+  @override
+  String get salesStatusCancelled => 'বাতিল';
+
+  @override
+  String get salesSavedOnPhoneShort => 'ফোনে সেভ';
+
+  @override
+  String get salesPickCustomer => 'কাস্টমার বাছাই করুন';
+
+  @override
+  String get salesCustomerSearchHint => 'নাম বা কোড দিয়ে কাস্টমার খুঁজুন';
+
+  @override
+  String get salesNoCustomers => 'কোনো কাস্টমার পাওয়া যায়নি';
+
+  @override
+  String salesLimitMeta(Object amount) {
+    return 'ক্রেডিট লিমিট $amount';
   }
 
   @override
-  String get soSendsWhenOnline => 'অনলাইনে গেলে যাবে';
+  String get salesOverLimitShort => 'লিমিট পার';
 
   @override
-  String get soTakenBy => 'অর্ডার নিয়েছেন';
+  String get salesOverLimit => 'ব্যালান্স ক্রেডিট লিমিট পার হয়েছে।';
 
   @override
-  String get soToday => 'আজ';
+  String get salesBalance => 'ব্যালান্স';
 
   @override
-  String get soTomorrow => 'আগামীকাল';
+  String get salesCreditLimit => 'ক্রেডিট লিমিট';
 
   @override
-  String soTp(Object price) {
-    return 'টিপি $price';
+  String get salesCustomer => 'কাস্টমার';
+
+  @override
+  String get salesChange => 'বদলান';
+
+  @override
+  String get salesOrderInfo => 'অর্ডারের তথ্য';
+
+  @override
+  String get salesChannel => 'সেলস চ্যানেল';
+
+  @override
+  String get salesType => 'ধরন';
+
+  @override
+  String get salesPricelist => 'প্রাইসলিস্ট';
+
+  @override
+  String get salesPaymentTerms => 'পেমেন্ট শর্ত';
+
+  @override
+  String get salesRegionType => 'অঞ্চলের ধরন';
+
+  @override
+  String get salesRegionLocal => 'লোকাল';
+
+  @override
+  String get salesRegionForeign => 'ফরেন';
+
+  @override
+  String get salesVatApplicable => 'ভ্যাট প্রযোজ্য';
+
+  @override
+  String get salesVat => 'ভ্যাট';
+
+  @override
+  String get salesNonVat => 'নন ভ্যাট';
+
+  @override
+  String get salesBondedApplicable => 'বন্ডেড প্রযোজ্য';
+
+  @override
+  String get salesBonded => 'বন্ডেড';
+
+  @override
+  String get salesNonBonded => 'নন বন্ডেড';
+
+  @override
+  String get salesDemoSo => 'ডেমো SO';
+
+  @override
+  String get salesDemoSoHint => 'নমুনা অর্ডার, বিক্রির জন্য নয়';
+
+  @override
+  String get salesDemoNote => 'এটি একটি ডেমো SO।';
+
+  @override
+  String get salesDeliveryInfo => 'ডেলিভারি';
+
+  @override
+  String get salesInvoiceAddress => 'ইনভয়েস ঠিকানা';
+
+  @override
+  String get salesDeliveryAddress => 'ডেলিভারি ঠিকানা';
+
+  @override
+  String get salesDeliveryMode => 'ডেলিভারি মোড';
+
+  @override
+  String get salesOperatingUnit => 'অপারেটিং ইউনিট';
+
+  @override
+  String get salesExpiration => 'মেয়াদ শেষ';
+
+  @override
+  String get salesPoReference => 'PO / রেফারেন্স';
+
+  @override
+  String get salesPoDate => 'PO তারিখ';
+
+  @override
+  String get salesPickDate => 'তারিখ বাছাই করুন';
+
+  @override
+  String get salesOptional => 'ঐচ্ছিক';
+
+  @override
+  String get salesOrderLines => 'অর্ডার লাইন';
+
+  @override
+  String salesProductCount(Object count) {
+    return '$countটি পণ্য';
   }
 
   @override
-  String soTpPer(Object price, Object pack) {
-    return 'টিপি $price / $pack';
+  String get salesNoLines => 'এখনো কোনো পণ্য নেই। প্রথমটি যোগ করুন।';
+
+  @override
+  String get salesAddProduct => 'পণ্য যোগ করুন';
+
+  @override
+  String get salesProductSearchHint => 'নাম বা কোড দিয়ে পণ্য খুঁজুন';
+
+  @override
+  String get salesNoProducts => 'কোনো পণ্য পাওয়া যায়নি';
+
+  @override
+  String get salesAdded => 'যোগ হয়েছে';
+
+  @override
+  String get salesNoListPrice => 'দাম নেই';
+
+  @override
+  String salesBelowList(Object price) {
+    return 'লিস্ট $price-এর কম';
   }
 
   @override
-  String get soViewDetails => 'অর্ডারের বিস্তারিত দেখুন';
+  String get salesNoListPriceNote => 'এই প্রাইসলিস্টে দাম নেই — আপনার দেওয়া দামে অনুমোদন লাগবে।';
 
   @override
-  String soWorth(Object amount) {
-    return 'মূল্য $amount';
+  String salesBelowListNote(Object price) {
+    return 'লিস্ট প্রাইস $price-এর কম — অনুমোদন লাগবে।';
   }
 
   @override
-  String get soDetailsAfterSync => 'অর্ডারটি পাঠানো হলে বিস্তারিত খুলবে।';
-
-  @override
-  String get soStatus => 'অবস্থা';
-
-  @override
-  String get soFromDate => 'শুরু';
-
-  @override
-  String get soToDate => 'শেষ';
-
-  @override
-  String get soFilterStock => 'স্টক';
-
-  @override
-  String get soInStock => 'স্টকে আছে';
-
-  @override
-  String get soFilterOffer => 'ট্রেড অফার';
-
-  @override
-  String get soWithOffer => 'অফার আছে';
-
-  @override
-  String get soNoOffer => 'অফার নেই';
-
-  @override
-  String get soMslOnly => 'এমএসএল পণ্য';
-
-  @override
-  String get soNonMsl => 'এমএসএল নয়';
-
-  @override
-  String get soOfferSheetTitle => 'ট্রেড অফার';
-
-  @override
-  String get soClose => 'বন্ধ করুন';
-
-  @override
-  String get soOfferType => 'অফারের ধরন';
-
-  @override
-  String get soOfferTypeFree => 'ফ্রি পণ্য';
-
-  @override
-  String get soOfferTypeDiscount => 'ছাড়';
-
-  @override
-  String get soOfferBuy => 'কিনুন';
-
-  @override
-  String get soOfferGetFree => 'ফ্রি পাবেন';
-
-  @override
-  String get soOfferRepeats => 'পুনরাবৃত্তি';
-
-  @override
-  String soOfferRepeatsBody(Object qty, Object pack) {
-    return 'প্রতি $qty $pack-এ';
+  String salesListPriceNote(Object price) {
+    return 'লিস্ট প্রাইস $price';
   }
 
   @override
-  String get soOfferDiscountLabel => 'ছাড়';
+  String get salesQty => 'পরিমাণ';
 
   @override
-  String get soOfferMinQty => 'শুরু';
+  String get salesUnitPrice => 'একক দাম';
 
   @override
-  String get soOfferInOrder => 'এই অর্ডারে';
+  String get salesPackingUnit => 'প্যাকিং ইউনিট';
 
   @override
-  String get soOfferNotInCart => 'অফার পেতে পণ্যটি অর্ডারে যোগ করুন।';
+  String get salesPacks => 'প্যাক';
 
   @override
-  String soOfferEarned(Object qty, Object pack) {
-    return 'এই অর্ডারে $qty $pack ফ্রি পাবেন।';
+  String salesPacksCount(Object qty, Object pack) {
+    return '= $qty × $pack';
   }
 
   @override
-  String soOfferNeedMore(Object qty, Object pack) {
-    return 'অফার পেতে আরও $qty $pack যোগ করুন।';
+  String get salesCommissionPercent => 'কমিশন %';
+
+  @override
+  String get salesCommissionUnit => 'কমিশন / একক';
+
+  @override
+  String get salesDiscAmount => 'ছাড়ের পরিমাণ';
+
+  @override
+  String get salesFinalDisc => 'ফাইনাল ছাড়';
+
+  @override
+  String get salesLineSummary => 'এই লাইন';
+
+  @override
+  String get salesGross => 'মোট';
+
+  @override
+  String get salesDiscount => 'ছাড়';
+
+  @override
+  String get salesCommission => 'কমিশন';
+
+  @override
+  String get salesCommissionNote => 'এজেন্টকে দেওয়া, মোটে ধরা নয়';
+
+  @override
+  String salesCommissionTag(Object amount) {
+    return 'কমিশন $amount';
   }
 
   @override
-  String soOfferSaving(Object amount) {
-    return 'এই পণ্যে এই অর্ডারে সাশ্রয় $amount।';
+  String salesDiscountTag(Object amount) {
+    return 'ছাড় $amount';
   }
 
   @override
-  String get splashTagline => 'আউটলেটের অর্ডার, অফার আর স্টক';
+  String get salesSubtotal => 'সাবটোটাল';
 
   @override
-  String get loginFeatureOffers => 'ট্রেড অফার';
+  String get salesAddToOrder => 'অর্ডারে যোগ করুন';
+
+  @override
+  String get salesSaveLine => 'লাইন সেভ করুন';
+
+  @override
+  String get salesRemove => 'সরান';
+
+  @override
+  String get salesClose => 'বন্ধ করুন';
+
+  @override
+  String get salesEnterQty => 'পরিমাণ লিখুন।';
+
+  @override
+  String get salesEnterPrice => 'প্রতিটি পণ্যের একক দাম লিখুন।';
+
+  @override
+  String get salesDiscountTooHigh => 'ছাড় লাইনের চেয়ে বেশি।';
+
+  @override
+  String get salesNeedLines => 'অন্তত একটি পণ্য যোগ করুন।';
+
+  @override
+  String salesFillRequired(Object field) {
+    return '$field বাছাই করুন।';
+  }
+
+  @override
+  String get salesTotals => 'হিসাব';
+
+  @override
+  String get salesTaxable => 'মোট করযোগ্য পরিমাণ (ভ্যাট ছাড়া)';
+
+  @override
+  String get salesTaxableShort => 'করযোগ্য';
+
+  @override
+  String salesVatAmount(Object rate) {
+    return 'ভ্যাট ($rate%)';
+  }
+
+  @override
+  String get salesTotalDue => 'মোট প্রদেয়';
+
+  @override
+  String salesReviewButton(Object amount) {
+    return 'অর্ডার দেখুন ($amount)';
+  }
+
+  @override
+  String get salesLeaveTitle => 'অর্ডার ছেড়ে যাবেন?';
+
+  @override
+  String get salesLeaveMessage => 'যোগ করা পণ্যগুলো মুছে যাবে।';
+
+  @override
+  String get salesLeaveConfirm => 'ছেড়ে যান';
+
+  @override
+  String salesAcceptanceTitle(Object count) {
+    return '$countটি কারণে অনুমোদন লাগবে:';
+  }
+
+  @override
+  String salesCauseNoPrice(Object product, Object price) {
+    return '$product-এর কোনো দাম নেই, কিন্তু চাওয়া দাম $price।';
+  }
+
+  @override
+  String salesCauseBelowPrice(Object product, Object price, Object list) {
+    return '$product: চাওয়া দাম $price, লিস্ট প্রাইস $list-এর কম।';
+  }
+
+  @override
+  String salesCauseCredit(Object balance, Object limit) {
+    return 'এই অর্ডারসহ ব্যালান্স $balance, ক্রেডিট লিমিট $limit পার হয়।';
+  }
+
+  @override
+  String salesCausesChip(Object count) {
+    return '$countটি অনুমোদন';
+  }
+
+  @override
+  String get salesNeedsAcceptance => 'অনুমোদন লাগবে';
+
+  @override
+  String salesFooterCauses(Object count) {
+    return '$countটি কারণে ম্যানেজারের অনুমোদন লাগবে।';
+  }
+
+  @override
+  String get salesReviewTitle => 'অর্ডার যাচাই';
+
+  @override
+  String get salesEdit => 'বদলান';
+
+  @override
+  String get salesNotSaved => 'সেভ হয়নি';
+
+  @override
+  String get salesOrderNumber => 'অর্ডার নম্বর';
+
+  @override
+  String get salesOrderDate => 'অর্ডারের তারিখ';
+
+  @override
+  String get salesQuotationDate => 'কোটেশনের তারিখ';
+
+  @override
+  String get salesCustomerType => 'কাস্টমারের ধরন';
+
+  @override
+  String get salesYes => 'হ্যাঁ';
+
+  @override
+  String get salesNoteTitle => 'নোট';
+
+  @override
+  String get salesNoteHint => 'অনুমোদনকারীকে কিছু জানাতে চাইলে লিখুন (ঐচ্ছিক)';
+
+  @override
+  String get salesSaveDraft => 'ড্রাফট সেভ';
+
+  @override
+  String get salesSubmit => 'অনুমোদনে পাঠান';
+
+  @override
+  String get salesSubmitTitle => 'অনুমোদনে পাঠাবেন?';
+
+  @override
+  String get salesSubmitMessage => 'অর্ডারটি সেলস অনুমোদনে যাবে।';
+
+  @override
+  String salesSubmitWithCauses(Object count) {
+    return 'অর্ডারটি সেলস অনুমোদনে যাবে। ম্যানেজারকে $countটি কারণ অনুমোদন করতে হবে।';
+  }
+
+  @override
+  String get salesBackToEdit => 'ফিরে গিয়ে বদলান';
+
+  @override
+  String get salesSubmitted => 'অনুমোদনে পাঠানো হয়েছে';
+
+  @override
+  String get salesSentTitle => 'অনুমোদনে পাঠানো হয়েছে';
+
+  @override
+  String get salesSentBody => 'ম্যানেজার এটি অনুমোদন করবেন। আমার সেলস অর্ডারে অবস্থা দেখতে পাবেন।';
+
+  @override
+  String get salesDraftSavedTitle => 'ড্রাফট হিসেবে সেভ হয়েছে';
+
+  @override
+  String get salesDraftBody => 'অনুমোদনে পাঠাতে আমার সেলস অর্ডার থেকে খুলুন।';
+
+  @override
+  String get salesSavedOnPhoneTitle => 'এই ফোনে সেভ হয়েছে';
+
+  @override
+  String get salesSavedOnPhoneBody => 'আপনি অফলাইনে, তাই এটি ফোনে সেভ আছে। ইন্টারনেট ফিরলে নিজেই চলে যাবে।';
+
+  @override
+  String get salesDetailsAfterSync => 'অর্ডারটি পাঠানো হলে বিস্তারিত খুলবে।';
+
+  @override
+  String get salesViewDetails => 'অর্ডারের বিস্তারিত দেখুন';
+
+  @override
+  String get salesBackToDashboard => 'ড্যাশবোর্ডে ফিরুন';
+
+  @override
+  String get salesAnotherOrder => 'আরেকটি অর্ডার';
+
+  @override
+  String salesQtyTotal(Object qty) {
+    return 'পরিমাণ $qty';
+  }
+
+  @override
+  String get salesDetailTitle => 'সেলস অর্ডার';
+
+  @override
+  String get salesCancelTitle => 'অর্ডারটি বাতিল করবেন?';
+
+  @override
+  String salesCancelMessage(Object number) {
+    return '$number বাতিল হবে।';
+  }
+
+  @override
+  String get salesCancelConfirm => 'অর্ডার বাতিল';
+
+  @override
+  String get salesCancelShort => 'বাতিল';
+
+  @override
+  String get salesKeepOrder => 'অর্ডার রাখুন';
+
+  @override
+  String get salesCancelled => 'অর্ডার বাতিল হয়েছে';
+
+  @override
+  String get salesDelivered => 'ডেলিভারি';
+
+  @override
+  String get salesInvoiced => 'ইনভয়েস';
+
+  @override
+  String get salesDocuments => 'ডকুমেন্ট';
+
+  @override
+  String get salesInvoices => 'ইনভয়েস';
+
+  @override
+  String get salesCustomerContacts => 'কাস্টমারের যোগাযোগ';
+
+  @override
+  String get salesContactPerson => 'যোগাযোগের ব্যক্তি';
+
+  @override
+  String get salesPhone => 'ফোন';
+
+  @override
+  String salesDashMonthValue(Object month) {
+    return '$month-এর বিক্রি';
+  }
+
+  @override
+  String get salesDashOrders => 'অর্ডার';
+
+  @override
+  String get salesDashCustomers => 'কাস্টমার';
+
+  @override
+  String get salesDashTrendTitle => 'গত ৬ মাস';
+
+  @override
+  String get salesDashTrendBody => 'প্রতি মাসের বিক্রি (ড্রাফট ও বাতিল বাদে)';
+
+  @override
+  String get loginRoleTag => 'সেলস অফিসার';
+
+  @override
+  String loginToApp(Object app) {
+    return '$app-এ লগ ইন করুন';
+  }
+
+  @override
+  String get loginAccessHelp =>
+      'অ্যাকাউন্টে ঢুকতে না পারলে বা ডিভাইস অনুমোদন লাগলে আপনার ম্যানেজারের সাথে যোগাযোগ করুন।';
+
+  @override
+  String get loginNeedHelp => 'সাহায্য লাগবে?';
+
+  @override
+  String get loginContactIt => 'আইটি সাপোর্টে যোগাযোগ করুন';
+
+  @override
+  String get loginItSupportInfo => 'অনুগ্রহ করে আপনার আইটি সাপোর্ট টিমের সাথে যোগাযোগ করুন।';
+
+  @override
+  String get salesDashAvgOrder => 'গড় অর্ডার';
+
+  @override
+  String get salesDashWeekTitle => 'এই সপ্তাহ';
+
+  @override
+  String salesDashWeekBody(Object amount) {
+    return 'গত ৭ দিন · মোট $amount';
+  }
+
+  @override
+  String get salesDashToday => 'আজ';
+
+  @override
+  String get salesDashTopCustomersTitle => 'শীর্ষ কাস্টমার';
+
+  @override
+  String get salesDashTopCustomersBody => 'এই মাসে, বিক্রি অনুযায়ী';
+
+  @override
+  String get salesDashNoSalesYet => 'এই মাসে এখনো বিক্রি নেই।';
+
+  @override
+  String salesDashOrderCount(Object count) {
+    return '$countটি অর্ডার';
+  }
 }

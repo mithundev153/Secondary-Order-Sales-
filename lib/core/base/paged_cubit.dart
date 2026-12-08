@@ -1,8 +1,8 @@
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:secondary_sales/core/base/paged.dart';
-import 'package:secondary_sales/core/error/failures.dart';
+import 'package:gbserp/core/base/paged.dart';
+import 'package:gbserp/core/error/failures.dart';
 
 /// Where a paged list stands: what is loaded so far and what is happening to it.
 class PagedState<T> extends Equatable {

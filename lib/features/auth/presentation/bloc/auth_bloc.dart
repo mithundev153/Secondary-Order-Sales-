@@ -1,14 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:secondary_sales/core/error/error_text.dart';
-import 'package:secondary_sales/core/error/failures.dart';
-import 'package:secondary_sales/features/auth/domain/usecases/get_signed_in_user_usecase.dart';
-import 'package:secondary_sales/features/auth/domain/usecases/logout_usecase.dart';
-import 'package:secondary_sales/features/auth/domain/usecases/offline_session_usecase.dart';
-import 'package:secondary_sales/features/auth/domain/usecases/sign_in_usecase.dart';
-import 'package:secondary_sales/features/auth/presentation/bloc/auth_event.dart';
-import 'package:secondary_sales/features/auth/presentation/bloc/auth_state.dart';
+import 'package:gbserp/core/error/error_text.dart';
+import 'package:gbserp/core/error/failures.dart';
+import 'package:gbserp/features/auth/domain/usecases/get_signed_in_user_usecase.dart';
+import 'package:gbserp/features/auth/domain/usecases/logout_usecase.dart';
+import 'package:gbserp/features/auth/domain/usecases/offline_session_usecase.dart';
+import 'package:gbserp/features/auth/domain/usecases/sign_in_usecase.dart';
+import 'package:gbserp/features/auth/presentation/bloc/auth_event.dart';
+import 'package:gbserp/features/auth/presentation/bloc/auth_state.dart';
 
 /// Who is signed in, for the whole app: one instance (a DI singleton) provided above the navigator,
 /// so the splash, login and dashboard pages — and the session-expiry path — share it.

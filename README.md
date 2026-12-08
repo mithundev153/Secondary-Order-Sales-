@@ -158,7 +158,7 @@ the API's `allowed_filters` will send.
 ## 🎨 Common widgets
 
 ```dart
-import 'package:secondary_sales/core/presentation/smart/smart.dart';
+import 'package:gbserp/core/presentation/smart/smart.dart';
 ```
 
 | Used for | Widgets |

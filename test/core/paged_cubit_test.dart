@@ -1,8 +1,8 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:secondary_sales/core/base/paged.dart';
-import 'package:secondary_sales/core/base/paged_cubit.dart';
-import 'package:secondary_sales/core/error/failures.dart';
+import 'package:gbserp/core/base/paged.dart';
+import 'package:gbserp/core/base/paged_cubit.dart';
+import 'package:gbserp/core/error/failures.dart';
 
 /// Pages of three numbers, three pages in all; page 2 can be made to fail.
 class _NumbersCubit extends PagedCubit<int> {

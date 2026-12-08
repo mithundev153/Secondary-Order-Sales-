@@ -2,10 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:secondary_sales/core/presentation/smart/smart_depth.dart';
-import 'package:secondary_sales/core/presentation/smart/smart_tone.dart';
-import 'package:secondary_sales/core/theme/app_colors.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:gbserp/core/presentation/smart/smart_depth.dart';
+import 'package:gbserp/core/presentation/smart/smart_tone.dart';
+import 'package:gbserp/core/theme/app_colors.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
 
 /// A text field that does the usual chores itself:
 ///

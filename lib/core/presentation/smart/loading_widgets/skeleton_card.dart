@@ -1,12 +1,12 @@
 import 'package:flutter/widgets.dart';
-import 'package:secondary_sales/core/presentation/smart/loading_widgets/shimmer_loading.dart';
-import 'package:secondary_sales/core/presentation/smart/loading_widgets/skeleton_bar_chart.dart';
-import 'package:secondary_sales/core/presentation/smart/loading_widgets/skeleton_list_tile.dart';
-import 'package:secondary_sales/core/presentation/smart/loading_widgets/skeleton_stat_row.dart';
-import 'package:secondary_sales/core/presentation/smart/loading_widgets/skeleton_tile_grid.dart';
-import 'package:secondary_sales/core/theme/app_colors.dart';
-import 'package:secondary_sales/core/theme/app_shadows.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:gbserp/core/presentation/smart/loading_widgets/shimmer_loading.dart';
+import 'package:gbserp/core/presentation/smart/loading_widgets/skeleton_bar_chart.dart';
+import 'package:gbserp/core/presentation/smart/loading_widgets/skeleton_list_tile.dart';
+import 'package:gbserp/core/presentation/smart/loading_widgets/skeleton_stat_row.dart';
+import 'package:gbserp/core/presentation/smart/loading_widgets/skeleton_tile_grid.dart';
+import 'package:gbserp/core/theme/app_colors.dart';
+import 'package:gbserp/core/theme/app_shadows.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
 
 /// A dashboard card in outline, in the same white rounded chrome as the real card, so the page
 /// keeps its shape while it loads and the content fades in where its outline was.

@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:secondary_sales/core/common/auth/user_role.dart';
+import 'package:gbserp/core/common/auth/user_role.dart';
 
 /// Who is signed in, as the login API describes them.
 class AuthUser extends Equatable {

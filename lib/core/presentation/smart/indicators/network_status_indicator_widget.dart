@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:secondary_sales/core/common/connectivity/connectivity_cubit.dart';
-import 'package:secondary_sales/core/common/connectivity/connectivity_state.dart';
-import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
-import 'package:secondary_sales/core/theme/app_colors.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
-import 'package:secondary_sales/l10n/app_localizations.dart';
+import 'package:gbserp/core/common/connectivity/connectivity_cubit.dart';
+import 'package:gbserp/core/common/connectivity/connectivity_state.dart';
+import 'package:gbserp/core/presentation/smart/texts/bodys.dart';
+import 'package:gbserp/core/theme/app_colors.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
+import 'package:gbserp/l10n/app_localizations.dart';
 
 class NetworkStatusIndicatorWidget extends StatelessWidget {
   const NetworkStatusIndicatorWidget({super.key});

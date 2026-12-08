@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
-import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_tone.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
-import 'package:secondary_sales/core/presentation/smart/smart_depth.dart';
+import 'package:gbserp/core/presentation/smart/dashboard/dashboard_tone.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
+import 'package:gbserp/core/presentation/smart/smart_depth.dart';
 
 /// A tile on a tone's soft fill with the dashboard's decorative orb in its bottom-right corner.
 class DashboardTintTile extends StatelessWidget {

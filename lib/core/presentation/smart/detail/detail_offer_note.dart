@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:secondary_sales/core/presentation/smart/image_widgets/asset_svg_widget.dart';
-import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
-import 'package:secondary_sales/core/theme/app_colors.dart';
-import 'package:secondary_sales/core/utils/asset_icons.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:gbserp/core/presentation/smart/image_widgets/asset_svg_widget.dart';
+import 'package:gbserp/core/presentation/smart/texts/bodys.dart';
+import 'package:gbserp/core/theme/app_colors.dart';
+import 'package:gbserp/core/utils/asset_icons.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
 
 /// A green note with a gift beside it — what an order's offers are worth to the outlet — under a
 /// payment summary's total.

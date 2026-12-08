@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_avatar.dart';
-import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_header_gradient.dart';
-import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_offline_banner.dart';
-import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_profile_row.dart';
-import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_segmented_control.dart';
-import 'package:secondary_sales/core/presentation/smart/image_widgets/brand_watermark.dart';
-import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
-import 'package:secondary_sales/core/theme/app_colors.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:gbserp/core/presentation/smart/dashboard/dashboard_avatar.dart';
+import 'package:gbserp/core/presentation/smart/dashboard/dashboard_header_gradient.dart';
+import 'package:gbserp/core/presentation/smart/dashboard/dashboard_offline_banner.dart';
+import 'package:gbserp/core/presentation/smart/dashboard/dashboard_profile_row.dart';
+import 'package:gbserp/core/presentation/smart/dashboard/dashboard_segmented_control.dart';
+import 'package:gbserp/core/presentation/smart/image_widgets/brand_watermark.dart';
+import 'package:gbserp/core/presentation/smart/texts/bodys.dart';
+import 'package:gbserp/core/theme/app_colors.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
 
 /// The heights a [DashboardHeader] is built from. Its [DashboardHeaderBand] takes the same
 /// layout, so the gradient carries on below the header without a seam.

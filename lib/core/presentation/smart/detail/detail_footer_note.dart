@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:secondary_sales/core/presentation/smart/image_widgets/asset_svg_widget.dart';
-import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
-import 'package:secondary_sales/core/theme/app_colors.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:gbserp/core/presentation/smart/image_widgets/asset_svg_widget.dart';
+import 'package:gbserp/core/presentation/smart/texts/bodys.dart';
+import 'package:gbserp/core/theme/app_colors.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
 
 /// A small icon and a line of muted text in a `DetailStickyFooter` — why the order is locked, or a
 /// heads-up about what submitting will ask.

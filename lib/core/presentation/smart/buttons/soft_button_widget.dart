@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:secondary_sales/core/presentation/smart/buttons/button_token.dart';
-import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_tone.dart';
-import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
-import 'package:secondary_sales/core/theme/app_colors.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
-import 'package:secondary_sales/core/presentation/smart/smart_depth.dart';
+import 'package:gbserp/core/presentation/smart/buttons/button_token.dart';
+import 'package:gbserp/core/presentation/smart/dashboard/dashboard_tone.dart';
+import 'package:gbserp/core/presentation/smart/texts/bodys.dart';
+import 'package:gbserp/core/theme/app_colors.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
+import 'package:gbserp/core/presentation/smart/smart_depth.dart';
 
 /// ======================================================
 /// SOFT BUTTON

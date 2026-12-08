@@ -1,25 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:secondary_sales/core/common/localization/locale_cubit.dart';
-import 'package:secondary_sales/core/constants/app_test_keys.dart';
-import 'package:secondary_sales/core/di/service_locator.dart';
-import 'package:secondary_sales/core/error/error_text.dart';
-import 'package:secondary_sales/core/local/local_storage.dart';
-import 'package:secondary_sales/core/local/local_storage_key.dart';
-import 'package:secondary_sales/core/presentation/smart/smart.dart';
-import 'package:secondary_sales/core/theme/app_colors.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
-import 'package:secondary_sales/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:secondary_sales/features/auth/presentation/bloc/auth_event.dart';
-import 'package:secondary_sales/features/auth/presentation/bloc/auth_state.dart';
-import 'package:secondary_sales/features/auth/presentation/widgets/login_hero.dart';
-import 'package:secondary_sales/l10n/app_localizations.dart';
+import 'package:gbserp/core/common/localization/locale_cubit.dart';
+import 'package:gbserp/core/constants/app_test_keys.dart';
+import 'package:gbserp/core/di/service_locator.dart';
+import 'package:gbserp/core/error/error_text.dart';
+import 'package:gbserp/core/local/local_storage.dart';
+import 'package:gbserp/core/local/local_storage_key.dart';
+import 'package:gbserp/core/presentation/smart/smart.dart';
+import 'package:gbserp/core/theme/app_colors.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
+import 'package:gbserp/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:gbserp/features/auth/presentation/bloc/auth_event.dart';
+import 'package:gbserp/features/auth/presentation/bloc/auth_state.dart';
+import 'package:gbserp/features/auth/presentation/widgets/login_hero.dart';
+import 'package:gbserp/l10n/app_localizations.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
-/// Sign-in for Secondary Sales: the app tile and a language switch, the greeting open on the page
-/// (no card) — the shop on a soft halo and "Welcome back" — and the form on a
-/// raised white card. The last username is filled in for next time.
+/// Sign-in for GBSERP: the brand header across the top (tile, name, role, language switch), the
+/// sign-in card riding over its edge — employee ID, password, "Log in to GBSERP", "Forgot
+/// password?" — and under it who to ask for access or help. The last ID is filled in for next time.
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -35,6 +35,9 @@ class _LoginPageState extends State<LoginPage> {
   late final Future<PackageInfo> _packageInfo = PackageInfo.fromPlatform();
 
   static const double _maxFormWidth = 480;
+
+  /// How far the sign-in card rides up over the brand header.
+  static const double _overlap = 56;
 
   @override
   void initState() {
@@ -89,38 +92,48 @@ class _LoginPageState extends State<LoginPage> {
         final loading = state is AuthLoading;
 
         return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: SystemUiOverlayStyle.dark,
+          // White status bar icons over the brand header.
+          value: SystemUiOverlayStyle.light,
           child: Scaffold(
             backgroundColor: AppColors.bg,
-            body: SafeArea(
-              child: Center(
-                child: SingleChildScrollView(
-                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: const EdgeInsets.fromLTRB(UISpace.paddingM, UISpace.space4, UISpace.paddingM, UISpace.space6),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: _maxFormWidth),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        LoginTopBar(
-                          appName: l.appName,
-                          tagline: l.splashTagline,
-                          languageLabel: l.switchLanguage,
-                          onLanguageTap: _switchLanguage,
+            body: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  LoginHeader(
+                    appName: l.appName,
+                    roleTag: l.loginRoleTag,
+                    languageLabel: l.switchLanguage,
+                    onLanguageTap: _switchLanguage,
+                    overlap: _overlap,
+                  ),
+                  // The card rides up over the header's lower edge.
+                  Transform.translate(
+                    offset: const Offset(0, -_overlap),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: _maxFormWidth),
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            UISpace.paddingM,
+                            0,
+                            UISpace.paddingM,
+                            MediaQuery.paddingOf(context).bottom + UISpace.space2,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              LoginFadeIn(delay: const Duration(milliseconds: 120), child: _form(context, l, loading)),
+                              const SizedBox(height: UISpace.space6),
+                              LoginFadeIn(delay: const Duration(milliseconds: 220), child: _Help(packageInfo: _packageInfo)),
+                            ],
+                          ),
                         ),
-                        const SizedBox(height: UISpace.space5),
-                        LoginWelcome(
-                          title: l.loginWelcome,
-                          subtitle: l.loginHeroSubtitle,
-                        ),
-                        const SizedBox(height: UISpace.space5),
-                        LoginFadeIn(delay: const Duration(milliseconds: 120), child: _form(context, l, loading)),
-                        const SizedBox(height: UISpace.space6),
-                        _Footer(packageInfo: _packageInfo),
-                      ],
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
             ),
           ),
@@ -129,31 +142,31 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  /// The form on a raised white card: title, the two fields, "Forgot password?" and the button.
+  /// The sign-in card: "Sign In" and what it is for, centred; employee ID and password; the
+  /// button; "Forgot password?" under it.
   Widget _form(BuildContext context, AppLocalizations l, bool loading) {
     return SmartCard(
-      depth: SmartDepth.mid,
-      padding: const EdgeInsets.all(UISpace.space5),
+      depth: SmartDepth.high,
+      padding: const EdgeInsets.fromLTRB(UISpace.space5, UISpace.space6, UISpace.space5, UISpace.space4),
       child: Form(
         key: _formKey,
         child: AutofillGroup(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TitleLarge(l.loginTitle),
+              TitleLarge(l.loginTitle, align: TextAlign.center),
               const SizedBox(height: UISpace.space1),
-              BodySmall(l.loginSubtitle, color: AppColors.fgMuted),
+              BodySmall(l.loginSubtitle, color: AppColors.fgMuted, align: TextAlign.center),
               const SizedBox(height: UISpace.space5),
               SmartTextField(
                 key: AppTestKeys.loginUsernameField,
                 controller: _username,
                 label: l.loginUsernameLabel,
                 hint: l.loginUsernameHint,
-                prefixIcon: Icons.alternate_email_rounded,
+                prefixIcon: Icons.person_outline_rounded,
                 enabled: !loading,
-                keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
-                autofillHints: const [AutofillHints.username, AutofillHints.email],
+                autofillHints: const [AutofillHints.username],
                 onSubmitted: (_) => _passwordFocus.requestFocus(),
                 validator: (value) => (value ?? '').trim().isEmpty ? l.loginUsernameRequired : null,
               ),
@@ -172,21 +185,21 @@ class _LoginPageState extends State<LoginPage> {
                 onSubmitted: (_) => _submit(),
                 validator: (value) => (value ?? '').isEmpty ? l.loginPasswordRequired : null,
               ),
-              Align(
-                alignment: Alignment.centerRight,
+              const SizedBox(height: UISpace.space5),
+              SmartButton.primary(
+                key: AppTestKeys.loginSubmitButton,
+                label: l.loginToApp(l.appName),
+                trailingIcon: Icons.arrow_forward_rounded,
+                loading: loading,
+                onPressed: _submit,
+              ),
+              const SizedBox(height: UISpace.space2),
+              Center(
                 child: SmartButton.ghost(
                   label: l.loginForgotPassword,
                   size: SmartButtonSize.sm,
                   onPressed: loading ? null : () => SmartToast.info(context, l.needHelpContactManager),
                 ),
-              ),
-              const SizedBox(height: UISpace.space2),
-              SmartButton.primary(
-                key: AppTestKeys.loginSubmitButton,
-                label: l.loginButton,
-                trailingIcon: Icons.arrow_forward_rounded,
-                loading: loading,
-                onPressed: _submit,
               ),
             ],
           ),
@@ -196,35 +209,62 @@ class _LoginPageState extends State<LoginPage> {
   }
 }
 
-/// "Secured connection" and the app's version, quietly at the bottom.
-class _Footer extends StatelessWidget {
+/// Under the card: who to ask for access, "Need help? Contact IT Support", and the version.
+class _Help extends StatelessWidget {
   final Future<PackageInfo> packageInfo;
 
-  const _Footer({required this.packageInfo});
+  const _Help({required this.packageInfo});
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
 
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.verified_user_outlined, size: 16, color: AppColors.success),
-            const SizedBox(width: UISpace.space1Half),
-            Caption(l.loginSecure, color: AppColors.fgFaint),
-          ],
-        ),
-        const SizedBox(height: UISpace.space1),
-        FutureBuilder<PackageInfo>(
-          future: packageInfo,
-          builder: (context, snapshot) {
-            final version = snapshot.data?.version;
-            return Caption(version == null ? '' : l.appVersion(version), color: AppColors.fgFaint);
-          },
-        ),
-      ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: UISpace.space4),
+      child: Column(
+        children: [
+          Container(
+            width: UISpace.space10,
+            height: UISpace.space10,
+            decoration: const BoxDecoration(color: AppColors.brand50, shape: BoxShape.circle),
+            child: const Icon(Icons.phonelink_lock_outlined, size: 20, color: AppColors.primary),
+          ),
+          const SizedBox(height: UISpace.space3),
+          BodySmall(l.loginAccessHelp, color: AppColors.fgMuted, align: TextAlign.center),
+          const SizedBox(height: UISpace.space2),
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: UISpace.space1,
+            children: [
+              Caption(l.loginNeedHelp, color: AppColors.fgMuted),
+              SmartPressable(
+                onTap: () => SmartToast.info(context, l.loginItSupportInfo),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: UISpace.space1),
+                  child: CaptionBold(l.loginContactIt, color: AppColors.primary),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: UISpace.space4),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.verified_user_outlined, size: 14, color: AppColors.success),
+              const SizedBox(width: UISpace.space1),
+              Caption(l.loginSecure, color: AppColors.fgFaint),
+              FutureBuilder<PackageInfo>(
+                future: packageInfo,
+                builder: (context, snapshot) {
+                  final version = snapshot.data?.version;
+                  return Caption(version == null ? '' : '  ·  ${l.appVersion(version)}', color: AppColors.fgFaint);
+                },
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

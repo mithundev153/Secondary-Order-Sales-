@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:secondary_sales/core/socket/socket_client.dart';
+import 'package:gbserp/core/socket/socket_client.dart';
 
 /// The live connection's status, for the UI (drawer → Developer → Live connection).
 class SocketCubit extends Cubit<SocketStatus> {

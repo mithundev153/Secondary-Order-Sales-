@@ -1,4 +1,4 @@
-import 'package:secondary_sales/features/auth/domain/repositories/auth_repository.dart';
+import 'package:gbserp/features/auth/domain/repositories/auth_repository.dart';
 
 class LogoutUseCase {
   LogoutUseCase(this.repository);

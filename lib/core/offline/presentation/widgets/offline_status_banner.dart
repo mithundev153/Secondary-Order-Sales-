@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:secondary_sales/core/common/connectivity/connectivity_cubit.dart';
-import 'package:secondary_sales/core/common/connectivity/connectivity_state.dart';
-import 'package:secondary_sales/core/offline/sync/sync_cubit.dart';
-import 'package:secondary_sales/core/presentation/smart/smart_sync_banner.dart';
-import 'package:secondary_sales/core/routes/app_routes.dart';
+import 'package:gbserp/core/common/connectivity/connectivity_cubit.dart';
+import 'package:gbserp/core/common/connectivity/connectivity_state.dart';
+import 'package:gbserp/core/offline/sync/sync_cubit.dart';
+import 'package:gbserp/core/presentation/smart/smart_sync_banner.dart';
+import 'package:gbserp/core/routes/app_routes.dart';
 
 /// [SmartSyncBanner] fed from the app's connectivity and outbox. Drop it at the top of any page:
 ///

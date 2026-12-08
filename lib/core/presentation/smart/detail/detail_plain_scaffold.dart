@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:secondary_sales/core/presentation/smart/app_bar/primary_app_bar_widget.dart';
-import 'package:secondary_sales/core/theme/app_colors.dart';
+import 'package:gbserp/core/presentation/smart/app_bar/primary_app_bar_widget.dart';
+import 'package:gbserp/core/theme/app_colors.dart';
 
 /// A v2 detail page's loading, error and empty states, under a plain app bar since there is no
 /// header to show yet. The error state's body is usually a `DetailErrorView`.

@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_avatar.dart';
+import 'package:gbserp/core/presentation/smart/dashboard/dashboard_avatar.dart';
 
 /// What a role dashboard's list tab (purchase, sales, approvals…) shows in its blue gradient
 /// header, matching the [DashboardHeader] the home and stock tabs open with: who is signed in, the

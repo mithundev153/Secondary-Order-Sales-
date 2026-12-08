@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:secondary_sales/core/common/localization/language_drawer_action.dart';
-import 'package:secondary_sales/core/offline/sync/sync_cubit.dart';
-import 'package:secondary_sales/core/presentation/smart/smart.dart';
-import 'package:secondary_sales/core/routes/app_routes.dart';
-import 'package:secondary_sales/core/utils/asset_icons.dart';
-import 'package:secondary_sales/features/auth/domain/entities/auth_user.dart';
-import 'package:secondary_sales/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:secondary_sales/features/dashboard/presentation/cubit/dashboard_tab_cubit.dart';
-import 'package:secondary_sales/features/dashboard/presentation/dashboard_actions.dart';
-import 'package:secondary_sales/features/secondary_order/presentation/cubit/secondary_orders_cubit.dart';
-import 'package:secondary_sales/l10n/app_localizations.dart';
+import 'package:gbserp/core/common/localization/language_drawer_action.dart';
+import 'package:gbserp/core/offline/sync/sync_cubit.dart';
+import 'package:gbserp/core/presentation/smart/smart.dart';
+import 'package:gbserp/core/routes/app_routes.dart';
+import 'package:gbserp/core/utils/asset_icons.dart';
+import 'package:gbserp/features/auth/domain/entities/auth_user.dart';
+import 'package:gbserp/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:gbserp/features/dashboard/presentation/cubit/dashboard_tab_cubit.dart';
+import 'package:gbserp/features/dashboard/presentation/dashboard_actions.dart';
+import 'package:gbserp/features/sales_order/presentation/cubit/sales_orders_cubit.dart';
+import 'package:gbserp/l10n/app_localizations.dart';
 
 /// The main screen's side menu: who is signed in, Settings (sync, language), Developer (UI kit,
-/// live connection — not in production), Secondary order, and log out at the bottom.
+/// UI kit — not in production), Sales order, and log out at the bottom.
 class HomeDrawer extends StatelessWidget {
   final AuthUser user;
 
@@ -25,7 +25,7 @@ class HomeDrawer extends StatelessWidget {
     final sync = context.watch<SyncCubit>().state;
 
     // Read now: the menu's own context is gone once it has closed.
-    final orders = context.read<SecondaryOrdersCubit>();
+    final orders = context.read<SalesOrdersCubit>();
     final tabs = context.read<DashboardTabCubit>();
     final auth = context.read<AuthBloc>();
 
@@ -62,7 +62,7 @@ class HomeDrawer extends StatelessWidget {
           ],
         ),
         // Smart UI kit — kept for later. To show it again, uncomment this and import
-        // 'package:secondary_sales/core/network/environment.dart'.
+        // 'package:gbserp/core/network/environment.dart'.
         // if (!EnvironmentConfig.isProd)
         //   DashboardDrawerSection(
         //     title: l.drawerDeveloper,
@@ -76,23 +76,23 @@ class HomeDrawer extends StatelessWidget {
         //       ),
         //     ],
         //   ),
-        // Right above log out: secondary order.
+        // Right above log out: sales order.
         DashboardDrawerSection(
-          title: l.drawerSecondaryOrder,
+          title: l.drawerSalesOrder,
           actions: [
             DashboardDrawerAction(
               icon: AssetIcons.shoppingCart,
               tone: DashboardTone.brand,
-              label: l.soNewTitle,
-              subtitle: l.soNewHint,
+              label: l.salesNewTitle,
+              subtitle: l.salesNewHint,
               onTap: () =>
                   DashboardDrawer.closeThen(context, (page) => DashboardActions.newOrder(Navigator.of(page), orders)),
             ),
             DashboardDrawerAction(
               icon: AssetIcons.receipt,
               tone: DashboardTone.info,
-              label: l.soOrdersTitle,
-              subtitle: l.soOrdersHint,
+              label: l.salesOrdersTitle,
+              subtitle: l.salesOrdersHint,
               // The Orders tab is right here.
               onTap: () => DashboardDrawer.closeThen(context, (_) => DashboardActions.showOrders(tabs, orders)),
             ),

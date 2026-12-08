@@ -1,5 +1,5 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:secondary_sales/core/local/local_storage_key.dart';
+import 'package:gbserp/core/local/local_storage_key.dart';
 
 class AuthTokens {
   final String accessToken;

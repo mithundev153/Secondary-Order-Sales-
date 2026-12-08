@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_motion.dart';
-import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
-import 'package:secondary_sales/core/theme/app_colors.dart';
-import 'package:secondary_sales/core/theme/app_shadows.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:gbserp/core/presentation/smart/dashboard/dashboard_motion.dart';
+import 'package:gbserp/core/presentation/smart/texts/bodys.dart';
+import 'package:gbserp/core/theme/app_colors.dart';
+import 'package:gbserp/core/theme/app_shadows.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
 
 /// Where a [DashboardSegmentedControl] sits, which sets its track and ink.
 enum DashboardSegmentedStyle {

@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:secondary_sales/core/presentation/smart/loading_widgets/shimmer_loading.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:gbserp/core/presentation/smart/loading_widgets/shimmer_loading.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
 
 /// What sits at the start of a [SkeletonListTile].
 enum SkeletonLeading { none, circle, square }

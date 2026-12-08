@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
-import 'package:secondary_sales/core/error/api_failure.dart';
-import 'package:secondary_sales/core/network/api_client.dart';
+import 'package:gbserp/core/error/api_failure.dart';
+import 'package:gbserp/core/network/api_client.dart';
 
 /// What happened to one change sent to the server.
 sealed class SyncOutcome {

@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
-import 'package:secondary_sales/core/error/failures.dart';
-import 'package:secondary_sales/features/auth/domain/entities/auth_user.dart';
-import 'package:secondary_sales/features/auth/domain/repositories/auth_repository.dart';
+import 'package:gbserp/core/error/failures.dart';
+import 'package:gbserp/features/auth/domain/entities/auth_user.dart';
+import 'package:gbserp/features/auth/domain/repositories/auth_repository.dart';
 
 /// The offline session: whether one is open, and turning it into a real one when online.
 class OfflineSessionUseCase {

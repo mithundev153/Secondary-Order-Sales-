@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_entrance.dart';
-import 'package:secondary_sales/core/presentation/smart/detail/detail_hero.dart';
-import 'package:secondary_sales/core/presentation/smart/detail/detail_hero_bar.dart';
-import 'package:secondary_sales/core/presentation/smart/others/lifted_box.dart';
-import 'package:secondary_sales/core/theme/app_colors.dart';
-import 'package:secondary_sales/core/utils/responsive_breakpoints.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:gbserp/core/presentation/smart/dashboard/dashboard_entrance.dart';
+import 'package:gbserp/core/presentation/smart/detail/detail_hero.dart';
+import 'package:gbserp/core/presentation/smart/detail/detail_hero_bar.dart';
+import 'package:gbserp/core/presentation/smart/others/lifted_box.dart';
+import 'package:gbserp/core/theme/app_colors.dart';
+import 'package:gbserp/core/utils/responsive_breakpoints.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
 
 /// The measurements a [DetailHeroScaffold] hands its bar and hero, worked out from the screen width.
 class DetailHeroLayout {

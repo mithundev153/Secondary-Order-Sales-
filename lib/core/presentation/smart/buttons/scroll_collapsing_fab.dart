@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:secondary_sales/core/presentation/smart/buttons/app_floating_action_button.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:gbserp/core/presentation/smart/buttons/app_floating_action_button.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
 
 /// [child] with a compact [AppFloatingActionButton] floating at its bottom end: icon and label
 /// while the user is at the top or scrolling back up, closing to the icon alone while they

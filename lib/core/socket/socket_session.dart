@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:secondary_sales/core/socket/socket_client.dart';
+import 'package:gbserp/core/socket/socket_client.dart';
 
 /// Keeps the socket up exactly while a real session is open:
 ///

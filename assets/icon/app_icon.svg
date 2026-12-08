@@ -13,38 +13,25 @@
 <rect width="1024" height="1024" fill="url(#bg)"/>
 <rect width="1024" height="1024" fill="url(#glow2)"/>
 <rect width="1024" height="1024" fill="url(#glow)"/>
-<g transform="translate(512,516) scale(1.30) translate(-532,-485)"><g id="art">
-  <!-- shop shadow -->
-  <ellipse cx="500" cy="752" rx="250" ry="22" fill="#001F45" opacity="0.28"/>
-  <!-- shop body -->
-  <rect x="292" y="440" width="416" height="300" rx="26" fill="#FFFFFF"/>
-  <!-- counter line -->
-  <rect x="292" y="440" width="416" height="34" fill="#D6E8FF"/>
-  <!-- door -->
-  <path d="M452 740 V600 a26 26 0 0 1 26 -26 h44 a26 26 0 0 1 26 26 V740 Z" fill="#004A9C"/>
-  <circle cx="530" cy="662" r="7" fill="#4D9CFF"/>
-  <!-- windows -->
-  <rect x="332" y="512" width="88" height="86" rx="14" fill="#B3D4FF"/>
-  <rect x="580" y="512" width="88" height="86" rx="14" fill="#B3D4FF"/>
-  <!-- awning band -->
-  <path d="M300 306 H700 L748 406 H252 Z" fill="#FFFFFF"/>
-  <path d="M380 306 L364 406 H300 Z M460 306 L452 406 H404 Z" fill="#1EA7A4" opacity="0"/>
-  <!-- awning stripes -->
-  <path d="M300 306 H366 L350 406 H252 Z" fill="#1EA7A4"/>
-  <path d="M434 306 H500 L500 406 H412 Z" fill="#1EA7A4"/>
-  <path d="M566 306 H634 L688 406 H588 Z" fill="#1EA7A4"/>
-  <!-- scallops -->
-  <g>
-    <path d="M252 406 h99 a49.5 49.5 0 0 1 -99 0 Z" fill="#17908D"/>
-    <path d="M351 406 h99 a49.5 49.5 0 0 1 -99 0 Z" fill="#E6F1FF"/>
-    <path d="M450 406 h99 a49.5 49.5 0 0 1 -99 0 Z" fill="#17908D"/>
-    <path d="M549 406 h100 a50 50 0 0 1 -100 0 Z" fill="#E6F1FF"/>
-    <path d="M649 406 h99 a49.5 49.5 0 0 1 -99 0 Z" fill="#17908D"/>
-  </g>
-  <!-- growth badge -->
-  <circle cx="690" cy="318" r="122" fill="#004A9C"/>
-  <circle cx="690" cy="318" r="106" fill="#FFB020"/>
-  <path d="M632 358 L674 316 L702 344 L750 290" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M716 280 H760 V324" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(512,500) scale(1.42) translate(-512,-520)"><g id="art">
+  <ellipse cx="512" cy="792" rx="270" ry="20" fill="#001F45" opacity="0.25"/>
+  <!-- top-left: reports -->
+  <rect x="262" y="262" width="230" height="230" rx="52" fill="#FFFFFF"/>
+  <rect x="314" y="384" width="34" height="62" rx="10" fill="#4D9CFF"/>
+  <rect x="360" y="342" width="34" height="104" rx="10" fill="#0A6AD6"/>
+  <rect x="406" y="306" width="34" height="140" rx="10" fill="#004A9C"/>
+  <!-- top-right: sales up -->
+  <rect x="532" y="262" width="230" height="230" rx="52" fill="#FFB020"/>
+  <path d="M578 430 L630 378 L662 410 L716 352" fill="none" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M676 340 H722 V386" fill="none" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- bottom-left: orders -->
+  <rect x="262" y="532" width="230" height="230" rx="52" fill="#1EA7A4"/>
+  <rect x="312" y="590" width="130" height="24" rx="12" fill="#FFFFFF"/>
+  <rect x="312" y="635" width="100" height="24" rx="12" fill="#FFFFFF" opacity="0.9"/>
+  <rect x="312" y="680" width="120" height="24" rx="12" fill="#FFFFFF" opacity="0.8"/>
+  <!-- bottom-right: approvals -->
+  <rect x="532" y="532" width="230" height="230" rx="52" fill="#FFFFFF"/>
+  <circle cx="647" cy="647" r="66" fill="#E6F1FF"/>
+  <path d="M614 648 L638 672 L684 624" fill="none" stroke="#004A9C" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
 </g></g>
 </svg>

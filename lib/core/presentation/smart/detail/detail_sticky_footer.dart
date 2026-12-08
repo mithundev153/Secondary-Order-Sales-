@@ -1,9 +1,9 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:secondary_sales/core/theme/app_colors.dart';
-import 'package:secondary_sales/core/theme/app_shadows.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:gbserp/core/theme/app_colors.dart';
+import 'package:gbserp/core/theme/app_shadows.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
 
 /// The white bar pinned under a v2 detail or review page, clear of the home indicator, holding the
 /// step the user can take next — or a note on why there is none.

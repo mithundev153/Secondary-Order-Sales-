@@ -2,7 +2,7 @@ import 'dart:math';
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
-import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_motion.dart';
+import 'package:gbserp/core/presentation/smart/dashboard/dashboard_motion.dart';
 
 class DashboardRingSegment {
   /// Share of the full circle, 0–1.

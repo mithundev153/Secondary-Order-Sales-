@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:secondary_sales/core/common/connectivity/connectivity_cubit.dart';
-import 'package:secondary_sales/core/common/localization/locale_cubit.dart';
-import 'package:secondary_sales/core/common/navigator_key.dart';
-import 'package:secondary_sales/core/di/service_locator.dart';
-import 'package:secondary_sales/core/offline/sync/sync_cubit.dart';
-import 'package:secondary_sales/core/routes/app_pages.dart';
-import 'package:secondary_sales/core/routes/app_routes.dart';
-import 'package:secondary_sales/core/routes/route_observer.dart';
-import 'package:secondary_sales/core/socket/socket_cubit.dart';
-import 'package:secondary_sales/core/theme/app_theme.dart';
-import 'package:secondary_sales/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:secondary_sales/l10n/app_localizations.dart';
+import 'package:gbserp/core/common/connectivity/connectivity_cubit.dart';
+import 'package:gbserp/core/common/localization/locale_cubit.dart';
+import 'package:gbserp/core/common/navigator_key.dart';
+import 'package:gbserp/core/di/service_locator.dart';
+import 'package:gbserp/core/offline/sync/sync_cubit.dart';
+import 'package:gbserp/core/routes/app_pages.dart';
+import 'package:gbserp/core/routes/app_routes.dart';
+import 'package:gbserp/core/routes/route_observer.dart';
+import 'package:gbserp/core/socket/socket_cubit.dart';
+import 'package:gbserp/core/theme/app_theme.dart';
+import 'package:gbserp/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:gbserp/l10n/app_localizations.dart';
 
 /// The app shell: the blocs every page shares (session, connectivity, language, sync, socket) above the
 /// navigator, the theme for the chosen language, and the routes.

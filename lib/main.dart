@@ -4,25 +4,30 @@ import 'dart:developer' as developer;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'package:gbserp/app.dart';
+import 'package:gbserp/core/common/device/device_info_service.dart';
+import 'package:gbserp/core/common/device/network_ip_service.dart';
+import 'package:gbserp/core/common/device/public_ip_service.dart';
+import 'package:gbserp/core/di/service_locator.dart' as di;
+import 'package:gbserp/core/network/environment.dart';
+import 'package:gbserp/core/offline/sync/sync_engine.dart';
+import 'package:gbserp/core/presentation/smart/app_error_view.dart';
+import 'package:gbserp/core/socket/socket_session.dart';
+import 'package:gbserp/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:gbserp/features/auth/presentation/bloc/auth_state.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:secondary_sales/app.dart';
-import 'package:secondary_sales/core/common/device/device_info_service.dart';
-import 'package:secondary_sales/core/common/device/network_ip_service.dart';
-import 'package:secondary_sales/core/common/device/public_ip_service.dart';
-import 'package:secondary_sales/core/di/service_locator.dart' as di;
-import 'package:secondary_sales/core/network/environment.dart';
-import 'package:secondary_sales/core/offline/sync/sync_engine.dart';
-import 'package:secondary_sales/core/presentation/smart/app_error_view.dart';
-import 'package:secondary_sales/core/socket/socket_session.dart';
-import 'package:secondary_sales/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:secondary_sales/features/auth/presentation/bloc/auth_state.dart';
 
 /// Which server the app talks to. Switch it at build time:
 /// `flutter run --dart-define=ENV=production` (production, uat, qa, development, local).
 const _environment = String.fromEnvironment('ENV', defaultValue: 'development');
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  final binding = WidgetsFlutterBinding.ensureInitialized();
+  // The phone's own splash (the logo on brand blue) stays up while the app starts and the kept
+  // session is read; SplashPage takes it down once it knows where to go. One splash, no second
+  // screen after it.
+  FlutterNativeSplash.preserve(widgetsBinding: binding);
   _catchErrors();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 

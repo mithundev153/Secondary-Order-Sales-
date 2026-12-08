@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
-import 'package:secondary_sales/core/theme/app_colors.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:gbserp/core/presentation/smart/texts/bodys.dart';
+import 'package:gbserp/core/theme/app_colors.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
 
 /// A dropdown-styled filter trigger: an icon, what is picked (or the filter's name), a clear "×"
 /// once something is, and a caret. Filter sheets use it for the choices that open a picker of their

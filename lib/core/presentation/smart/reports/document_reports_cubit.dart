@@ -1,8 +1,8 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:secondary_sales/core/common/domain/entities/document_report.dart';
-import 'package:secondary_sales/core/error/failures.dart';
-import 'package:secondary_sales/core/presentation/smart/reports/document_reports_state.dart';
+import 'package:gbserp/core/common/domain/entities/document_report.dart';
+import 'package:gbserp/core/error/failures.dart';
+import 'package:gbserp/core/presentation/smart/reports/document_reports_state.dart';
 
 /// Downloads [report] to the device and gives the saved PDF's path — a feature's own download use
 /// case, bound to the record the reports belong to.

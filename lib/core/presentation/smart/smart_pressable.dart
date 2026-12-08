@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:secondary_sales/core/presentation/smart/smart_tone.dart';
+import 'package:gbserp/core/presentation/smart/smart_tone.dart';
 
 /// Shrinks a little while pressed and gives a light haptic on tap — the feel every tappable smart
 /// widget shares. Without [onTap] it is inert.

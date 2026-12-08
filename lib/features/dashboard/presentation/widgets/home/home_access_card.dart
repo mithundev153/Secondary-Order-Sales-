@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:secondary_sales/core/presentation/smart/smart.dart';
-import 'package:secondary_sales/core/theme/app_colors.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
-import 'package:secondary_sales/l10n/app_localizations.dart';
+import 'package:gbserp/core/presentation/smart/smart.dart';
+import 'package:gbserp/core/theme/app_colors.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
+import 'package:gbserp/l10n/app_localizations.dart';
 
 /// What the account may do, from the login's `permissions`, grouped by area: "order.create" and
 /// "order.view" become one "Order" row with Create and View chips.

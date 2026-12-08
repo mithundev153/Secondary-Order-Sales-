@@ -1,0 +1,525 @@
+import 'package:equatable/equatable.dart';
+
+/// A named choice from the server: sales channel, delivery mode, operating unit, payment terms.
+class OrderOption extends Equatable {
+  final int id;
+  final String name;
+
+  const OrderOption({required this.id, required this.name});
+
+  @override
+  List<Object?> get props => [id, name];
+}
+
+/// The order's type, e.g. "Cash(BDT-Local)". A credit type is checked against the customer's
+/// credit limit.
+class OrderType extends Equatable {
+  final int id;
+  final String name;
+  final bool isCredit;
+
+  const OrderType({required this.id, required this.name, this.isCredit = false});
+
+  @override
+  List<Object?> get props => [id, name, isCredit];
+}
+
+/// A price list: the agreed price of each product it covers, by product id. A product it does not
+/// cover has no existing price — any price asked for it needs acceptance.
+class Pricelist extends Equatable {
+  final int id;
+  final String name;
+  final String currency;
+  final Map<int, double> prices;
+
+  const Pricelist({required this.id, required this.name, this.currency = 'BDT', this.prices = const {}});
+
+  double? priceOf(int productId) => prices[productId];
+
+  @override
+  List<Object?> get props => [id, name, currency, prices];
+}
+
+enum RegionType { local, foreign }
+
+enum VatType { vat, nonVat }
+
+enum BondType { bonded, nonBonded }
+
+/// A customer address (invoice or delivery).
+class CustomerAddress extends Equatable {
+  final int id;
+  final String label;
+  final String address;
+
+  const CustomerAddress({required this.id, required this.label, required this.address});
+
+  @override
+  List<Object?> get props => [id, label, address];
+}
+
+/// A customer that can be sold to, with what the order form fills in from it.
+class Customer extends Equatable {
+  final int id;
+  final String code;
+  final String name;
+
+  /// "Corporate", "Dealer", "Retail"…
+  final String customerType;
+
+  /// What the customer owes now, and how far they may go on credit.
+  final double balance;
+  final double creditLimit;
+  final String phone;
+  final String contactPerson;
+  final List<CustomerAddress> addresses;
+  final int salesChannelId;
+  final int pricelistId;
+  final int paymentTermId;
+  final RegionType region;
+
+  const Customer({
+    required this.id,
+    required this.code,
+    required this.name,
+    this.customerType = 'Corporate',
+    this.balance = 0,
+    this.creditLimit = 0,
+    this.phone = '',
+    this.contactPerson = '',
+    this.addresses = const [],
+    required this.salesChannelId,
+    required this.pricelistId,
+    required this.paymentTermId,
+    this.region = RegionType.local,
+  });
+
+  /// "[AXC-0007] AARON DENIM LTD."
+  String get display => '[$code] $name';
+
+  bool get overCreditLimit => creditLimit > 0 && balance > creditLimit;
+
+  @override
+  List<Object?> get props => [id, code, name, customerType, balance, creditLimit, phone, addresses];
+}
+
+/// How a product is packed, e.g. "1000 Kg IBC Tank" holding 1000 of the product's unit.
+class PackingUnit extends Equatable {
+  final int id;
+  final String name;
+  final double size;
+
+  const PackingUnit({required this.id, required this.name, required this.size});
+
+  @override
+  List<Object?> get props => [id, name, size];
+}
+
+class Product extends Equatable {
+  final int id;
+  final String code;
+  final String name;
+  final String description;
+
+  /// The unit the quantity is counted in: "kg", "L", "Pcs".
+  final String uom;
+  final List<PackingUnit> packings;
+
+  const Product({
+    required this.id,
+    required this.code,
+    required this.name,
+    this.description = '',
+    this.uom = 'kg',
+    this.packings = const [],
+  });
+
+  /// "[01-027] Sequestering Agent …"
+  String get display => '[$code] $name';
+
+  @override
+  List<Object?> get props => [id, code, name, description, uom, packings];
+}
+
+/// One line being written on the phone: the product, how much, and at what price, with the agent's
+/// commission and any discount. The subtotal is what the customer pays for it.
+class OrderLineDraft extends Equatable {
+  final Product product;
+  final double qty;
+  final PackingUnit? packing;
+
+  /// The price asked — the pricelist's when there is one, or what the rep typed.
+  final double unitPrice;
+  final double commissionPercent;
+
+  /// Commission per unit of quantity.
+  final double commissionUnit;
+
+  /// Off this line, in money.
+  final double discAmount;
+  final double finalDisc;
+
+  const OrderLineDraft({
+    required this.product,
+    this.qty = 0,
+    this.packing,
+    this.unitPrice = 0,
+    this.commissionPercent = 0,
+    this.commissionUnit = 0,
+    this.discAmount = 0,
+    this.finalDisc = 0,
+  });
+
+  double get gross => qty * unitPrice;
+  double get subtotal => gross - discAmount - finalDisc;
+  double get commission => gross * commissionPercent / 100 + qty * commissionUnit;
+
+  /// How many packs the quantity makes, e.g. 0.2 of a 1000 kg tank.
+  double? get packs => packing == null || packing!.size <= 0 ? null : qty / packing!.size;
+
+  OrderLineDraft copyWith({
+    double? qty,
+    PackingUnit? Function()? packing,
+    double? unitPrice,
+    double? commissionPercent,
+    double? commissionUnit,
+    double? discAmount,
+    double? finalDisc,
+  }) => OrderLineDraft(
+    product: product,
+    qty: qty ?? this.qty,
+    packing: packing != null ? packing() : this.packing,
+    unitPrice: unitPrice ?? this.unitPrice,
+    commissionPercent: commissionPercent ?? this.commissionPercent,
+    commissionUnit: commissionUnit ?? this.commissionUnit,
+    discAmount: discAmount ?? this.discAmount,
+    finalDisc: finalDisc ?? this.finalDisc,
+  );
+
+  @override
+  List<Object?> get props => [product, qty, packing, unitPrice, commissionPercent, commissionUnit, discAmount, finalDisc];
+}
+
+/// The order's header as filled in on the form.
+class OrderHeader extends Equatable {
+  final Customer customer;
+  final OrderOption? salesChannel;
+  final OrderType? type;
+  final Pricelist? pricelist;
+  final CustomerAddress? invoiceAddress;
+  final CustomerAddress? deliveryAddress;
+  final OrderOption? deliveryMode;
+  final OrderOption? operatingUnit;
+  final OrderOption? paymentTerm;
+  final RegionType region;
+  final VatType? vat;
+  final BondType? bond;
+  final bool demo;
+  final DateTime expiration;
+  final String poReference;
+  final DateTime? poDate;
+  final String note;
+
+  const OrderHeader({
+    required this.customer,
+    this.salesChannel,
+    this.type,
+    this.pricelist,
+    this.invoiceAddress,
+    this.deliveryAddress,
+    this.deliveryMode,
+    this.operatingUnit,
+    this.paymentTerm,
+    this.region = RegionType.local,
+    this.vat,
+    this.bond,
+    this.demo = false,
+    required this.expiration,
+    this.poReference = '',
+    this.poDate,
+    this.note = '',
+  });
+
+  OrderHeader copyWith({
+    OrderOption? salesChannel,
+    OrderType? type,
+    Pricelist? pricelist,
+    CustomerAddress? invoiceAddress,
+    CustomerAddress? deliveryAddress,
+    OrderOption? deliveryMode,
+    OrderOption? operatingUnit,
+    OrderOption? paymentTerm,
+    RegionType? region,
+    VatType? vat,
+    BondType? bond,
+    bool? demo,
+    DateTime? expiration,
+    String? poReference,
+    DateTime? Function()? poDate,
+    String? note,
+  }) => OrderHeader(
+    customer: customer,
+    salesChannel: salesChannel ?? this.salesChannel,
+    type: type ?? this.type,
+    pricelist: pricelist ?? this.pricelist,
+    invoiceAddress: invoiceAddress ?? this.invoiceAddress,
+    deliveryAddress: deliveryAddress ?? this.deliveryAddress,
+    deliveryMode: deliveryMode ?? this.deliveryMode,
+    operatingUnit: operatingUnit ?? this.operatingUnit,
+    paymentTerm: paymentTerm ?? this.paymentTerm,
+    region: region ?? this.region,
+    vat: vat ?? this.vat,
+    bond: bond ?? this.bond,
+    demo: demo ?? this.demo,
+    expiration: expiration ?? this.expiration,
+    poReference: poReference ?? this.poReference,
+    poDate: poDate != null ? poDate() : this.poDate,
+    note: note ?? this.note,
+  );
+
+  @override
+  List<Object?> get props => [
+    customer,
+    salesChannel,
+    type,
+    pricelist,
+    invoiceAddress,
+    deliveryAddress,
+    deliveryMode,
+    operatingUnit,
+    paymentTerm,
+    region,
+    vat,
+    bond,
+    demo,
+    expiration,
+    poReference,
+    poDate,
+    note,
+  ];
+}
+
+/// Why an order needs a manager's acceptance before it is approved.
+sealed class AcceptanceCause extends Equatable {
+  const AcceptanceCause();
+}
+
+/// The pricelist has no price for the product; the order asks [requested].
+class NoExistingPrice extends AcceptanceCause {
+  final String product;
+  final double requested;
+
+  const NoExistingPrice({required this.product, required this.requested});
+
+  @override
+  List<Object?> get props => [product, requested];
+}
+
+/// The order asks less than the pricelist price.
+class BelowListPrice extends AcceptanceCause {
+  final String product;
+  final double requested;
+  final double listPrice;
+
+  const BelowListPrice({required this.product, required this.requested, required this.listPrice});
+
+  @override
+  List<Object?> get props => [product, requested, listPrice];
+}
+
+/// On credit, the customer's balance with this order goes over their credit limit.
+class CreditLimitExceeded extends AcceptanceCause {
+  final double balanceAfter;
+  final double creditLimit;
+
+  const CreditLimitExceeded({required this.balanceAfter, required this.creditLimit});
+
+  @override
+  List<Object?> get props => [balanceAfter, creditLimit];
+}
+
+/// Draft (saved, not sent) → Sales Approval (waiting for a manager) → Approved; or Cancelled.
+enum SalesOrderStatus { draft, salesApproval, approved, cancelled }
+
+/// An order in a list.
+class SalesOrder extends Equatable {
+  final int id;
+
+  /// "SO-SSCL-DF-2026-026361"
+  final String number;
+  final String customerCode;
+  final String customerName;
+  final DateTime date;
+  final SalesOrderStatus status;
+  final String typeName;
+  final int lineCount;
+  final double totalQty;
+  final double deliveredQty;
+  final double invoicedQty;
+  final double total;
+
+  /// Number of acceptance causes, for the "needs acceptance" mark.
+  final int causeCount;
+
+  /// Made offline; goes to the server by itself.
+  final bool savedOnPhone;
+
+  const SalesOrder({
+    required this.id,
+    required this.number,
+    required this.customerCode,
+    required this.customerName,
+    required this.date,
+    required this.status,
+    this.typeName = '',
+    this.lineCount = 0,
+    this.totalQty = 0,
+    this.deliveredQty = 0,
+    this.invoicedQty = 0,
+    this.total = 0,
+    this.causeCount = 0,
+    this.savedOnPhone = false,
+  });
+
+  SalesOrder copyWith({SalesOrderStatus? status, bool? savedOnPhone}) => SalesOrder(
+    id: id,
+    number: number,
+    customerCode: customerCode,
+    customerName: customerName,
+    date: date,
+    status: status ?? this.status,
+    typeName: typeName,
+    lineCount: lineCount,
+    totalQty: totalQty,
+    deliveredQty: deliveredQty,
+    invoicedQty: invoicedQty,
+    total: total,
+    causeCount: causeCount,
+    savedOnPhone: savedOnPhone ?? this.savedOnPhone,
+  );
+
+  @override
+  List<Object?> get props => [id, number, status, total, deliveredQty, invoicedQty, savedOnPhone];
+}
+
+/// A line of a saved order, with how much has gone out and been invoiced.
+class SalesOrderLine extends Equatable {
+  final String productCode;
+  final String productName;
+  final String description;
+  final double qty;
+  final double delivered;
+  final double invoiced;
+  final String uom;
+  final String packing;
+  final double unitPrice;
+
+  /// Null: the pricelist has no price for it.
+  final double? listPrice;
+  final double commissionPercent;
+  final double commissionUnit;
+  final double discAmount;
+  final double finalDisc;
+
+  const SalesOrderLine({
+    required this.productCode,
+    required this.productName,
+    this.description = '',
+    required this.qty,
+    this.delivered = 0,
+    this.invoiced = 0,
+    this.uom = '',
+    this.packing = '',
+    required this.unitPrice,
+    this.listPrice,
+    this.commissionPercent = 0,
+    this.commissionUnit = 0,
+    this.discAmount = 0,
+    this.finalDisc = 0,
+  });
+
+  double get gross => qty * unitPrice;
+  double get subtotal => gross - discAmount - finalDisc;
+
+  /// The asked price is not the pricelist's (no price, or below it): shown in red.
+  bool get priceNeedsAcceptance => listPrice == null || unitPrice < listPrice!;
+
+  @override
+  List<Object?> get props => [productCode, qty, delivered, invoiced, unitPrice, listPrice, discAmount, finalDisc];
+}
+
+/// One step of an order's history.
+class SalesOrderEvent extends Equatable {
+  final SalesOrderStatus status;
+  final DateTime at;
+  final String by;
+  final String note;
+
+  const SalesOrderEvent({required this.status, required this.at, this.by = '', this.note = ''});
+
+  @override
+  List<Object?> get props => [status, at, by, note];
+}
+
+/// Everything on one order's page.
+class SalesOrderDetail extends Equatable {
+  final SalesOrder order;
+  final OrderHeader header;
+  final DateTime quotationDate;
+  final List<SalesOrderLine> lines;
+  final List<AcceptanceCause> causes;
+  final List<SalesOrderEvent> events;
+  final double taxable;
+  final double vatAmount;
+  final double total;
+  final double commission;
+  final int documentCount;
+  final int invoiceCount;
+
+  const SalesOrderDetail({
+    required this.order,
+    required this.header,
+    required this.quotationDate,
+    required this.lines,
+    this.causes = const [],
+    this.events = const [],
+    required this.taxable,
+    this.vatAmount = 0,
+    required this.total,
+    this.commission = 0,
+    this.documentCount = 0,
+    this.invoiceCount = 0,
+  });
+
+  SalesOrderEvent? eventOf(SalesOrderStatus status) {
+    for (final event in events.reversed) {
+      if (event.status == status) return event;
+    }
+    return null;
+  }
+
+  @override
+  List<Object?> get props => [order, header, lines, causes, events, total];
+}
+
+/// The choices the order form offers, loaded once.
+class SalesOrderOptions extends Equatable {
+  final List<OrderOption> salesChannels;
+  final List<OrderType> types;
+  final List<Pricelist> pricelists;
+  final List<OrderOption> deliveryModes;
+  final List<OrderOption> operatingUnits;
+  final List<OrderOption> paymentTerms;
+
+  const SalesOrderOptions({
+    this.salesChannels = const [],
+    this.types = const [],
+    this.pricelists = const [],
+    this.deliveryModes = const [],
+    this.operatingUnits = const [],
+    this.paymentTerms = const [],
+  });
+
+  @override
+  List<Object?> get props => [salesChannels, types, pricelists, deliveryModes, operatingUnits, paymentTerms];
+}

@@ -1,5 +1,5 @@
-import 'package:secondary_sales/core/utils/date_time_helper.dart';
-import 'package:secondary_sales/l10n/app_localizations.dart';
+import 'package:gbserp/core/utils/date_time_helper.dart';
+import 'package:gbserp/l10n/app_localizations.dart';
 
 /// The line under a dashboard's period selector, in the one pattern every role dashboard shows:
 /// "Today · Tue, 27 Oct 2026" for the day, and "Year to date · 01 Jul – 27 Oct 2026" for a longer

@@ -1,5 +1,5 @@
-import 'package:secondary_sales/core/common/domain/entities/status_object.dart';
-import 'package:secondary_sales/core/utils/json_parser.dart';
+import 'package:gbserp/core/common/domain/entities/status_object.dart';
+import 'package:gbserp/core/utils/json_parser.dart';
 
 class StatusObjectModel extends StatusObject {
   const StatusObjectModel({

@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:secondary_sales/core/common/connectivity/connectivity_cubit.dart';
-import 'package:secondary_sales/core/common/connectivity/connectivity_state.dart';
-import 'package:secondary_sales/core/presentation/smart/buttons/button_token.dart';
-import 'package:secondary_sales/core/presentation/smart/buttons/icon_button_widget.dart';
-import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_header_gradient.dart';
-import 'package:secondary_sales/core/presentation/smart/indicators/network_status_indicator_widget.dart';
-import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
-import 'package:secondary_sales/core/presentation/smart/texts/headline.dart';
-import 'package:secondary_sales/core/theme/app_colors.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:gbserp/core/common/connectivity/connectivity_cubit.dart';
+import 'package:gbserp/core/common/connectivity/connectivity_state.dart';
+import 'package:gbserp/core/presentation/smart/buttons/button_token.dart';
+import 'package:gbserp/core/presentation/smart/buttons/icon_button_widget.dart';
+import 'package:gbserp/core/presentation/smart/dashboard/dashboard_header_gradient.dart';
+import 'package:gbserp/core/presentation/smart/indicators/network_status_indicator_widget.dart';
+import 'package:gbserp/core/presentation/smart/texts/bodys.dart';
+import 'package:gbserp/core/presentation/smart/texts/headline.dart';
+import 'package:gbserp/core/theme/app_colors.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
 
 class PrimaryAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
   const PrimaryAppBarWidget({

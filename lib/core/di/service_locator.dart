@@ -1,63 +1,57 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
+import 'package:gbserp/core/common/auth/auth_api.dart';
+import 'package:gbserp/core/common/auth/auth_session.dart';
+import 'package:gbserp/core/common/auth/auth_tokens.dart';
+import 'package:gbserp/core/common/auth/session_expiry_handler.dart';
+import 'package:gbserp/core/common/connectivity/connectivity_cubit.dart';
+import 'package:gbserp/core/common/connectivity/reconnect_signal.dart';
+import 'package:gbserp/core/common/device/device_info_service.dart';
+import 'package:gbserp/core/common/device/network_ip_service.dart';
+import 'package:gbserp/core/common/device/public_ip_service.dart';
+import 'package:gbserp/core/common/localization/locale_cubit.dart';
+import 'package:gbserp/core/local/hive_local_storage.dart';
+import 'package:gbserp/core/local/local_storage.dart';
+import 'package:gbserp/core/network/api_client.dart';
+import 'package:gbserp/core/network/device_header_interceptor.dart';
+import 'package:gbserp/core/network/environment.dart';
+import 'package:gbserp/core/network/network_status.dart';
+import 'package:gbserp/core/offline/cache/cache_store.dart';
+import 'package:gbserp/core/offline/database/app_database.dart';
+import 'package:gbserp/core/offline/offline_account.dart';
+import 'package:gbserp/core/offline/offline_first.dart';
+import 'package:gbserp/core/offline/sync/sync_cubit.dart';
+import 'package:gbserp/core/offline/sync/sync_engine.dart';
+import 'package:gbserp/core/offline/sync/sync_queue.dart';
+import 'package:gbserp/core/offline/sync/sync_sender.dart';
+import 'package:gbserp/core/socket/socket_client.dart';
+import 'package:gbserp/core/socket/socket_cubit.dart';
+import 'package:gbserp/core/socket/socket_session.dart';
+import 'package:gbserp/features/auth/data/datasources/auth_offline_data_source.dart';
+import 'package:gbserp/features/auth/data/datasources/auth_remote_data_source.dart';
+import 'package:gbserp/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:gbserp/features/auth/domain/repositories/auth_repository.dart';
+import 'package:gbserp/features/auth/domain/usecases/get_signed_in_user_usecase.dart';
+import 'package:gbserp/features/auth/domain/usecases/logout_usecase.dart';
+import 'package:gbserp/features/auth/domain/usecases/offline_session_usecase.dart';
+import 'package:gbserp/features/auth/domain/usecases/sign_in_usecase.dart';
+import 'package:gbserp/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:gbserp/features/auth/presentation/bloc/auth_event.dart';
+import 'package:gbserp/features/dashboard/data/datasources/dashboard_remote_data_source.dart';
+import 'package:gbserp/features/dashboard/data/repositories/dashboard_repository_impl.dart';
+import 'package:gbserp/features/dashboard/domain/repositories/dashboard_repository.dart';
+import 'package:gbserp/features/dashboard/domain/usecases/get_dashboard_summary_usecase.dart';
+import 'package:gbserp/features/dashboard/presentation/cubit/dashboard_summary_cubit.dart';
+import 'package:gbserp/features/sales_order/data/repositories/sales_order_repository_mock.dart';
+import 'package:gbserp/features/sales_order/domain/entities/sales_order_entities.dart';
+import 'package:gbserp/features/sales_order/domain/repositories/sales_order_repository.dart';
+import 'package:gbserp/features/sales_order/presentation/cubit/customers_cubit.dart';
+import 'package:gbserp/features/sales_order/presentation/cubit/sales_order_detail_cubit.dart';
+import 'package:gbserp/features/sales_order/presentation/cubit/sales_order_form_cubit.dart';
+import 'package:gbserp/features/sales_order/presentation/cubit/sales_orders_cubit.dart';
 // @generator:imports
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
-import 'package:secondary_sales/core/common/auth/auth_api.dart';
-import 'package:secondary_sales/core/common/auth/auth_session.dart';
-import 'package:secondary_sales/core/common/auth/auth_tokens.dart';
-import 'package:secondary_sales/core/common/auth/session_expiry_handler.dart';
-import 'package:secondary_sales/core/common/connectivity/connectivity_cubit.dart';
-import 'package:secondary_sales/core/common/connectivity/reconnect_signal.dart';
-import 'package:secondary_sales/core/common/device/device_info_service.dart';
-import 'package:secondary_sales/core/common/device/network_ip_service.dart';
-import 'package:secondary_sales/core/common/device/public_ip_service.dart';
-import 'package:secondary_sales/core/common/localization/locale_cubit.dart';
-import 'package:secondary_sales/core/local/hive_local_storage.dart';
-import 'package:secondary_sales/core/local/local_storage.dart';
-import 'package:secondary_sales/core/network/api_client.dart';
-import 'package:secondary_sales/core/network/device_header_interceptor.dart';
-import 'package:secondary_sales/core/network/environment.dart';
-import 'package:secondary_sales/core/network/network_status.dart';
-import 'package:secondary_sales/core/offline/cache/cache_store.dart';
-import 'package:secondary_sales/core/offline/database/app_database.dart';
-import 'package:secondary_sales/core/offline/offline_account.dart';
-import 'package:secondary_sales/core/offline/offline_first.dart';
-import 'package:secondary_sales/core/offline/sync/sync_cubit.dart';
-import 'package:secondary_sales/core/offline/sync/sync_engine.dart';
-import 'package:secondary_sales/core/offline/sync/sync_queue.dart';
-import 'package:secondary_sales/core/offline/sync/sync_sender.dart';
-import 'package:secondary_sales/core/socket/socket_client.dart';
-import 'package:secondary_sales/core/socket/socket_cubit.dart';
-import 'package:secondary_sales/core/socket/socket_session.dart';
-import 'package:secondary_sales/features/auth/data/datasources/auth_offline_data_source.dart';
-import 'package:secondary_sales/features/auth/data/datasources/auth_remote_data_source.dart';
-import 'package:secondary_sales/features/auth/data/repositories/auth_repository_impl.dart';
-import 'package:secondary_sales/features/auth/domain/repositories/auth_repository.dart';
-import 'package:secondary_sales/features/auth/domain/usecases/get_signed_in_user_usecase.dart';
-import 'package:secondary_sales/features/auth/domain/usecases/logout_usecase.dart';
-import 'package:secondary_sales/features/auth/domain/usecases/offline_session_usecase.dart';
-import 'package:secondary_sales/features/auth/domain/usecases/sign_in_usecase.dart';
-import 'package:secondary_sales/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:secondary_sales/features/auth/presentation/bloc/auth_event.dart';
-import 'package:secondary_sales/features/dashboard/data/datasources/dashboard_remote_data_source.dart';
-import 'package:secondary_sales/features/dashboard/data/repositories/dashboard_repository_impl.dart';
-import 'package:secondary_sales/features/dashboard/domain/repositories/dashboard_repository.dart';
-import 'package:secondary_sales/features/dashboard/domain/usecases/get_dashboard_summary_usecase.dart';
-import 'package:secondary_sales/features/dashboard/presentation/cubit/dashboard_summary_cubit.dart';
-import 'package:secondary_sales/features/leave/data/datasources/leave_remote_data_source.dart';
-import 'package:secondary_sales/features/leave/data/repositories/leave_repository_impl.dart';
-import 'package:secondary_sales/features/leave/domain/repositories/leave_repository.dart';
-import 'package:secondary_sales/features/leave/domain/usecases/leave_usecases.dart';
-import 'package:secondary_sales/features/leave/presentation/cubit/apply_leave_cubit.dart';
-import 'package:secondary_sales/features/leave/presentation/cubit/leave_requests_cubit.dart';
-import 'package:secondary_sales/features/secondary_order/data/repositories/secondary_order_repository_mock.dart';
-import 'package:secondary_sales/features/secondary_order/domain/entities/secondary_order_entities.dart';
-import 'package:secondary_sales/features/secondary_order/domain/repositories/secondary_order_repository.dart';
-import 'package:secondary_sales/features/secondary_order/presentation/cubit/outlets_cubit.dart';
-import 'package:secondary_sales/features/secondary_order/presentation/cubit/secondary_order_detail_cubit.dart';
-import 'package:secondary_sales/features/secondary_order/presentation/cubit/secondary_orders_cubit.dart';
-import 'package:secondary_sales/features/secondary_order/presentation/cubit/so_cart_cubit.dart';
 
 final sl = GetIt.instance;
 
@@ -199,23 +193,15 @@ Future<void> init(Box box) async {
   sl.registerLazySingleton(() => GetDashboardSummaryUseCase(sl()));
   sl.registerFactory(() => DashboardSummaryCubit(sl()));
 
-  ///! Features - Leave (apply works offline: it goes through the outbox)
-  sl.registerLazySingleton<LeaveRemoteDataSource>(() => LeaveRemoteDataSourceImpl(apiClient: sl()));
-  sl.registerLazySingleton<LeaveRepository>(() => LeaveRepositoryImpl(remoteDataSource: sl(), offline: sl()));
-  sl.registerLazySingleton(() => GetLeaveTypesUseCase(sl()));
-  sl.registerLazySingleton(() => GetLeaveRequestsUseCase(sl()));
-  sl.registerLazySingleton(() => ApplyLeaveUseCase(sl()));
-  sl.registerLazySingleton(() => WatchQueuedLeavesUseCase(sl()));
-  sl.registerFactory(() => ApplyLeaveCubit(getLeaveTypes: sl(), applyLeave: sl()));
-  sl.registerFactory(() => LeaveRequestsCubit(getLeaveRequests: sl(), watchQueued: sl()));
-
-  ///! Features - Secondary order (UI on sample data for now)
-  // TODO(api): SecondaryOrderRepositoryImpl(remoteDataSource: sl(), offline: sl()) once the API is wired.
-  sl.registerLazySingleton<SecondaryOrderRepository>(() => SecondaryOrderRepositoryMock(networkStatus: sl()));
-  sl.registerFactory(() => OutletsCubit(sl()));
-  sl.registerFactoryParam<SoCartCubit, Outlet, void>((outlet, _) => SoCartCubit(sl(), outlet: outlet));
-  sl.registerFactory(() => SecondaryOrdersCubit(sl()));
-  sl.registerFactory(() => SecondaryOrderDetailCubit(sl()));
+  ///! Features - Sales order (UI on sample data for now)
+  // TODO(api): SalesOrderRepositoryImpl(remoteDataSource: sl(), offline: sl()) once the API is wired.
+  sl.registerLazySingleton<SalesOrderRepository>(() => SalesOrderRepositoryMock(networkStatus: sl()));
+  sl.registerFactory(() => CustomersCubit(sl()));
+  sl.registerFactoryParam<SalesOrderFormCubit, Customer, void>(
+    (customer, _) => SalesOrderFormCubit(sl(), customer: customer),
+  );
+  sl.registerFactory(() => SalesOrdersCubit(sl()));
+  sl.registerFactory(() => SalesOrderDetailCubit(sl()));
 
   // @generator:di (tool/new_feature.dart registers new features above this line)
 }

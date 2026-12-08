@@ -1,8 +1,8 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:secondary_sales/core/base/guard.dart';
-import 'package:secondary_sales/core/error/exceptions.dart';
-import 'package:secondary_sales/core/error/failures.dart';
+import 'package:gbserp/core/base/guard.dart';
+import 'package:gbserp/core/error/exceptions.dart';
+import 'package:gbserp/core/error/failures.dart';
 
 void main() {
   test('a result comes back as Right', () async {

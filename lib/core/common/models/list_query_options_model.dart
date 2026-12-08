@@ -1,4 +1,4 @@
-import 'package:secondary_sales/core/common/domain/entities/list_query_options.dart';
+import 'package:gbserp/core/common/domain/entities/list_query_options.dart';
 
 /// Reads the search fields and filters a list offers from its response's `meta`. Anything
 /// missing or malformed is left out rather than failing the list.

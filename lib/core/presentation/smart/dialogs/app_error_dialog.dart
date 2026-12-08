@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:secondary_sales/core/constants/app_test_keys.dart';
-import 'package:secondary_sales/core/presentation/smart/buttons/button_token.dart';
-import 'package:secondary_sales/core/presentation/smart/buttons/primary_button_widget.dart';
-import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
-import 'package:secondary_sales/core/presentation/smart/texts/headline.dart';
-import 'package:secondary_sales/core/theme/app_colors.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
-import 'package:secondary_sales/l10n/app_localizations.dart';
+import 'package:gbserp/core/constants/app_test_keys.dart';
+import 'package:gbserp/core/presentation/smart/buttons/button_token.dart';
+import 'package:gbserp/core/presentation/smart/buttons/primary_button_widget.dart';
+import 'package:gbserp/core/presentation/smart/texts/bodys.dart';
+import 'package:gbserp/core/presentation/smart/texts/headline.dart';
+import 'package:gbserp/core/theme/app_colors.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
+import 'package:gbserp/l10n/app_localizations.dart';
 
 class AppErrorDialog {
   AppErrorDialog._();

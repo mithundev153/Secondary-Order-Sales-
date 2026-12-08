@@ -1,18 +1,18 @@
 import 'dart:async';
 
 import 'package:dartz/dartz.dart';
-import 'package:secondary_sales/core/base/guard.dart';
-import 'package:secondary_sales/core/common/auth/auth_session.dart';
-import 'package:secondary_sales/core/common/auth/auth_tokens.dart';
-import 'package:secondary_sales/core/error/failures.dart';
-import 'package:secondary_sales/core/local/local_storage.dart';
-import 'package:secondary_sales/core/local/local_storage_key.dart';
-import 'package:secondary_sales/core/offline/offline_account.dart';
-import 'package:secondary_sales/features/auth/data/datasources/auth_offline_data_source.dart';
-import 'package:secondary_sales/features/auth/data/datasources/auth_remote_data_source.dart';
-import 'package:secondary_sales/features/auth/data/models/auth_user_model.dart';
-import 'package:secondary_sales/features/auth/domain/entities/auth_user.dart';
-import 'package:secondary_sales/features/auth/domain/repositories/auth_repository.dart';
+import 'package:gbserp/core/base/guard.dart';
+import 'package:gbserp/core/common/auth/auth_session.dart';
+import 'package:gbserp/core/common/auth/auth_tokens.dart';
+import 'package:gbserp/core/error/failures.dart';
+import 'package:gbserp/core/local/local_storage.dart';
+import 'package:gbserp/core/local/local_storage_key.dart';
+import 'package:gbserp/core/offline/offline_account.dart';
+import 'package:gbserp/features/auth/data/datasources/auth_offline_data_source.dart';
+import 'package:gbserp/features/auth/data/datasources/auth_remote_data_source.dart';
+import 'package:gbserp/features/auth/data/models/auth_user_model.dart';
+import 'package:gbserp/features/auth/domain/entities/auth_user.dart';
+import 'package:gbserp/features/auth/domain/repositories/auth_repository.dart';
 
 /// Failure tokens of an offline sign-in; `ErrorText` turns them into words.
 abstract final class OfflineSignInError {

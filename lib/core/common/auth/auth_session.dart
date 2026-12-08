@@ -1,4 +1,4 @@
-import 'package:secondary_sales/core/common/auth/auth_tokens.dart';
+import 'package:gbserp/core/common/auth/auth_tokens.dart';
 
 class AuthSession {
   AuthSession(this.tokenStore);

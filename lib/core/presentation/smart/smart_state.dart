@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:secondary_sales/core/presentation/smart/smart_button.dart';
-import 'package:secondary_sales/core/presentation/smart/smart_depth.dart';
-import 'package:secondary_sales/core/presentation/smart/smart_tone.dart';
-import 'package:secondary_sales/core/theme/app_colors.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
-import 'package:secondary_sales/l10n/app_localizations.dart';
+import 'package:gbserp/core/presentation/smart/smart_button.dart';
+import 'package:gbserp/core/presentation/smart/smart_depth.dart';
+import 'package:gbserp/core/presentation/smart/smart_tone.dart';
+import 'package:gbserp/core/theme/app_colors.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
+import 'package:gbserp/l10n/app_localizations.dart';
 
 /// Nothing to show: a big soft icon, a title, a line and an optional action.
 class SmartEmptyState extends StatelessWidget {

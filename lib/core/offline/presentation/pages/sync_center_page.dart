@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:secondary_sales/core/common/connectivity/connectivity_cubit.dart';
-import 'package:secondary_sales/core/common/connectivity/connectivity_state.dart';
-import 'package:secondary_sales/core/di/service_locator.dart';
-import 'package:secondary_sales/core/error/error_text.dart';
-import 'package:secondary_sales/core/offline/database/app_database.dart';
-import 'package:secondary_sales/core/offline/presentation/widgets/offline_status_banner.dart';
-import 'package:secondary_sales/core/offline/sync/sync_cubit.dart';
-import 'package:secondary_sales/core/offline/sync/sync_queue.dart';
-import 'package:secondary_sales/core/presentation/smart/smart.dart';
-import 'package:secondary_sales/core/theme/app_colors.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
-import 'package:secondary_sales/l10n/app_localizations.dart';
+import 'package:gbserp/core/common/connectivity/connectivity_cubit.dart';
+import 'package:gbserp/core/common/connectivity/connectivity_state.dart';
+import 'package:gbserp/core/di/service_locator.dart';
+import 'package:gbserp/core/error/error_text.dart';
+import 'package:gbserp/core/offline/database/app_database.dart';
+import 'package:gbserp/core/offline/presentation/widgets/offline_status_banner.dart';
+import 'package:gbserp/core/offline/sync/sync_cubit.dart';
+import 'package:gbserp/core/offline/sync/sync_queue.dart';
+import 'package:gbserp/core/presentation/smart/smart.dart';
+import 'package:gbserp/core/theme/app_colors.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
+import 'package:gbserp/l10n/app_localizations.dart';
 
 /// The outbox, for the user: what is waiting, what the server turned down and why, and the
 /// buttons to sync now, retry or discard.

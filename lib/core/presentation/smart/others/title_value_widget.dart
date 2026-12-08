@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:secondary_sales/core/presentation/smart/texts/bodys.dart';
-import 'package:secondary_sales/core/utils/ui_spacing.dart';
+import 'package:gbserp/core/presentation/smart/texts/bodys.dart';
+import 'package:gbserp/core/utils/ui_spacing.dart';
 
 class TitleValueWidget extends StatelessWidget {
   const TitleValueWidget({

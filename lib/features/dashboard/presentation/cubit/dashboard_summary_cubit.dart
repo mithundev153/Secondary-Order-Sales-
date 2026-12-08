@@ -1,9 +1,9 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:secondary_sales/core/error/failures.dart';
-import 'package:secondary_sales/core/offline/offline.dart';
-import 'package:secondary_sales/features/dashboard/domain/entities/dashboard_summary.dart';
-import 'package:secondary_sales/features/dashboard/domain/usecases/get_dashboard_summary_usecase.dart';
+import 'package:gbserp/core/error/failures.dart';
+import 'package:gbserp/core/offline/offline.dart';
+import 'package:gbserp/features/dashboard/domain/entities/dashboard_summary.dart';
+import 'package:gbserp/features/dashboard/domain/usecases/get_dashboard_summary_usecase.dart';
 
 class DashboardSummaryState extends Equatable {
   /// What is shown, with when it was saved. Kept through a failed refresh.

@@ -107,7 +107,7 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:
-  /// **'Secondary Sales'**
+  /// **'GBSERP'**
   String get appName;
 
   /// No description provided for @appVersion.
@@ -416,16 +416,10 @@ abstract class AppLocalizations {
   /// **'Forgot password?'**
   String get loginForgotPassword;
 
-  /// No description provided for @loginHeroSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Take orders for your outlets, with trade offers and stock worked out for you.'**
-  String get loginHeroSubtitle;
-
   /// No description provided for @loginPasswordHint.
   ///
   /// In en, this message translates to:
-  /// **'Your password'**
+  /// **'Enter password'**
   String get loginPasswordHint;
 
   /// No description provided for @loginPasswordLabel.
@@ -449,38 +443,32 @@ abstract class AppLocalizations {
   /// No description provided for @loginSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Sign in with your account to continue'**
+  /// **'Enter your credentials to access the portal'**
   String get loginSubtitle;
 
   /// No description provided for @loginTitle.
   ///
   /// In en, this message translates to:
-  /// **'Sign in'**
+  /// **'Sign In'**
   String get loginTitle;
 
   /// No description provided for @loginUsernameHint.
   ///
   /// In en, this message translates to:
-  /// **'e.g. name@company.com'**
+  /// **'Enter ID'**
   String get loginUsernameHint;
 
   /// No description provided for @loginUsernameLabel.
   ///
   /// In en, this message translates to:
-  /// **'Username or email'**
+  /// **'Employee ID'**
   String get loginUsernameLabel;
 
   /// No description provided for @loginUsernameRequired.
   ///
   /// In en, this message translates to:
-  /// **'Enter your username'**
+  /// **'Enter your employee ID'**
   String get loginUsernameRequired;
-
-  /// No description provided for @loginWelcome.
-  ///
-  /// In en, this message translates to:
-  /// **'Welcome back'**
-  String get loginWelcome;
 
   /// No description provided for @logout.
   ///
@@ -745,24 +733,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'re signed in. Your features will show up here.'**
   String get dashboardWelcomeBody;
-
-  /// No description provided for @loginFeatureOrders.
-  ///
-  /// In en, this message translates to:
-  /// **'Orders'**
-  String get loginFeatureOrders;
-
-  /// No description provided for @loginFeatureOutlets.
-  ///
-  /// In en, this message translates to:
-  /// **'Outlets'**
-  String get loginFeatureOutlets;
-
-  /// No description provided for @loginFeatureDeliveries.
-  ///
-  /// In en, this message translates to:
-  /// **'Deliveries'**
-  String get loginFeatureDeliveries;
 
   /// No description provided for @drawerSettings.
   ///
@@ -1880,1103 +1850,1037 @@ abstract class AppLocalizations {
   /// **'Server'**
   String get profileServer;
 
-  /// No description provided for @drawerSecondaryOrder.
-  ///
-  /// In en, this message translates to:
-  /// **'Orders'**
-  String get drawerSecondaryOrder;
-
-  /// No description provided for @soNewTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Secondary order'**
-  String get soNewTitle;
-
-  /// No description provided for @soNewHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Take an order for an outlet'**
-  String get soNewHint;
-
-  /// No description provided for @soOrdersTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'My orders'**
-  String get soOrdersTitle;
-
-  /// No description provided for @soOrdersHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Every order and its status'**
-  String get soOrdersHint;
-
-  /// No description provided for @soOrdersCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} orders'**
-  String soOrdersCount(Object count);
-
-  /// No description provided for @soOrdersFound.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} orders'**
-  String soOrdersFound(Object count);
-
-  /// No description provided for @soOrdersSearchHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Search by order number or outlet'**
-  String get soOrdersSearchHint;
-
-  /// No description provided for @soStepOutlet.
-  ///
-  /// In en, this message translates to:
-  /// **'Step 1 of 3 · Outlet'**
-  String get soStepOutlet;
-
-  /// No description provided for @soStepProducts.
-  ///
-  /// In en, this message translates to:
-  /// **'Step 2 of 3 · Products'**
-  String get soStepProducts;
-
-  /// No description provided for @soStepReview.
-  ///
-  /// In en, this message translates to:
-  /// **'Step 3 of 3 · Review and submit'**
-  String get soStepReview;
-
-  /// No description provided for @soOutletSearchHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Search outlet by name, code, owner or market'**
-  String get soOutletSearchHint;
-
-  /// No description provided for @soNoOutlets.
-  ///
-  /// In en, this message translates to:
-  /// **'No outlets found'**
-  String get soNoOutlets;
-
-  /// No description provided for @soNoOutletsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Try another name or code.'**
-  String get soNoOutletsBody;
-
-  /// No description provided for @soDue.
-  ///
-  /// In en, this message translates to:
-  /// **'Due {amount}'**
-  String soDue(Object amount);
-
-  /// No description provided for @soChange.
-  ///
-  /// In en, this message translates to:
-  /// **'Change'**
-  String get soChange;
-
-  /// No description provided for @soOutlet.
-  ///
-  /// In en, this message translates to:
-  /// **'Outlet'**
-  String get soOutlet;
-
-  /// No description provided for @soProductSearchHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Search by name or code'**
-  String get soProductSearchHint;
-
-  /// No description provided for @soNoProducts.
-  ///
-  /// In en, this message translates to:
-  /// **'No products found'**
-  String get soNoProducts;
-
-  /// No description provided for @soNoProductsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Try another category or search.'**
-  String get soNoProductsBody;
-
-  /// No description provided for @soMrp.
-  ///
-  /// In en, this message translates to:
-  /// **'MRP {price}'**
-  String soMrp(Object price);
-
-  /// No description provided for @soPerPack.
-  ///
-  /// In en, this message translates to:
-  /// **'per {pack}'**
-  String soPerPack(Object pack);
-
-  /// No description provided for @soMsl.
-  ///
-  /// In en, this message translates to:
-  /// **'MSL'**
-  String get soMsl;
-
-  /// No description provided for @soStock.
-  ///
-  /// In en, this message translates to:
-  /// **'Stock {qty} {pack}'**
-  String soStock(Object qty, Object pack);
-
-  /// No description provided for @soOutOfStock.
-  ///
-  /// In en, this message translates to:
-  /// **'Out of stock'**
-  String get soOutOfStock;
-
-  /// No description provided for @soOverStock.
-  ///
-  /// In en, this message translates to:
-  /// **'More than the stock'**
-  String get soOverStock;
-
-  /// No description provided for @soOfferFreeGoods.
-  ///
-  /// In en, this message translates to:
-  /// **'Buy {buy} get {free}'**
-  String soOfferFreeGoods(Object buy, Object free);
-
-  /// No description provided for @soOfferDiscount.
-  ///
-  /// In en, this message translates to:
-  /// **'{percent}% off'**
-  String soOfferDiscount(Object percent);
-
-  /// No description provided for @soOfferDiscountFrom.
-  ///
-  /// In en, this message translates to:
-  /// **'{percent}% off from {qty}'**
-  String soOfferDiscountFrom(Object percent, Object qty);
-
-  /// No description provided for @soEnterQty.
-  ///
-  /// In en, this message translates to:
-  /// **'Quantity'**
-  String get soEnterQty;
-
-  /// No description provided for @soCartSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'{lines} products · {qty} qty'**
-  String soCartSummary(Object lines, Object qty);
-
-  /// No description provided for @soReviewButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Review'**
-  String get soReviewButton;
-
-  /// No description provided for @soLeaveTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Leave this order?'**
-  String get soLeaveTitle;
-
-  /// No description provided for @soLeaveMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'The products you picked will be removed.'**
-  String get soLeaveMessage;
-
-  /// No description provided for @soLeaveConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Leave'**
-  String get soLeaveConfirm;
-
-  /// No description provided for @soReviewTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Review order'**
-  String get soReviewTitle;
-
-  /// No description provided for @soNetPayable.
-  ///
-  /// In en, this message translates to:
-  /// **'Net payable'**
-  String get soNetPayable;
-
-  /// No description provided for @soYouSave.
-  ///
-  /// In en, this message translates to:
-  /// **'You save {amount}'**
-  String soYouSave(Object amount);
-
-  /// No description provided for @soFigureLines.
-  ///
-  /// In en, this message translates to:
-  /// **'Products'**
-  String get soFigureLines;
-
-  /// No description provided for @soFigureQty.
-  ///
-  /// In en, this message translates to:
-  /// **'Quantity'**
-  String get soFigureQty;
-
-  /// No description provided for @soFreeItems.
-  ///
-  /// In en, this message translates to:
-  /// **'Free items'**
-  String get soFreeItems;
-
-  /// No description provided for @soPieces.
-  ///
-  /// In en, this message translates to:
-  /// **'{qty} pcs'**
-  String soPieces(Object qty);
-
-  /// No description provided for @soNextOffer.
-  ///
-  /// In en, this message translates to:
-  /// **'Add {amount} more to get {percent}% off the whole order.'**
-  String soNextOffer(Object amount, Object percent);
-
-  /// No description provided for @soOverStockNote.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} products ask for more than the stock.'**
-  String soOverStockNote(Object count);
-
-  /// No description provided for @soOverStockSubmit.
-  ///
-  /// In en, this message translates to:
-  /// **'Not enough stock: {product}'**
-  String soOverStockSubmit(Object product);
-
-  /// No description provided for @soLinesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Order lines'**
-  String get soLinesTitle;
-
-  /// No description provided for @soAddMore.
-  ///
-  /// In en, this message translates to:
-  /// **'Add more'**
-  String get soAddMore;
-
-  /// No description provided for @soRemove.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove'**
-  String get soRemove;
-
-  /// No description provided for @soFreeGot.
-  ///
-  /// In en, this message translates to:
-  /// **'{qty} free'**
-  String soFreeGot(Object qty);
-
-  /// No description provided for @soDiscountGot.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} off'**
-  String soDiscountGot(Object amount);
-
-  /// No description provided for @soPaymentTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Payment'**
-  String get soPaymentTitle;
-
-  /// No description provided for @soPaymentCash.
-  ///
-  /// In en, this message translates to:
-  /// **'Cash'**
-  String get soPaymentCash;
-
-  /// No description provided for @soPaymentCredit.
-  ///
-  /// In en, this message translates to:
-  /// **'Credit'**
-  String get soPaymentCredit;
-
-  /// No description provided for @soCreditDueNote.
-  ///
-  /// In en, this message translates to:
-  /// **'This outlet already owes {due}.'**
-  String soCreditDueNote(Object due);
-
-  /// No description provided for @soDeliveryDate.
-  ///
-  /// In en, this message translates to:
-  /// **'Delivery date'**
-  String get soDeliveryDate;
-
-  /// No description provided for @soTotalsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Totals'**
-  String get soTotalsTitle;
-
-  /// No description provided for @soGross.
-  ///
-  /// In en, this message translates to:
-  /// **'Gross'**
-  String get soGross;
-
-  /// No description provided for @soProductDiscount.
-  ///
-  /// In en, this message translates to:
-  /// **'Product offers'**
-  String get soProductDiscount;
-
-  /// No description provided for @soInvoiceDiscount.
-  ///
-  /// In en, this message translates to:
-  /// **'Invoice offer ({percent}%)'**
-  String soInvoiceDiscount(Object percent);
-
-  /// No description provided for @soInvoiceDiscountPlain.
-  ///
-  /// In en, this message translates to:
-  /// **'Invoice offer'**
-  String get soInvoiceDiscountPlain;
-
-  /// No description provided for @soDiscountTotal.
-  ///
-  /// In en, this message translates to:
-  /// **'Discount'**
-  String get soDiscountTotal;
-
-  /// No description provided for @soRounding.
-  ///
-  /// In en, this message translates to:
-  /// **'Rounding'**
-  String get soRounding;
-
-  /// No description provided for @soNoteTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Note'**
-  String get soNoteTitle;
-
-  /// No description provided for @soNoteHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Anything the distributor should know (optional)'**
-  String get soNoteHint;
-
-  /// No description provided for @soSubmit.
-  ///
-  /// In en, this message translates to:
-  /// **'Submit order'**
-  String get soSubmit;
-
-  /// No description provided for @soConfirmTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Submit this order?'**
-  String get soConfirmTitle;
-
-  /// No description provided for @soConfirmMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'{outlet}: {count} products, {total} in all.'**
-  String soConfirmMessage(Object outlet, Object count, Object total);
-
-  /// No description provided for @soConfirmSubmit.
-  ///
-  /// In en, this message translates to:
-  /// **'Submit'**
-  String get soConfirmSubmit;
-
-  /// No description provided for @soBackToEdit.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to edit'**
-  String get soBackToEdit;
-
-  /// No description provided for @soSuccessTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Order placed'**
-  String get soSuccessTitle;
-
-  /// No description provided for @soSuccessBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The distributor will confirm it. You\'ll see its status in My orders.'**
-  String get soSuccessBody;
-
-  /// No description provided for @soSuccessOfflineBody.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'re offline, so it\'s saved on this phone. It goes out by itself when you\'re back online.'**
-  String get soSuccessOfflineBody;
-
-  /// No description provided for @soBackToDashboard.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to dashboard'**
-  String get soBackToDashboard;
-
-  /// No description provided for @soDetailTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Order details'**
-  String get soDetailTitle;
-
-  /// No description provided for @soTimelineTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Status'**
-  String get soTimelineTitle;
-
-  /// No description provided for @soStepWaiting.
-  ///
-  /// In en, this message translates to:
-  /// **'Not yet'**
-  String get soStepWaiting;
-
-  /// No description provided for @soCancelTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel this order?'**
-  String get soCancelTitle;
-
-  /// No description provided for @soCancelMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'{number} will be cancelled. The distributor won\'t deliver it.'**
-  String soCancelMessage(Object number);
-
-  /// No description provided for @soCancelConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel order'**
-  String get soCancelConfirm;
-
-  /// No description provided for @soKeepOrder.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep order'**
-  String get soKeepOrder;
-
-  /// No description provided for @soCancelled.
-  ///
-  /// In en, this message translates to:
-  /// **'Order cancelled'**
-  String get soCancelled;
-
-  /// No description provided for @soAllOrders.
-  ///
-  /// In en, this message translates to:
-  /// **'All orders'**
-  String get soAllOrders;
-
-  /// No description provided for @soNoOrders.
-  ///
-  /// In en, this message translates to:
-  /// **'No orders here'**
-  String get soNoOrders;
-
-  /// No description provided for @soNoOrdersBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Orders you take show up here with their status.'**
-  String get soNoOrdersBody;
-
-  /// No description provided for @soFilterTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Filter by status'**
-  String get soFilterTitle;
-
-  /// No description provided for @soFilterBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Show only the orders in one status.'**
-  String get soFilterBody;
-
-  /// No description provided for @soFilterActive.
-  ///
-  /// In en, this message translates to:
-  /// **'Status: {status}'**
-  String soFilterActive(Object status);
-
-  /// No description provided for @soStatusSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved on phone'**
-  String get soStatusSaved;
-
-  /// No description provided for @soStatusPlaced.
-  ///
-  /// In en, this message translates to:
-  /// **'Placed'**
-  String get soStatusPlaced;
-
-  /// No description provided for @soStatusConfirmed.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirmed'**
-  String get soStatusConfirmed;
-
-  /// No description provided for @soStatusDelivered.
-  ///
-  /// In en, this message translates to:
-  /// **'Delivered'**
-  String get soStatusDelivered;
-
-  /// No description provided for @soStatusCancelled.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancelled'**
-  String get soStatusCancelled;
-
-  /// No description provided for @soDashMonthValue.
-  ///
-  /// In en, this message translates to:
-  /// **'Sales in {month}'**
-  String soDashMonthValue(Object month);
-
-  /// No description provided for @soDashOrdersThisMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'Orders'**
-  String get soDashOrdersThisMonth;
-
-  /// No description provided for @soDashOutlets.
-  ///
-  /// In en, this message translates to:
-  /// **'Outlets'**
-  String get soDashOutlets;
-
-  /// No description provided for @soDashOnTheWay.
-  ///
-  /// In en, this message translates to:
-  /// **'Awaiting'**
-  String get soDashOnTheWay;
-
-  /// No description provided for @soDashAttentionTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Needs your attention'**
-  String get soDashAttentionTitle;
-
-  /// No description provided for @soDashAttentionClear.
-  ///
-  /// In en, this message translates to:
-  /// **'All clear — nothing waiting on you.'**
-  String get soDashAttentionClear;
-
-  /// No description provided for @soDashAttentionCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} orders need you'**
-  String soDashAttentionCount(Object count);
-
-  /// No description provided for @soDashSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved on phone — sends when online'**
-  String get soDashSaved;
-
-  /// No description provided for @soDashToDeliver.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirmed — due for delivery'**
-  String get soDashToDeliver;
-
-  /// No description provided for @soDashCancelledSeeWhy.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancelled — see why'**
-  String get soDashCancelledSeeWhy;
-
-  /// No description provided for @soDashTrendTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Last 6 months'**
-  String get soDashTrendTitle;
-
-  /// No description provided for @soDashTrendBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Sales per month (cancelled left out)'**
-  String get soDashTrendBody;
-
-  /// No description provided for @soAddress.
-  ///
-  /// In en, this message translates to:
-  /// **'Address'**
-  String get soAddress;
-
-  /// No description provided for @soAnotherOrder.
-  ///
-  /// In en, this message translates to:
-  /// **'Another order'**
-  String get soAnotherOrder;
-
-  /// No description provided for @soApply.
-  ///
-  /// In en, this message translates to:
-  /// **'Apply'**
-  String get soApply;
-
-  /// No description provided for @soChangeOutlet.
-  ///
-  /// In en, this message translates to:
-  /// **'Change outlet'**
-  String get soChangeOutlet;
-
-  /// No description provided for @soConfirmedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Order confirmed'**
-  String get soConfirmedTitle;
-
-  /// No description provided for @soDueLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Due'**
-  String get soDueLabel;
-
-  /// No description provided for @soEditItems.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit items'**
-  String get soEditItems;
-
-  /// No description provided for @soExpDelivery.
-  ///
-  /// In en, this message translates to:
-  /// **'Exp. delivery'**
-  String get soExpDelivery;
-
-  /// No description provided for @soFilterInStock.
-  ///
-  /// In en, this message translates to:
-  /// **'In stock only'**
-  String get soFilterInStock;
-
-  /// No description provided for @soFilterMsl.
-  ///
-  /// In en, this message translates to:
-  /// **'MSL products only'**
-  String get soFilterMsl;
-
-  /// No description provided for @soFilterWithOffer.
-  ///
-  /// In en, this message translates to:
-  /// **'With trade offer'**
-  String get soFilterWithOffer;
-
-  /// No description provided for @soFiltersApplied.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} filters'**
-  String soFiltersApplied(Object count);
-
-  /// No description provided for @soFree.
-  ///
-  /// In en, this message translates to:
-  /// **'Free'**
-  String get soFree;
-
-  /// No description provided for @soFreeCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} free'**
-  String soFreeCount(Object count);
-
-  /// No description provided for @soInDays.
-  ///
-  /// In en, this message translates to:
-  /// **'In {days} days'**
-  String soInDays(Object days);
-
-  /// No description provided for @soItems.
-  ///
-  /// In en, this message translates to:
-  /// **'Items'**
-  String get soItems;
-
-  /// No description provided for @soItemsSubtotal.
-  ///
-  /// In en, this message translates to:
-  /// **'Items subtotal'**
-  String get soItemsSubtotal;
-
-  /// No description provided for @soMarket.
-  ///
-  /// In en, this message translates to:
-  /// **'Market'**
-  String get soMarket;
-
-  /// No description provided for @soNoMoreOrders.
-  ///
-  /// In en, this message translates to:
-  /// **'No more orders'**
-  String get soNoMoreOrders;
-
-  /// No description provided for @soNoSelected.
-  ///
-  /// In en, this message translates to:
-  /// **'No products selected yet.'**
-  String get soNoSelected;
-
-  /// No description provided for @soNotSubmitted.
-  ///
-  /// In en, this message translates to:
-  /// **'Not submitted'**
-  String get soNotSubmitted;
-
-  /// No description provided for @soOfferApplied.
-  ///
-  /// In en, this message translates to:
-  /// **'Trade offer applied'**
-  String get soOfferApplied;
-
-  /// No description provided for @soOfferBanner.
-  ///
-  /// In en, this message translates to:
-  /// **'Offers save this outlet {amount}'**
-  String soOfferBanner(Object amount);
-
-  /// No description provided for @soOptional.
-  ///
-  /// In en, this message translates to:
-  /// **'Optional'**
-  String get soOptional;
-
-  /// No description provided for @soOrderDate.
-  ///
-  /// In en, this message translates to:
-  /// **'Order date'**
-  String get soOrderDate;
-
-  /// No description provided for @soOrderNumber.
-  ///
-  /// In en, this message translates to:
-  /// **'Order number'**
-  String get soOrderNumber;
-
-  /// No description provided for @soOrderNumberOnSubmit.
-  ///
-  /// In en, this message translates to:
-  /// **'Given on submit'**
-  String get soOrderNumberOnSubmit;
-
-  /// No description provided for @soOrderValue.
-  ///
-  /// In en, this message translates to:
-  /// **'Order value'**
-  String get soOrderValue;
-
-  /// No description provided for @soOrdered.
-  ///
-  /// In en, this message translates to:
-  /// **'Ordered'**
-  String get soOrdered;
-
-  /// No description provided for @soOutletAndTeam.
-  ///
-  /// In en, this message translates to:
-  /// **'Outlet & team'**
-  String get soOutletAndTeam;
-
-  /// No description provided for @soOutletPhone.
-  ///
-  /// In en, this message translates to:
-  /// **'Outlet phone'**
-  String get soOutletPhone;
-
-  /// No description provided for @soOwner.
-  ///
-  /// In en, this message translates to:
-  /// **'Owner'**
-  String get soOwner;
-
-  /// No description provided for @soPaymentAndDelivery.
-  ///
-  /// In en, this message translates to:
-  /// **'Payment & delivery'**
-  String get soPaymentAndDelivery;
-
-  /// No description provided for @soPaymentSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'Payment summary'**
-  String get soPaymentSummary;
-
-  /// No description provided for @soPickOutlet.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick an outlet'**
-  String get soPickOutlet;
-
-  /// No description provided for @soProductCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} products'**
-  String soProductCount(Object count);
-
-  /// No description provided for @soProductsTab.
-  ///
-  /// In en, this message translates to:
-  /// **'Products ({count})'**
-  String soProductsTab(Object count);
-
-  /// No description provided for @soQtyTotal.
-  ///
-  /// In en, this message translates to:
-  /// **'Qty {qty}'**
-  String soQtyTotal(Object qty);
-
-  /// No description provided for @soReviewOrderBtn.
-  ///
-  /// In en, this message translates to:
-  /// **'Review order ({amount})'**
-  String soReviewOrderBtn(Object amount);
-
-  /// No description provided for @soSavedOnPhoneTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved on this phone'**
-  String get soSavedOnPhoneTitle;
-
-  /// No description provided for @soSearchNoResults.
-  ///
-  /// In en, this message translates to:
-  /// **'No orders match \"{search}\"'**
-  String soSearchNoResults(Object search);
-
-  /// No description provided for @soSelectedTab.
-  ///
-  /// In en, this message translates to:
-  /// **'Selected ({count})'**
-  String soSelectedTab(Object count);
-
-  /// No description provided for @soSendsWhenOnline.
-  ///
-  /// In en, this message translates to:
-  /// **'Sends when online'**
-  String get soSendsWhenOnline;
-
-  /// No description provided for @soTakenBy.
-  ///
-  /// In en, this message translates to:
-  /// **'Taken by'**
-  String get soTakenBy;
-
-  /// No description provided for @soToday.
-  ///
-  /// In en, this message translates to:
-  /// **'Today'**
-  String get soToday;
-
-  /// No description provided for @soTomorrow.
-  ///
-  /// In en, this message translates to:
-  /// **'Tomorrow'**
-  String get soTomorrow;
-
-  /// No description provided for @soTp.
-  ///
-  /// In en, this message translates to:
-  /// **'TP {price}'**
-  String soTp(Object price);
-
-  /// No description provided for @soTpPer.
-  ///
-  /// In en, this message translates to:
-  /// **'TP {price} / {pack}'**
-  String soTpPer(Object price, Object pack);
-
-  /// No description provided for @soViewDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'View order details'**
-  String get soViewDetails;
-
-  /// No description provided for @soWorth.
-  ///
-  /// In en, this message translates to:
-  /// **'Worth {amount}'**
-  String soWorth(Object amount);
-
-  /// No description provided for @soDetailsAfterSync.
-  ///
-  /// In en, this message translates to:
-  /// **'Details open once the order is sent.'**
-  String get soDetailsAfterSync;
-
-  /// No description provided for @soStatus.
-  ///
-  /// In en, this message translates to:
-  /// **'Status'**
-  String get soStatus;
-
-  /// No description provided for @soFromDate.
-  ///
-  /// In en, this message translates to:
-  /// **'From'**
-  String get soFromDate;
-
-  /// No description provided for @soToDate.
-  ///
-  /// In en, this message translates to:
-  /// **'To'**
-  String get soToDate;
-
-  /// No description provided for @soFilterStock.
-  ///
-  /// In en, this message translates to:
-  /// **'Stock'**
-  String get soFilterStock;
-
-  /// No description provided for @soInStock.
-  ///
-  /// In en, this message translates to:
-  /// **'In stock'**
-  String get soInStock;
-
-  /// No description provided for @soFilterOffer.
-  ///
-  /// In en, this message translates to:
-  /// **'Trade offer'**
-  String get soFilterOffer;
-
-  /// No description provided for @soWithOffer.
-  ///
-  /// In en, this message translates to:
-  /// **'With offer'**
-  String get soWithOffer;
-
-  /// No description provided for @soNoOffer.
-  ///
-  /// In en, this message translates to:
-  /// **'No offer'**
-  String get soNoOffer;
-
-  /// No description provided for @soMslOnly.
-  ///
-  /// In en, this message translates to:
-  /// **'MSL products'**
-  String get soMslOnly;
-
-  /// No description provided for @soNonMsl.
-  ///
-  /// In en, this message translates to:
-  /// **'Not MSL'**
-  String get soNonMsl;
-
-  /// No description provided for @soOfferSheetTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Trade offer'**
-  String get soOfferSheetTitle;
-
-  /// No description provided for @soClose.
-  ///
-  /// In en, this message translates to:
-  /// **'Close'**
-  String get soClose;
-
-  /// No description provided for @soOfferType.
-  ///
-  /// In en, this message translates to:
-  /// **'Offer type'**
-  String get soOfferType;
-
-  /// No description provided for @soOfferTypeFree.
-  ///
-  /// In en, this message translates to:
-  /// **'Free goods'**
-  String get soOfferTypeFree;
-
-  /// No description provided for @soOfferTypeDiscount.
-  ///
-  /// In en, this message translates to:
-  /// **'Discount'**
-  String get soOfferTypeDiscount;
-
-  /// No description provided for @soOfferBuy.
-  ///
-  /// In en, this message translates to:
-  /// **'Buy'**
-  String get soOfferBuy;
-
-  /// No description provided for @soOfferGetFree.
-  ///
-  /// In en, this message translates to:
-  /// **'Get free'**
-  String get soOfferGetFree;
-
-  /// No description provided for @soOfferRepeats.
-  ///
-  /// In en, this message translates to:
-  /// **'Repeats'**
-  String get soOfferRepeats;
-
-  /// No description provided for @soOfferRepeatsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'For every {qty} {pack}'**
-  String soOfferRepeatsBody(Object qty, Object pack);
-
-  /// No description provided for @soOfferDiscountLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Discount'**
-  String get soOfferDiscountLabel;
-
-  /// No description provided for @soOfferMinQty.
-  ///
-  /// In en, this message translates to:
-  /// **'From'**
-  String get soOfferMinQty;
-
-  /// No description provided for @soOfferInOrder.
-  ///
-  /// In en, this message translates to:
-  /// **'In this order'**
-  String get soOfferInOrder;
-
-  /// No description provided for @soOfferNotInCart.
-  ///
-  /// In en, this message translates to:
-  /// **'Add this product to the order to get the offer.'**
-  String get soOfferNotInCart;
-
-  /// No description provided for @soOfferEarned.
-  ///
-  /// In en, this message translates to:
-  /// **'This order gets {qty} {pack} free.'**
-  String soOfferEarned(Object qty, Object pack);
-
-  /// No description provided for @soOfferNeedMore.
-  ///
-  /// In en, this message translates to:
-  /// **'Add {qty} {pack} more to get the offer.'**
-  String soOfferNeedMore(Object qty, Object pack);
-
-  /// No description provided for @soOfferSaving.
-  ///
-  /// In en, this message translates to:
-  /// **'This order saves {amount} on this product.'**
-  String soOfferSaving(Object amount);
-
   /// No description provided for @splashTagline.
   ///
   /// In en, this message translates to:
-  /// **'Outlet orders, offers and stock'**
+  /// **'Sales, orders and approvals'**
   String get splashTagline;
 
-  /// No description provided for @loginFeatureOffers.
+  /// No description provided for @drawerSalesOrder.
   ///
   /// In en, this message translates to:
-  /// **'Trade offers'**
-  String get loginFeatureOffers;
+  /// **'Sales order'**
+  String get drawerSalesOrder;
+
+  /// No description provided for @salesNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New sales order'**
+  String get salesNewTitle;
+
+  /// No description provided for @salesNewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an order for a customer'**
+  String get salesNewHint;
+
+  /// No description provided for @salesOrdersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My sales orders'**
+  String get salesOrdersTitle;
+
+  /// No description provided for @salesOrdersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Every order and its approval'**
+  String get salesOrdersHint;
+
+  /// No description provided for @salesOrdersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} orders'**
+  String salesOrdersCount(Object count);
+
+  /// No description provided for @salesOrdersFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} orders'**
+  String salesOrdersFound(Object count);
+
+  /// No description provided for @salesOrdersSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by order number or customer'**
+  String get salesOrdersSearchHint;
+
+  /// No description provided for @salesNoOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders here yet'**
+  String get salesNoOrders;
+
+  /// No description provided for @salesSearchNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders match \"{search}\"'**
+  String salesSearchNoResults(Object search);
+
+  /// No description provided for @salesNoMoreOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'No more orders'**
+  String get salesNoMoreOrders;
+
+  /// No description provided for @salesStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get salesStatus;
+
+  /// No description provided for @salesFromDate.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get salesFromDate;
+
+  /// No description provided for @salesToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get salesToDate;
+
+  /// No description provided for @salesStatusDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get salesStatusDraft;
+
+  /// No description provided for @salesStatusApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Approval'**
+  String get salesStatusApproval;
+
+  /// No description provided for @salesStatusApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get salesStatusApproved;
+
+  /// No description provided for @salesStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get salesStatusCancelled;
+
+  /// No description provided for @salesSavedOnPhoneShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on phone'**
+  String get salesSavedOnPhoneShort;
+
+  /// No description provided for @salesPickCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a customer'**
+  String get salesPickCustomer;
+
+  /// No description provided for @salesCustomerSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search customer by name or code'**
+  String get salesCustomerSearchHint;
+
+  /// No description provided for @salesNoCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'No customers found'**
+  String get salesNoCustomers;
+
+  /// No description provided for @salesLimitMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit limit {amount}'**
+  String salesLimitMeta(Object amount);
+
+  /// No description provided for @salesOverLimitShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Over limit'**
+  String get salesOverLimitShort;
+
+  /// No description provided for @salesOverLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance is over the credit limit.'**
+  String get salesOverLimit;
+
+  /// No description provided for @salesBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get salesBalance;
+
+  /// No description provided for @salesCreditLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit limit'**
+  String get salesCreditLimit;
+
+  /// No description provided for @salesCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get salesCustomer;
+
+  /// No description provided for @salesChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get salesChange;
+
+  /// No description provided for @salesOrderInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Order info'**
+  String get salesOrderInfo;
+
+  /// No description provided for @salesChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales channel'**
+  String get salesChannel;
+
+  /// No description provided for @salesType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get salesType;
+
+  /// No description provided for @salesPricelist.
+  ///
+  /// In en, this message translates to:
+  /// **'Pricelist'**
+  String get salesPricelist;
+
+  /// No description provided for @salesPaymentTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment terms'**
+  String get salesPaymentTerms;
+
+  /// No description provided for @salesRegionType.
+  ///
+  /// In en, this message translates to:
+  /// **'Region type'**
+  String get salesRegionType;
+
+  /// No description provided for @salesRegionLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Local'**
+  String get salesRegionLocal;
+
+  /// No description provided for @salesRegionForeign.
+  ///
+  /// In en, this message translates to:
+  /// **'Foreign'**
+  String get salesRegionForeign;
+
+  /// No description provided for @salesVatApplicable.
+  ///
+  /// In en, this message translates to:
+  /// **'Is VAT applicable'**
+  String get salesVatApplicable;
+
+  /// No description provided for @salesVat.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT'**
+  String get salesVat;
+
+  /// No description provided for @salesNonVat.
+  ///
+  /// In en, this message translates to:
+  /// **'Non VAT'**
+  String get salesNonVat;
+
+  /// No description provided for @salesBondedApplicable.
+  ///
+  /// In en, this message translates to:
+  /// **'Is bonded applicable'**
+  String get salesBondedApplicable;
+
+  /// No description provided for @salesBonded.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonded'**
+  String get salesBonded;
+
+  /// No description provided for @salesNonBonded.
+  ///
+  /// In en, this message translates to:
+  /// **'Non Bonded'**
+  String get salesNonBonded;
+
+  /// No description provided for @salesDemoSo.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo SO'**
+  String get salesDemoSo;
+
+  /// No description provided for @salesDemoSoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A sample order, not for sale'**
+  String get salesDemoSoHint;
+
+  /// No description provided for @salesDemoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a demo SO.'**
+  String get salesDemoNote;
+
+  /// No description provided for @salesDeliveryInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get salesDeliveryInfo;
+
+  /// No description provided for @salesInvoiceAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice address'**
+  String get salesInvoiceAddress;
+
+  /// No description provided for @salesDeliveryAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery address'**
+  String get salesDeliveryAddress;
+
+  /// No description provided for @salesDeliveryMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery mode'**
+  String get salesDeliveryMode;
+
+  /// No description provided for @salesOperatingUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Operating unit'**
+  String get salesOperatingUnit;
+
+  /// No description provided for @salesExpiration.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiration'**
+  String get salesExpiration;
+
+  /// No description provided for @salesPoReference.
+  ///
+  /// In en, this message translates to:
+  /// **'PO / Reference'**
+  String get salesPoReference;
+
+  /// No description provided for @salesPoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'PO date'**
+  String get salesPoDate;
+
+  /// No description provided for @salesPickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get salesPickDate;
+
+  /// No description provided for @salesOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get salesOptional;
+
+  /// No description provided for @salesOrderLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Order lines'**
+  String get salesOrderLines;
+
+  /// No description provided for @salesProductCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} products'**
+  String salesProductCount(Object count);
+
+  /// No description provided for @salesNoLines.
+  ///
+  /// In en, this message translates to:
+  /// **'No products yet. Add the first one.'**
+  String get salesNoLines;
+
+  /// No description provided for @salesAddProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Add product'**
+  String get salesAddProduct;
+
+  /// No description provided for @salesProductSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search product by name or code'**
+  String get salesProductSearchHint;
+
+  /// No description provided for @salesNoProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'No products found'**
+  String get salesNoProducts;
+
+  /// No description provided for @salesAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get salesAdded;
+
+  /// No description provided for @salesNoListPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'No price'**
+  String get salesNoListPrice;
+
+  /// No description provided for @salesBelowList.
+  ///
+  /// In en, this message translates to:
+  /// **'Below list {price}'**
+  String salesBelowList(Object price);
+
+  /// No description provided for @salesNoListPriceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No price on this pricelist — the price you set needs acceptance.'**
+  String get salesNoListPriceNote;
+
+  /// No description provided for @salesBelowListNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Below the list price {price} — needs acceptance.'**
+  String salesBelowListNote(Object price);
+
+  /// No description provided for @salesListPriceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'List price {price}'**
+  String salesListPriceNote(Object price);
+
+  /// No description provided for @salesQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Qty'**
+  String get salesQty;
+
+  /// No description provided for @salesUnitPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit price'**
+  String get salesUnitPrice;
+
+  /// No description provided for @salesPackingUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Packing unit'**
+  String get salesPackingUnit;
+
+  /// No description provided for @salesPacks.
+  ///
+  /// In en, this message translates to:
+  /// **'packs'**
+  String get salesPacks;
+
+  /// No description provided for @salesPacksCount.
+  ///
+  /// In en, this message translates to:
+  /// **'= {qty} × {pack}'**
+  String salesPacksCount(Object qty, Object pack);
+
+  /// No description provided for @salesCommissionPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission %'**
+  String get salesCommissionPercent;
+
+  /// No description provided for @salesCommissionUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission / unit'**
+  String get salesCommissionUnit;
+
+  /// No description provided for @salesDiscAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Disc. amount'**
+  String get salesDiscAmount;
+
+  /// No description provided for @salesFinalDisc.
+  ///
+  /// In en, this message translates to:
+  /// **'Final disc.'**
+  String get salesFinalDisc;
+
+  /// No description provided for @salesLineSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'This line'**
+  String get salesLineSummary;
+
+  /// No description provided for @salesGross.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross'**
+  String get salesGross;
+
+  /// No description provided for @salesDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get salesDiscount;
+
+  /// No description provided for @salesCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission'**
+  String get salesCommission;
+
+  /// No description provided for @salesCommissionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid to the agent, not in the total'**
+  String get salesCommissionNote;
+
+  /// No description provided for @salesCommissionTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission {amount}'**
+  String salesCommissionTag(Object amount);
+
+  /// No description provided for @salesDiscountTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Disc. {amount}'**
+  String salesDiscountTag(Object amount);
+
+  /// No description provided for @salesSubtotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal'**
+  String get salesSubtotal;
+
+  /// No description provided for @salesAddToOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to order'**
+  String get salesAddToOrder;
+
+  /// No description provided for @salesSaveLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Save line'**
+  String get salesSaveLine;
+
+  /// No description provided for @salesRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get salesRemove;
+
+  /// No description provided for @salesClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get salesClose;
+
+  /// No description provided for @salesEnterQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a quantity.'**
+  String get salesEnterQty;
+
+  /// No description provided for @salesEnterPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a unit price for every product.'**
+  String get salesEnterPrice;
+
+  /// No description provided for @salesDiscountTooHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'The discount is more than the line.'**
+  String get salesDiscountTooHigh;
+
+  /// No description provided for @salesNeedLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one product.'**
+  String get salesNeedLines;
+
+  /// No description provided for @salesFillRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the {field}.'**
+  String salesFillRequired(Object field);
+
+  /// No description provided for @salesTotals.
+  ///
+  /// In en, this message translates to:
+  /// **'Totals'**
+  String get salesTotals;
+
+  /// No description provided for @salesTaxable.
+  ///
+  /// In en, this message translates to:
+  /// **'Total taxable amount (excl. VAT)'**
+  String get salesTaxable;
+
+  /// No description provided for @salesTaxableShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Taxable'**
+  String get salesTaxableShort;
+
+  /// No description provided for @salesVatAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT ({rate}%)'**
+  String salesVatAmount(Object rate);
+
+  /// No description provided for @salesTotalDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Total amount due'**
+  String get salesTotalDue;
+
+  /// No description provided for @salesReviewButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Review order ({amount})'**
+  String salesReviewButton(Object amount);
+
+  /// No description provided for @salesLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this order?'**
+  String get salesLeaveTitle;
+
+  /// No description provided for @salesLeaveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The products you added will be removed.'**
+  String get salesLeaveMessage;
+
+  /// No description provided for @salesLeaveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get salesLeaveConfirm;
+
+  /// No description provided for @salesAcceptanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Acceptance needed for {count} cause(s):'**
+  String salesAcceptanceTitle(Object count);
+
+  /// No description provided for @salesCauseNoPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no existing price for {product}, but the requested price is {price}.'**
+  String salesCauseNoPrice(Object product, Object price);
+
+  /// No description provided for @salesCauseBelowPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'{product}: requested {price} is below the list price {list}.'**
+  String salesCauseBelowPrice(Object product, Object price, Object list);
+
+  /// No description provided for @salesCauseCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance with this order {balance} goes over the credit limit {limit}.'**
+  String salesCauseCredit(Object balance, Object limit);
+
+  /// No description provided for @salesCausesChip.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} to accept'**
+  String salesCausesChip(Object count);
+
+  /// No description provided for @salesNeedsAcceptance.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs acceptance'**
+  String get salesNeedsAcceptance;
+
+  /// No description provided for @salesFooterCauses.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} cause(s) will need a manager\'s acceptance.'**
+  String salesFooterCauses(Object count);
+
+  /// No description provided for @salesReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review order'**
+  String get salesReviewTitle;
+
+  /// No description provided for @salesEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get salesEdit;
+
+  /// No description provided for @salesNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved'**
+  String get salesNotSaved;
+
+  /// No description provided for @salesOrderNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Order number'**
+  String get salesOrderNumber;
+
+  /// No description provided for @salesOrderDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Order date'**
+  String get salesOrderDate;
+
+  /// No description provided for @salesQuotationDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation date'**
+  String get salesQuotationDate;
+
+  /// No description provided for @salesCustomerType.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer type'**
+  String get salesCustomerType;
+
+  /// No description provided for @salesYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get salesYes;
+
+  /// No description provided for @salesNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get salesNoteTitle;
+
+  /// No description provided for @salesNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything the approver should know (optional)'**
+  String get salesNoteHint;
+
+  /// No description provided for @salesSaveDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get salesSaveDraft;
+
+  /// No description provided for @salesSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit for approval'**
+  String get salesSubmit;
+
+  /// No description provided for @salesSubmitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send for approval?'**
+  String get salesSubmitTitle;
+
+  /// No description provided for @salesSubmitMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The order goes to Sales Approval.'**
+  String get salesSubmitMessage;
+
+  /// No description provided for @salesSubmitWithCauses.
+  ///
+  /// In en, this message translates to:
+  /// **'The order goes to Sales Approval. A manager has to accept {count} cause(s).'**
+  String salesSubmitWithCauses(Object count);
+
+  /// No description provided for @salesBackToEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to edit'**
+  String get salesBackToEdit;
+
+  /// No description provided for @salesSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent for approval'**
+  String get salesSubmitted;
+
+  /// No description provided for @salesSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent for approval'**
+  String get salesSentTitle;
+
+  /// No description provided for @salesSentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A manager will approve it. You\'ll see its status in My sales orders.'**
+  String get salesSentBody;
+
+  /// No description provided for @salesDraftSavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as draft'**
+  String get salesDraftSavedTitle;
+
+  /// No description provided for @salesDraftBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open it from My sales orders to send it for approval.'**
+  String get salesDraftBody;
+
+  /// No description provided for @salesSavedOnPhoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this phone'**
+  String get salesSavedOnPhoneTitle;
+
+  /// No description provided for @salesSavedOnPhoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline, so it\'s saved on this phone. It goes out by itself when you\'re back online.'**
+  String get salesSavedOnPhoneBody;
+
+  /// No description provided for @salesDetailsAfterSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Details open once the order is sent.'**
+  String get salesDetailsAfterSync;
+
+  /// No description provided for @salesViewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View order details'**
+  String get salesViewDetails;
+
+  /// No description provided for @salesBackToDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to dashboard'**
+  String get salesBackToDashboard;
+
+  /// No description provided for @salesAnotherOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Another order'**
+  String get salesAnotherOrder;
+
+  /// No description provided for @salesQtyTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Qty {qty}'**
+  String salesQtyTotal(Object qty);
+
+  /// No description provided for @salesDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales order'**
+  String get salesDetailTitle;
+
+  /// No description provided for @salesCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this order?'**
+  String get salesCancelTitle;
+
+  /// No description provided for @salesCancelMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} will be cancelled.'**
+  String salesCancelMessage(Object number);
+
+  /// No description provided for @salesCancelConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel order'**
+  String get salesCancelConfirm;
+
+  /// No description provided for @salesCancelShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get salesCancelShort;
+
+  /// No description provided for @salesKeepOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep order'**
+  String get salesKeepOrder;
+
+  /// No description provided for @salesCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Order cancelled'**
+  String get salesCancelled;
+
+  /// No description provided for @salesDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get salesDelivered;
+
+  /// No description provided for @salesInvoiced.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoiced'**
+  String get salesInvoiced;
+
+  /// No description provided for @salesDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get salesDocuments;
+
+  /// No description provided for @salesInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoices'**
+  String get salesInvoices;
+
+  /// No description provided for @salesCustomerContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer contacts'**
+  String get salesCustomerContacts;
+
+  /// No description provided for @salesContactPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact person'**
+  String get salesContactPerson;
+
+  /// No description provided for @salesPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get salesPhone;
+
+  /// No description provided for @salesDashMonthValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales in {month}'**
+  String salesDashMonthValue(Object month);
+
+  /// No description provided for @salesDashOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get salesDashOrders;
+
+  /// No description provided for @salesDashCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get salesDashCustomers;
+
+  /// No description provided for @salesDashTrendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 6 months'**
+  String get salesDashTrendTitle;
+
+  /// No description provided for @salesDashTrendBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales per month (drafts and cancelled left out)'**
+  String get salesDashTrendBody;
+
+  /// No description provided for @loginRoleTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales officer'**
+  String get loginRoleTag;
+
+  /// No description provided for @loginToApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in to {app}'**
+  String loginToApp(Object app);
+
+  /// No description provided for @loginAccessHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact your manager if you cannot access your account or need device authorization.'**
+  String get loginAccessHelp;
+
+  /// No description provided for @loginNeedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Need help?'**
+  String get loginNeedHelp;
+
+  /// No description provided for @loginContactIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact IT Support'**
+  String get loginContactIt;
+
+  /// No description provided for @loginItSupportInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Please contact your IT support team.'**
+  String get loginItSupportInfo;
+
+  /// No description provided for @salesDashAvgOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg. order'**
+  String get salesDashAvgOrder;
+
+  /// No description provided for @salesDashWeekTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get salesDashWeekTitle;
+
+  /// No description provided for @salesDashWeekBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days · {amount} in all'**
+  String salesDashWeekBody(Object amount);
+
+  /// No description provided for @salesDashToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get salesDashToday;
+
+  /// No description provided for @salesDashTopCustomersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Top customers'**
+  String get salesDashTopCustomersTitle;
+
+  /// No description provided for @salesDashTopCustomersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This month, by sales'**
+  String get salesDashTopCustomersBody;
+
+  /// No description provided for @salesDashNoSalesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales yet this month.'**
+  String get salesDashNoSalesYet;
+
+  /// No description provided for @salesDashOrderCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} orders'**
+  String salesDashOrderCount(Object count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

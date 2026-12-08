@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:secondary_sales/core/presentation/smart/dashboard/dashboard_motion.dart';
+import 'package:gbserp/core/presentation/smart/dashboard/dashboard_motion.dart';
 
 /// A number that counts up from 0 the first time it shows, and glides from its old value to the
 /// new one when the value changes (e.g. switching period).

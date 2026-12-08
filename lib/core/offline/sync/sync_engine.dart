@@ -3,14 +3,14 @@ import 'dart:convert';
 import 'dart:developer' as developer;
 
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:secondary_sales/core/common/auth/auth_session.dart';
-import 'package:secondary_sales/core/common/lifecycle/app_return_listener.dart';
-import 'package:secondary_sales/core/network/network_status.dart';
-import 'package:secondary_sales/core/offline/database/app_database.dart';
-import 'package:secondary_sales/core/offline/sync/backoff.dart';
-import 'package:secondary_sales/core/offline/sync/local_id.dart';
-import 'package:secondary_sales/core/offline/sync/sync_queue.dart';
-import 'package:secondary_sales/core/offline/sync/sync_sender.dart';
+import 'package:gbserp/core/common/auth/auth_session.dart';
+import 'package:gbserp/core/common/lifecycle/app_return_listener.dart';
+import 'package:gbserp/core/network/network_status.dart';
+import 'package:gbserp/core/offline/database/app_database.dart';
+import 'package:gbserp/core/offline/sync/backoff.dart';
+import 'package:gbserp/core/offline/sync/local_id.dart';
+import 'package:gbserp/core/offline/sync/sync_queue.dart';
+import 'package:gbserp/core/offline/sync/sync_sender.dart';
 
 /// What the engine is doing, for the UI.
 class SyncProgress {

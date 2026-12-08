@@ -1,4 +1,4 @@
-import 'package:secondary_sales/env.dart';
+import 'package:gbserp/env.dart';
 
 enum Environment {
   production,
