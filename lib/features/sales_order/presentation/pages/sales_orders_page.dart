@@ -31,7 +31,7 @@ class _SalesOrdersPageState extends State<SalesOrdersPage> {
   }
 
   Future<void> _newOrder() async {
-    await Navigator.of(context).pushNamed(AppRoutes.salesCustomers);
+    await Navigator.of(context).pushNamed(AppRoutes.salesOrderForm);
     if (mounted) await _cubit.load();
   }
 

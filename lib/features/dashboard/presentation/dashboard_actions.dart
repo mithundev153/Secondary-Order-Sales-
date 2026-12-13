@@ -16,7 +16,7 @@ import 'package:gbserp/l10n/app_localizations.dart';
 abstract final class DashboardActions {
   /// New sales order; the orders reload once it is done.
   static Future<void> newOrder(NavigatorState navigator, SalesOrdersCubit orders) async {
-    await navigator.pushNamed(AppRoutes.salesCustomers);
+    await navigator.pushNamed(AppRoutes.salesOrderForm);
     if (!orders.isClosed) await orders.load();
   }
 

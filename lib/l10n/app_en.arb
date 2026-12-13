@@ -620,6 +620,7 @@
   "salesStatusCancelled": "Cancelled",
   "salesSavedOnPhoneShort": "Saved on phone",
   "salesPickCustomer": "Pick a customer",
+  "salesPickCustomerFirst": "Pick the customer first",
   "salesCustomerSearchHint": "Search customer by name or code",
   "salesNoCustomers": "No customers found",
   "salesLimitMeta": "Credit limit {amount}",

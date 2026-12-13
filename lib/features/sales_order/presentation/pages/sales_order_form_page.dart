@@ -30,9 +30,11 @@ import 'package:gbserp/l10n/app_localizations.dart';
 ///
 /// "Review order" at the bottom.
 class SalesOrderFormPage extends StatefulWidget {
-  final Customer customer;
+  /// The customer to start on; null opens the form empty, the customer picked on it (as the web's
+  /// "New" does).
+  final Customer? customer;
 
-  const SalesOrderFormPage({super.key, required this.customer});
+  const SalesOrderFormPage({super.key, this.customer});
 
   @override
   State<SalesOrderFormPage> createState() => _SalesOrderFormPageState();
@@ -63,11 +65,6 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
     return leave ?? false;
   }
 
-  Future<void> _changeCustomer() async {
-    final navigator = Navigator.of(context);
-    if (await _confirmLeave()) navigator.pushReplacementNamed(AppRoutes.salesCustomers);
-  }
-
   Future<void> _pickDate(DateTime initial, ValueChanged<DateTime> onPicked, {DateTime? first}) async {
     final today = DateUtils.dateOnly(DateTime.now());
     final picked = await showDatePicker(
@@ -80,6 +77,11 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
   }
 
   Future<void> _addProduct() async {
+    // Prices come from the customer's pricelist: the customer first.
+    if (_cubit.state.header.customer.isNone) {
+      SmartToast.info(context, AppLocalizations.of(context)!.salesPickCustomerFirst);
+      return;
+    }
     final product = await ProductPickerSheet.show(context, _cubit);
     if (product == null || !mounted) return;
     await _editLine(_cubit.newLine(product), isNew: _cubit.state.lineOf(product.id) == null);
@@ -108,6 +110,7 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
     final missing = state.missing;
     if (missing.isNotEmpty) {
       final message = switch (missing.first) {
+        SalesOrderFormMissing.customer => l.salesPickCustomerFirst,
         SalesOrderFormMissing.lines => l.salesNeedLines,
         SalesOrderFormMissing.price => l.salesEnterPrice,
         SalesOrderFormMissing.salesChannel => l.salesFillRequired(l.salesChannel),
@@ -144,7 +147,10 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
         },
         child: Scaffold(
           backgroundColor: AppColors.bg,
-          appBar: PrimaryAppBarWidget(title: l.salesNewTitle, subtitle: state.header.customer.display),
+          appBar: PrimaryAppBarWidget(
+            title: l.salesNewTitle,
+            subtitle: state.header.customer.isNone ? null : state.header.customer.display,
+          ),
           body: switch (state) {
             _ when state.loading => const SkeletonList(),
             _ when state.failure != null => Center(
@@ -213,26 +219,29 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
           elevated: true,
           spacing: UISpace.space3,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      LabelBold(customer.name, maxLines: 2, overflow: TextOverflow.ellipsis),
-                      Caption('${customer.code} · ${customer.customerType}', color: AppColors.fgMuted),
-                      if (customer.phone.isNotEmpty)
-                        Caption(
-                          [customer.contactPerson, customer.phone].where((s) => s.isNotEmpty).join(' · '),
-                          color: AppColors.fgMuted,
-                        ),
-                    ],
-                  ),
-                ),
-                GhostButtonWidget(text: l.salesChange, size: ButtonSize.sm, onPressed: _changeCustomer),
-              ],
+            // A dropdown with search, as the web's Customer field: picking one fills in their
+            // region, addresses, sales channel, pricelist and payment terms.
+            SearchableDropdownWidget<Customer>(
+              labelText: l.salesCustomer,
+              hintText: l.salesPickCustomer,
+              isRequired: true,
+              value: customer.isNone ? null : customer,
+              search: _cubit.searchCustomers,
+              itemLabel: (c) => c.display,
+              itemSubtitle: (c) => '${c.customerType} · ${l.salesLimitMeta(money(c.creditLimit))}',
+              same: (a, b) => a.id == b.id,
+              onChanged: _cubit.setCustomer,
+              searchHint: l.salesCustomerSearchHint,
+              emptyText: l.salesNoCustomers,
             ),
-            CustomerCreditFigures(customer: customer),
+            if (!customer.isNone) ...[
+              if (customer.phone.isNotEmpty || customer.contactPerson.isNotEmpty)
+                Caption(
+                  [customer.customerType, customer.contactPerson, customer.phone].where((s) => s.isNotEmpty).join(' · '),
+                  color: AppColors.fgMuted,
+                ),
+              CustomerCreditFigures(customer: customer),
+            ],
           ],
         ),
         const SizedBox(height: UISpace.space4),

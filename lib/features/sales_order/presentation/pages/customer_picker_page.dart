@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gbserp/core/di/service_locator.dart';
 import 'package:gbserp/core/error/error_text.dart';
 import 'package:gbserp/core/presentation/smart/smart.dart';
-import 'package:gbserp/core/routes/app_routes.dart';
 import 'package:gbserp/core/theme/app_colors.dart';
 import 'package:gbserp/core/utils/ui_spacing.dart';
 import 'package:gbserp/features/sales_order/domain/entities/sales_order_entities.dart';
@@ -49,8 +48,8 @@ class _CustomerPickerPageState extends State<CustomerPickerPage> {
   }
 
   /// The form replaces this page, so back from the form returns to where the order began.
-  void _pick(Customer customer) =>
-      Navigator.of(context).pushReplacementNamed(AppRoutes.salesOrderForm, arguments: customer);
+  /// Hands the customer back to the order form that opened this list.
+  void _pick(Customer customer) => Navigator.of(context).pop(customer);
 
   BorderRadius _radius(int index, int count) {
     const corner = Radius.circular(UIRadius.radiusLg);

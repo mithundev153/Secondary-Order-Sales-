@@ -46,6 +46,7 @@ class SalesOrderFormState extends Equatable {
 
   /// What still has to be filled in before the order can be saved; empty when it is ready.
   List<SalesOrderFormMissing> get missing => [
+    if (header.customer.isNone) SalesOrderFormMissing.customer,
     if (header.salesChannel == null) SalesOrderFormMissing.salesChannel,
     if (header.type == null) SalesOrderFormMissing.type,
     if (header.pricelist == null) SalesOrderFormMissing.pricelist,
@@ -95,12 +96,16 @@ class SalesOrderFormState extends Equatable {
 }
 
 /// A field the order cannot be saved without.
-enum SalesOrderFormMissing { salesChannel, type, pricelist, vat, bond, lines, price }
+enum SalesOrderFormMissing { customer, salesChannel, type, pricelist, vat, bond, lines, price }
 
-/// A new sales order for one customer: the header (filled in from the customer and the form's
-/// choices), the lines, and saving it as a draft or for sales approval.
+/// A new sales order, the way the web's "New" opens it: the form first, the customer picked on it
+/// ([setCustomer], which fills in what the customer decides), the lines, and saving it as a draft
+/// or for sales approval. Given a [customer], the form starts on it.
 class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
-  SalesOrderFormCubit(this._repository, {required Customer customer})
+  SalesOrderFormCubit(SalesOrderRepository repository, {Customer? customer})
+    : this._(repository, customer ?? Customer.none);
+
+  SalesOrderFormCubit._(this._repository, Customer customer)
     : super(
         SalesOrderFormState(
           header: OrderHeader(
@@ -131,22 +136,19 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
     final result = await _repository.getOptions();
     if (isClosed) return;
     result.fold((failure) => emit(state.copyWith(loading: false, failure: () => failure)), (options) {
-      final customer = state.header.customer;
-      T? byId<T>(List<T> list, int id, int Function(T) idOf) => list.where((e) => idOf(e) == id).firstOrNull;
       emit(
         state.copyWith(
           loading: false,
           options: options,
           header: state.header.copyWith(
-            salesChannel: byId(options.salesChannels, customer.salesChannelId, (o) => o.id),
-            type: options.types.firstOrNull,
-            pricelist: byId(options.pricelists, customer.pricelistId, (p) => p.id),
-            deliveryMode: options.deliveryModes.firstOrNull,
-            operatingUnit: options.operatingUnits.firstOrNull,
-            paymentTerm: byId(options.paymentTerms, customer.paymentTermId, (o) => o.id),
+            type: state.header.type ?? options.types.firstOrNull,
+            deliveryMode: state.header.deliveryMode ?? options.deliveryModes.firstOrNull,
+            operatingUnit: state.header.operatingUnit ?? options.operatingUnits.firstOrNull,
           ),
         ),
       );
+      final customer = state.header.customer;
+      if (!customer.isNone) setCustomer(customer);
     });
     await loadProducts();
   }
@@ -154,6 +156,46 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
   // --- Header ---------------------------------------------------------------------------------
 
   void update(OrderHeader Function(OrderHeader header) change) => emit(state.copyWith(header: change(state.header)));
+
+  /// The customers for the Customer dropdown, searched by name or code ('' for the first list).
+  Future<List<Customer>> searchCustomers(String query) async {
+    final result = await _repository.getCustomers(search: query);
+    return result.fold((failure) => throw failure, (customers) => customers);
+  }
+
+  /// The order's customer, picked (or changed) on the form: their region and addresses, and their
+  /// sales channel, pricelist and payment terms where the form offers them. What was chosen by hand
+  /// (type, VAT, bonded, dates, note) stays, and so do the lines — moved onto the new pricelist.
+  void setCustomer(Customer customer) {
+    final h = state.header;
+    final options = state.options;
+    T? byId<T>(List<T> list, int id, int Function(T) idOf) => list.where((e) => idOf(e) == id).firstOrNull;
+
+    emit(
+      state.copyWith(
+        header: OrderHeader(
+          customer: customer,
+          salesChannel: byId(options.salesChannels, customer.salesChannelId, (o) => o.id) ?? h.salesChannel,
+          type: h.type,
+          pricelist: h.pricelist,
+          invoiceAddress: customer.addresses.firstOrNull,
+          deliveryAddress: customer.addresses.lastOrNull,
+          deliveryMode: h.deliveryMode,
+          operatingUnit: h.operatingUnit,
+          paymentTerm: byId(options.paymentTerms, customer.paymentTermId, (o) => o.id) ?? h.paymentTerm,
+          region: customer.region,
+          vat: h.vat,
+          bond: h.bond,
+          demo: h.demo,
+          expiration: h.expiration,
+          poReference: h.poReference,
+          poDate: h.poDate,
+          note: h.note,
+        ),
+      ),
+    );
+    if (byId(options.pricelists, customer.pricelistId, (p) => p.id) case final pricelist?) setPricelist(pricelist);
+  }
 
   /// A new pricelist moves the lines still at the old list price onto the new one.
   void setPricelist(Pricelist pricelist) {
@@ -182,7 +224,7 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
 
   /// Adds the line, or replaces the product's line.
   void putLine(OrderLineDraft line) {
-    final index = state.lines.indexWhere((line) => line.product.id == line.product.id);
+    final index = state.lines.indexWhere((existing) => existing.product.id == line.product.id);
     final lines = [...state.lines];
     if (index < 0) {
       lines.add(line);

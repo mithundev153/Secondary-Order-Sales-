@@ -97,8 +97,13 @@ class Customer extends Equatable {
     this.region = RegionType.local,
   });
 
+  /// No customer picked yet: a new order's form starts on this.
+  static const none = Customer(id: 0, code: '', name: '', customerType: '', salesChannelId: 0, pricelistId: 0, paymentTermId: 0);
+
+  bool get isNone => id == 0;
+
   /// "[AXC-0007] AARON DENIM LTD."
-  String get display => '[$code] $name';
+  String get display => isNone ? '' : '[$code] $name';
 
   bool get overCreditLimit => creditLimit > 0 && balance > creditLimit;
 

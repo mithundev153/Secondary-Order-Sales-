@@ -150,7 +150,7 @@ class SalesOrderConfirmPage extends StatelessWidget {
                   size: ButtonSize.lg,
                   prefixIcon: const Icon(Icons.add_rounded, color: AppColors.fgInverse, size: UISpace.iconS),
                   onPressed: () => Navigator.of(context).pushNamedAndRemoveUntil(
-                    AppRoutes.salesCustomers,
+                    AppRoutes.salesOrderForm,
                     (route) => route.settings.name == AppRoutes.dashboard || route.isFirst,
                   ),
                 ),

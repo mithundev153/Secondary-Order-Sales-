@@ -104,6 +104,7 @@ export 'dialogs/qty_lot_option.dart';
 export 'dropdowns/compact_dropdown_widget.dart';
 export 'dropdowns/filter_dropdown_box.dart';
 export 'dropdowns/primary_dropdown_widget.dart';
+export 'dropdowns/searchable_dropdown_widget.dart';
 export 'filters/list_filter_sheet.dart';
 export 'image_widgets/app_logo.dart';
 export 'image_widgets/app_logo_lockup.dart';

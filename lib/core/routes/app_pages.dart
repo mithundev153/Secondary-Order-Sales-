@@ -26,9 +26,7 @@ class AppPages {
       AppRoutes.uiKit => const UiKitPage(),
       AppRoutes.syncCenter => const SyncCenterPage(),
       AppRoutes.salesCustomers => const CustomerPickerPage(),
-      AppRoutes.salesOrderForm when settings.arguments is Customer => SalesOrderFormPage(
-        customer: settings.arguments! as Customer,
-      ),
+      AppRoutes.salesOrderForm => SalesOrderFormPage(customer: settings.arguments as Customer?),
       AppRoutes.salesOrderConfirm when settings.arguments is SalesOrder => SalesOrderConfirmPage(
         order: settings.arguments! as SalesOrder,
       ),

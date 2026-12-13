@@ -184,7 +184,7 @@ Future<void> init(Box box) async {
   // TODO(api): SalesOrderRepositoryImpl(remoteDataSource: sl(), offline: sl()) once the API is wired.
   sl.registerLazySingleton<SalesOrderRepository>(() => SalesOrderRepositoryMock(networkStatus: sl()));
   sl.registerFactory(() => CustomersCubit(sl()));
-  sl.registerFactoryParam<SalesOrderFormCubit, Customer, void>(
+  sl.registerFactoryParam<SalesOrderFormCubit, Customer?, void>(
     (customer, _) => SalesOrderFormCubit(sl(), customer: customer),
   );
   sl.registerFactory(() => SalesOrdersCubit(sl()));

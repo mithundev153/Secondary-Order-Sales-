@@ -1046,6 +1046,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get salesPickCustomer => 'Pick a customer';
 
   @override
+  String get salesPickCustomerFirst => 'Pick the customer first';
+
+  @override
   String get salesCustomerSearchHint => 'Search customer by name or code';
 
   @override

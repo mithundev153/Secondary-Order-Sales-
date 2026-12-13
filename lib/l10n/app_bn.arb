@@ -318,6 +318,7 @@
   "salesStatusCancelled": "বাতিল",
   "salesSavedOnPhoneShort": "ফোনে সেভ",
   "salesPickCustomer": "কাস্টমার বাছাই করুন",
+  "salesPickCustomerFirst": "আগে কাস্টমার বাছাই করুন",
   "salesCustomerSearchHint": "নাম বা কোড দিয়ে কাস্টমার খুঁজুন",
   "salesNoCustomers": "কোনো কাস্টমার পাওয়া যায়নি",
   "salesLimitMeta": "ক্রেডিট লিমিট {amount}",

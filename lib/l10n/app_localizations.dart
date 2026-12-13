@@ -2000,6 +2000,12 @@ abstract class AppLocalizations {
   /// **'Pick a customer'**
   String get salesPickCustomer;
 
+  /// No description provided for @salesPickCustomerFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the customer first'**
+  String get salesPickCustomerFirst;
+
   /// No description provided for @salesCustomerSearchHint.
   ///
   /// In en, this message translates to:

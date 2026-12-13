@@ -1046,6 +1046,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get salesPickCustomer => 'কাস্টমার বাছাই করুন';
 
   @override
+  String get salesPickCustomerFirst => 'আগে কাস্টমার বাছাই করুন';
+
+  @override
   String get salesCustomerSearchHint => 'নাম বা কোড দিয়ে কাস্টমার খুঁজুন';
 
   @override
