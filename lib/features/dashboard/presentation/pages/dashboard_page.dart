@@ -16,14 +16,16 @@ import 'package:gbserp/features/dashboard/presentation/tabs/home_tab.dart';
 import 'package:gbserp/features/dashboard/presentation/tabs/orders_tab.dart';
 import 'package:gbserp/features/dashboard/presentation/tabs/profile_tab.dart';
 import 'package:gbserp/features/dashboard/presentation/widgets/drawer/home_drawer.dart';
+import 'package:gbserp/features/notifications/presentation/cubit/notifications_cubit.dart';
 import 'package:gbserp/features/sales_order/presentation/cubit/sales_orders_cubit.dart';
 import 'package:gbserp/l10n/app_localizations.dart';
 
 /// The main screen after sign-in: three tabs in the bottom bar — Dashboard, Orders, Profile — and
 /// the side menu. Each tab is its own widget under `tabs/`; this page only holds them together.
 ///
-/// It provides what the tabs share: the orders list ([SalesOrdersCubit], loaded once) and which
-/// tab is showing ([DashboardTabCubit], so a tab or the side menu can switch it).
+/// It provides what the tabs share: the orders list ([SalesOrdersCubit], loaded once), the
+/// notifications behind the bell ([NotificationsCubit]) and which tab is showing
+/// ([DashboardTabCubit], so a tab or the side menu can switch it).
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key});
 
@@ -33,6 +35,7 @@ class DashboardPage extends StatelessWidget {
       providers: [
         BlocProvider(create: (_) => DashboardTabCubit()),
         BlocProvider(create: (_) => sl<SalesOrdersCubit>()..load()),
+        BlocProvider(create: (_) => sl<NotificationsCubit>()..load()),
       ],
       child: const _DashboardView(),
     );
@@ -111,7 +114,10 @@ class _DashboardViewState extends State<_DashboardView> {
         // Back online: fresh orders.
         BlocListener<ConnectivityCubit, ConnectivityState>(
           listenWhen: (previous, current) => previous is ConnectivityOffline && current is ConnectivityOnline,
-          listener: (context, _) => context.read<SalesOrdersCubit>().load(),
+          listener: (context, _) {
+            context.read<SalesOrdersCubit>().load();
+            context.read<NotificationsCubit>().load();
+          },
         ),
         // A tab opened from anywhere gets built.
         BlocListener<DashboardTabCubit, DashboardTab>(

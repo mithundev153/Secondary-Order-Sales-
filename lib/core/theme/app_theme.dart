@@ -4,24 +4,13 @@ import 'package:gbserp/core/utils/ui_spacing.dart';
 
 class AppTheme {
   AppTheme._();
-
-  /// English text is Plus Jakarta Sans; Bangla is Noto Sans Bengali, which every style also falls
-  /// back to, so a Bangla name inside English text still renders in the right font.
   static const String _latinFontFamily = 'PlusJakartaSans';
   static const String _banglaFontFamily = 'NotoSansBengali';
 
-  static double _getHeight({
-    required String fontFamily,
-    required double interHeight,
-    required double banglaHeight,
-  }) {
+  static double _getHeight({required String fontFamily, required double interHeight, required double banglaHeight}) {
     return fontFamily == _banglaFontFamily ? banglaHeight : interHeight;
   }
 
-  /// A design system type style. Size, line height and letter spacing are in px, as the design system
-  /// gives them. Hind Siliguri takes the bn-* scale: a step larger, with taller leading so matras and
-  /// conjuncts don't clip, and no letter spacing. Hind Siliguri stops at 700, so a style heavier than
-  /// that gives [banglaFontWeight] too.
   static TextStyle _designSystemStyle({
     required String fontFamily,
     required double fontSize,
@@ -115,11 +104,7 @@ class AppTheme {
         fontFamily: fontFamily,
         fontSize: 30,
         fontWeight: FontWeight.w700,
-        height: _getHeight(
-          fontFamily: fontFamily,
-          interHeight: 1.15,
-          banglaHeight: 1.3,
-        ),
+        height: _getHeight(fontFamily: fontFamily, interHeight: 1.15, banglaHeight: 1.3),
         color: AppColors.fgDefault,
       ),
 
@@ -132,11 +117,7 @@ class AppTheme {
         fontFamily: fontFamily,
         fontSize: 24,
         fontWeight: FontWeight.w600,
-        height: _getHeight(
-          fontFamily: fontFamily,
-          interHeight: 1.3,
-          banglaHeight: 1.4,
-        ),
+        height: _getHeight(fontFamily: fontFamily, interHeight: 1.3, banglaHeight: 1.4),
         color: AppColors.fgDefault,
       ),
 
@@ -170,11 +151,7 @@ class AppTheme {
         fontFamily: fontFamily,
         fontSize: 16,
         fontWeight: FontWeight.w600,
-        height: _getHeight(
-          fontFamily: fontFamily,
-          interHeight: 1.3,
-          banglaHeight: 1.4,
-        ),
+        height: _getHeight(fontFamily: fontFamily, interHeight: 1.3, banglaHeight: 1.4),
         color: AppColors.fgDefault,
       ),
 
@@ -235,11 +212,7 @@ class AppTheme {
         fontFamily: fontFamily,
         fontSize: 12,
         fontWeight: FontWeight.w600,
-        height: _getHeight(
-          fontFamily: fontFamily,
-          interHeight: 1.3,
-          banglaHeight: 1.5,
-        ),
+        height: _getHeight(fontFamily: fontFamily, interHeight: 1.3, banglaHeight: 1.5),
         color: AppColors.fgSoft,
       ),
 
@@ -313,9 +286,7 @@ class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: UIRadius.lg,
-          side: const BorderSide(
-            color: AppColors.borderDefault,
-          ),
+          side: const BorderSide(color: AppColors.borderDefault),
         ),
       ),
 
@@ -326,9 +297,7 @@ class AppTheme {
         backgroundColor: AppColors.bgDefault,
         surfaceTintColor: Colors.transparent,
         barrierColor: AppColors.scrim,
-        shape: RoundedRectangleBorder(
-          borderRadius: UIRadius.lg,
-        ),
+        shape: RoundedRectangleBorder(borderRadius: UIRadius.lg),
       ),
 
       /// ======================================================
@@ -338,18 +307,13 @@ class AppTheme {
         backgroundColor: AppColors.bgDefault,
         surfaceTintColor: Colors.transparent,
         modalBarrierColor: AppColors.scrim,
-        shape: RoundedRectangleBorder(
-          borderRadius: UIRadius.sheetTop,
-        ),
+        shape: RoundedRectangleBorder(borderRadius: UIRadius.sheetTop),
       ),
 
       /// ======================================================
       /// DIVIDER
       /// ======================================================
-      dividerTheme: const DividerThemeData(
-        color: AppColors.borderDefault,
-        thickness: 1,
-      ),
+      dividerTheme: const DividerThemeData(color: AppColors.borderDefault, thickness: 1),
 
       /// ======================================================
       /// INPUT DECORATION
@@ -366,63 +330,39 @@ class AppTheme {
         }),
 
         /// 12 + a 24px body-lg line + 12 is the 48px control height.
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: UISpace.space3,
-          vertical: UISpace.space3,
-        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: UISpace.space3, vertical: UISpace.space3),
 
-        hintStyle: const TextStyle(
-          color: AppColors.fgMuted,
-        ),
+        hintStyle: const TextStyle(color: AppColors.fgMuted),
 
-        labelStyle: const TextStyle(
-          color: AppColors.fgSoft,
-        ),
+        labelStyle: const TextStyle(color: AppColors.fgSoft),
 
-        helperStyle: const TextStyle(
-          color: AppColors.fgMuted,
-        ),
+        helperStyle: const TextStyle(color: AppColors.fgMuted),
 
         border: OutlineInputBorder(
           borderRadius: UIRadius.md,
-          borderSide: const BorderSide(
-            color: AppColors.borderDefault,
-          ),
+          borderSide: const BorderSide(color: AppColors.borderDefault),
         ),
 
         enabledBorder: OutlineInputBorder(
           borderRadius: UIRadius.md,
-          borderSide: const BorderSide(
-            color: AppColors.borderDefault,
-          ),
+          borderSide: const BorderSide(color: AppColors.borderDefault),
         ),
 
         focusedBorder: OutlineInputBorder(
           borderRadius: UIRadius.md,
-          borderSide: const BorderSide(
-            color: AppColors.primary,
-            width: 1.5,
-          ),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
         ),
 
-        disabledBorder: OutlineInputBorder(
-          borderRadius: UIRadius.md,
-          borderSide: BorderSide.none,
-        ),
+        disabledBorder: OutlineInputBorder(borderRadius: UIRadius.md, borderSide: BorderSide.none),
 
         errorBorder: OutlineInputBorder(
           borderRadius: UIRadius.md,
-          borderSide: const BorderSide(
-            color: AppColors.danger,
-          ),
+          borderSide: const BorderSide(color: AppColors.danger),
         ),
 
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: UIRadius.md,
-          borderSide: const BorderSide(
-            color: AppColors.danger,
-            width: 1.5,
-          ),
+          borderSide: const BorderSide(color: AppColors.danger, width: 1.5),
         ),
       ),
 
@@ -434,9 +374,7 @@ class AppTheme {
       /// ======================================================
       /// ICON THEME
       /// ======================================================
-      iconTheme: const IconThemeData(
-        color: AppColors.fgDefault,
-      ),
+      iconTheme: const IconThemeData(color: AppColors.fgDefault),
 
       /// ======================================================
       /// SNACKBAR
@@ -444,12 +382,8 @@ class AppTheme {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.bgInverse,
-        contentTextStyle: textTheme.bodyMedium?.copyWith(
-          color: AppColors.fgInverse,
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: UIRadius.md,
-        ),
+        contentTextStyle: textTheme.bodyMedium?.copyWith(color: AppColors.fgInverse),
+        shape: RoundedRectangleBorder(borderRadius: UIRadius.md),
       ),
 
       /// ======================================================
@@ -457,13 +391,8 @@ class AppTheme {
       /// The outline shows while unchecked; checked fills primary.
       /// ======================================================
       checkboxTheme: CheckboxThemeData(
-        shape: RoundedRectangleBorder(
-          borderRadius: UIRadius.checkbox,
-        ),
-        side: const BorderSide(
-          color: AppColors.controlBorder,
-          width: 2,
-        ),
+        shape: RoundedRectangleBorder(borderRadius: UIRadius.checkbox),
+        side: const BorderSide(color: AppColors.controlBorder, width: 2),
       ),
 
       /// ======================================================

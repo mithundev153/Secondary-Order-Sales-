@@ -2,12 +2,6 @@ import 'package:flutter/material.dart';
 
 final RouteObserver<PageRoute> appRouteObserver = RouteObserver<PageRoute>();
 
-/// Tracks the page route currently on top of the navigator, so code running
-/// outside the widget tree — interceptors, notification handlers — can tell
-/// where the user already is before pushing a page.
-///
-/// Only [PageRoute]s are tracked: a dialog or bottom sheet above a page must not
-/// change the answer to "which page is showing".
 class CurrentRouteObserver extends NavigatorObserver {
   final List<Route<dynamic>> _pages = [];
 

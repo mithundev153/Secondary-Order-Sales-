@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gbserp/core/offline/presentation/pages/sync_center_page.dart';
 import 'package:gbserp/core/routes/app_routes.dart';
 import 'package:gbserp/features/auth/presentation/pages/login_page.dart';
+import 'package:gbserp/features/splash/presentation/pages/splash_page.dart';
 import 'package:gbserp/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:gbserp/features/dashboard/presentation/pages/ui_kit_page.dart';
+import 'package:gbserp/features/notifications/presentation/cubit/notifications_cubit.dart';
+import 'package:gbserp/features/notifications/presentation/pages/notifications_page.dart';
 import 'package:gbserp/features/sales_order/domain/entities/sales_order_entities.dart';
-import 'package:gbserp/features/sales_order/presentation/pages/customer_picker_page.dart';
 import 'package:gbserp/features/sales_order/presentation/pages/sales_order_confirm_page.dart';
 import 'package:gbserp/features/sales_order/presentation/pages/sales_order_detail_page.dart';
 import 'package:gbserp/features/sales_order/presentation/pages/sales_order_form_page.dart';
 import 'package:gbserp/features/sales_order/presentation/pages/sales_orders_page.dart';
-import 'package:gbserp/features/splash/presentation/pages/splash_page.dart';
 // @generator:imports
 
 /// Builds the page for each [AppRoutes] name. Every route carries its name in its settings, which
@@ -25,7 +27,6 @@ class AppPages {
       AppRoutes.dashboard => const DashboardPage(),
       AppRoutes.uiKit => const UiKitPage(),
       AppRoutes.syncCenter => const SyncCenterPage(),
-      AppRoutes.salesCustomers => const CustomerPickerPage(),
       AppRoutes.salesOrderForm => SalesOrderFormPage(customer: settings.arguments as Customer?),
       AppRoutes.salesOrderConfirm when settings.arguments is SalesOrder => SalesOrderConfirmPage(
         order: settings.arguments! as SalesOrder,
@@ -33,6 +34,10 @@ class AppPages {
       AppRoutes.salesOrders => const SalesOrdersPage(),
       AppRoutes.salesOrderDetail when settings.arguments is int => SalesOrderDetailPage(
         orderId: settings.arguments! as int,
+      ),
+      AppRoutes.notifications when settings.arguments is NotificationsCubit => BlocProvider.value(
+        value: settings.arguments! as NotificationsCubit,
+        child: const NotificationsPage(),
       ),
       // @generator:pages
       _ => const SplashPage(),

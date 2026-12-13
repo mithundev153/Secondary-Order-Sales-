@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// shadow1, shadow2 and shadow3 are the design system's three levels. Depth is quiet: cards sit on bg
-/// with a hairline border, and only floating layers cast a real shadow. The other shadows predate the
-/// design system: keep them on older screens, use the three levels on new ones.
 class AppShadows {
   AppShadows._();
 

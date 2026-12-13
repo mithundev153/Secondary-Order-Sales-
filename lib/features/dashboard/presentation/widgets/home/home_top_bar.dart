@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:gbserp/core/presentation/smart/smart.dart';
 import 'package:gbserp/core/theme/app_colors.dart';
 import 'package:gbserp/core/utils/ui_spacing.dart';
+import 'package:gbserp/features/notifications/presentation/widgets/notification_bell.dart';
 import 'package:gbserp/l10n/app_localizations.dart';
 
 /// The top of the home: a greeting for the time of day with the user's first name, an online /
-/// offline chip, and their avatar, which opens the account sheet.
+/// offline chip, the notification bell, and their avatar, which opens the account sheet.
 class HomeTopBar extends StatelessWidget {
   final String name;
   final bool offline;
@@ -51,7 +52,9 @@ class HomeTopBar extends StatelessWidget {
           label: offline ? l.statusOffline : l.statusOnline,
           tone: offline ? SmartTone.danger : SmartTone.success,
         ),
-        const SizedBox(width: UISpace.space3),
+        const SizedBox(width: UISpace.space2),
+        const NotificationBell(),
+        const SizedBox(width: UISpace.space2),
         HomeAvatar(name: name, onTap: onAvatarTap, semanticLabel: l.accountOpen),
       ],
     );

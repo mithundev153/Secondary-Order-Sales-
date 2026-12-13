@@ -52,8 +52,6 @@ class AppColors {
   static const Color warning = Color(0xFFF56700);
   static const Color danger = Color(0xFFD83A3A);
   static const Color info = Color(0xFF1F5FBF); // borderFocus
-
-  /// Soft tints for status fills, and the darker inks that sit on them.
   static const Color success50 = Color(0xFFE8F5EC);
   static const Color success700 = Color(0xFF1E6B35); // text on success50
   static const Color warning50 = Color(0xFFFFF1E5);
@@ -193,8 +191,7 @@ class AppColors {
   static const Color gradientStart = Color(0xFFD32F2F);
   static const Color gradientEnd = Color(0xFF4A148C);
   static const Color tradeOfferBg = Color(0xFFFEF3E5);
-  static const Color tradeOfferFg = warning700; // text on tradeOfferBg
-
+  static const Color tradeOfferFg = warning700;
   static const Color amberBg = Color(0xFFF5B301);
   static const Color amberBg1 = Color(0xFFE8A33D);
   static const Color goodsReturn = Color(0xFFF3701D);

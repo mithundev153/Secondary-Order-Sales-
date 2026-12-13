@@ -1109,5 +1109,93 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsMarkAllRead => 'Mark all read';
+
+  @override
+  String notificationsUnread(Object count) {
+    return '$count unread';
+  }
+
+  @override
+  String notificationsBellLabel(Object count) {
+    return 'Notifications, $count unread';
+  }
+
+  @override
+  String get notificationsToday => 'Today';
+
+  @override
+  String get notificationsEarlier => 'Earlier';
+
+  @override
+  String get notificationsEmptyTitle => 'No notifications yet';
+
+  @override
+  String get notificationsEmptyBody => 'Updates on your sales orders show up here.';
+
+  @override
+  String get notificationsAll => 'All';
+
+  @override
+  String get notificationsUnreadTab => 'Unread';
+
+  @override
+  String get notificationsAllReadTitle => 'You\'re all caught up';
+
+  @override
+  String get notificationsAllReadBody => 'No unread notifications.';
+
+  @override
+  String get notificationsJustNow => 'Just now';
+
+  @override
+  String notificationsMinutesAgo(Object count) {
+    return '$count min ago';
+  }
+
+  @override
+  String get notifyApprovedTitle => 'Order approved';
+
+  @override
+  String notifyApprovedBody(Object number, Object customer) {
+    return '$number for $customer is approved.';
+  }
+
+  @override
+  String get notifyCancelledTitle => 'Order cancelled';
+
+  @override
+  String notifyCancelledBody(Object number, Object customer) {
+    return '$number for $customer was cancelled.';
+  }
+
+  @override
+  String get notifyZonalTitle => 'Waiting for zonal approval';
+
+  @override
+  String notifyZonalBody(Object number, Object customer) {
+    return '$number for $customer passed sales approval and is with the zone now.';
+  }
+
+  @override
+  String get notifyDeliveryTitle => 'Delivery approved';
+
+  @override
+  String notifyDeliveryBody(Object number, Object customer) {
+    return '$number for $customer is cleared for delivery.';
+  }
+
+  @override
+  String get notifyAcceptanceTitle => 'Needs acceptance';
+
+  @override
+  String notifyAcceptanceBody(Object number, Object count) {
+    return '$number has $count cause(s) waiting for a manager\'s acceptance.';
+  }
+
+  @override
   String get salesOverLimitShort => 'Over limit';
 }

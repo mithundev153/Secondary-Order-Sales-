@@ -11,9 +11,6 @@ class ApiClient {
   final Dio dio;
 
   late final RequestInterceptor _auth;
-
-  /// The access token to sign something that is not a Dio request with (the socket handshake) —
-  /// refreshed first when it is about to expire, through the same single refresh as requests.
   Future<String?> accessToken() => _auth.accessToken();
 
   ApiClient({

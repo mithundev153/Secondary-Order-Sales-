@@ -2084,6 +2084,150 @@ abstract class AppLocalizations {
   /// **'{count} orders'**
   String salesDashOrderCount(Object count);
 
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsMarkAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all read'**
+  String get notificationsMarkAllRead;
+
+  /// No description provided for @notificationsUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} unread'**
+  String notificationsUnread(Object count);
+
+  /// No description provided for @notificationsBellLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications, {count} unread'**
+  String notificationsBellLabel(Object count);
+
+  /// No description provided for @notificationsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get notificationsToday;
+
+  /// No description provided for @notificationsEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier'**
+  String get notificationsEarlier;
+
+  /// No description provided for @notificationsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet'**
+  String get notificationsEmptyTitle;
+
+  /// No description provided for @notificationsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates on your sales orders show up here.'**
+  String get notificationsEmptyBody;
+
+  /// No description provided for @notificationsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get notificationsAll;
+
+  /// No description provided for @notificationsUnreadTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get notificationsUnreadTab;
+
+  /// No description provided for @notificationsAllReadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re all caught up'**
+  String get notificationsAllReadTitle;
+
+  /// No description provided for @notificationsAllReadBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No unread notifications.'**
+  String get notificationsAllReadBody;
+
+  /// No description provided for @notificationsJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get notificationsJustNow;
+
+  /// No description provided for @notificationsMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min ago'**
+  String notificationsMinutesAgo(Object count);
+
+  /// No description provided for @notifyApprovedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Order approved'**
+  String get notifyApprovedTitle;
+
+  /// No description provided for @notifyApprovedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} for {customer} is approved.'**
+  String notifyApprovedBody(Object number, Object customer);
+
+  /// No description provided for @notifyCancelledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Order cancelled'**
+  String get notifyCancelledTitle;
+
+  /// No description provided for @notifyCancelledBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} for {customer} was cancelled.'**
+  String notifyCancelledBody(Object number, Object customer);
+
+  /// No description provided for @notifyZonalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for zonal approval'**
+  String get notifyZonalTitle;
+
+  /// No description provided for @notifyZonalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} for {customer} passed sales approval and is with the zone now.'**
+  String notifyZonalBody(Object number, Object customer);
+
+  /// No description provided for @notifyDeliveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery approved'**
+  String get notifyDeliveryTitle;
+
+  /// No description provided for @notifyDeliveryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} for {customer} is cleared for delivery.'**
+  String notifyDeliveryBody(Object number, Object customer);
+
+  /// No description provided for @notifyAcceptanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs acceptance'**
+  String get notifyAcceptanceTitle;
+
+  /// No description provided for @notifyAcceptanceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} has {count} cause(s) waiting for a manager\'s acceptance.'**
+  String notifyAcceptanceBody(Object number, Object count);
+
   /// No description provided for @salesOverLimitShort.
   ///
   /// In en, this message translates to:

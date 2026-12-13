@@ -1109,5 +1109,93 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String get notificationsTitle => 'নোটিফিকেশন';
+
+  @override
+  String get notificationsMarkAllRead => 'সব পড়া হয়েছে';
+
+  @override
+  String notificationsUnread(Object count) {
+    return '$countটি অপঠিত';
+  }
+
+  @override
+  String notificationsBellLabel(Object count) {
+    return 'নোটিফিকেশন, $countটি অপঠিত';
+  }
+
+  @override
+  String get notificationsToday => 'আজ';
+
+  @override
+  String get notificationsEarlier => 'আগের';
+
+  @override
+  String get notificationsEmptyTitle => 'এখনো কোনো নোটিফিকেশন নেই';
+
+  @override
+  String get notificationsEmptyBody => 'আপনার সেলস অর্ডারের আপডেট এখানে দেখাবে।';
+
+  @override
+  String get notificationsAll => 'সব';
+
+  @override
+  String get notificationsUnreadTab => 'অপঠিত';
+
+  @override
+  String get notificationsAllReadTitle => 'সব পড়া হয়ে গেছে';
+
+  @override
+  String get notificationsAllReadBody => 'কোনো অপঠিত নোটিফিকেশন নেই।';
+
+  @override
+  String get notificationsJustNow => 'এইমাত্র';
+
+  @override
+  String notificationsMinutesAgo(Object count) {
+    return '$count মিনিট আগে';
+  }
+
+  @override
+  String get notifyApprovedTitle => 'অর্ডার অনুমোদিত';
+
+  @override
+  String notifyApprovedBody(Object number, Object customer) {
+    return '$customer-এর $number অনুমোদিত হয়েছে।';
+  }
+
+  @override
+  String get notifyCancelledTitle => 'অর্ডার বাতিল';
+
+  @override
+  String notifyCancelledBody(Object number, Object customer) {
+    return '$customer-এর $number বাতিল হয়েছে।';
+  }
+
+  @override
+  String get notifyZonalTitle => 'জোনাল অনুমোদনের অপেক্ষায়';
+
+  @override
+  String notifyZonalBody(Object number, Object customer) {
+    return '$customer-এর $number সেলস অনুমোদন পেয়েছে, এখন জোনের কাছে।';
+  }
+
+  @override
+  String get notifyDeliveryTitle => 'ডেলিভারি অনুমোদিত';
+
+  @override
+  String notifyDeliveryBody(Object number, Object customer) {
+    return '$customer-এর $number ডেলিভারির জন্য অনুমোদিত।';
+  }
+
+  @override
+  String get notifyAcceptanceTitle => 'অনুমোদন লাগবে';
+
+  @override
+  String notifyAcceptanceBody(Object number, Object count) {
+    return '$number-এর $countটি কারণ ম্যানেজারের অনুমোদনের অপেক্ষায়।';
+  }
+
+  @override
   String get salesOverLimitShort => 'লিমিট পার';
 }

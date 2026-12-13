@@ -10,6 +10,7 @@ import 'package:gbserp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:gbserp/features/auth/presentation/bloc/auth_state.dart';
 import 'package:gbserp/features/dashboard/presentation/widgets/home/home_top_bar.dart';
 import 'package:gbserp/features/dashboard/presentation/widgets/home/sales_dashboard_widgets.dart';
+import 'package:gbserp/features/notifications/presentation/cubit/notifications_cubit.dart';
 import 'package:gbserp/features/sales_order/presentation/cubit/sales_orders_cubit.dart';
 
 /// Tab 1 — Dashboard: the greeting (the avatar opens the side menu), this month's sales, the last
@@ -57,7 +58,11 @@ class HomeTab extends StatelessWidget {
             Expanded(
               child: RefreshIndicator(
                 color: AppColors.primary,
-                onRefresh: () => Future.wait([context.read<SyncCubit>().syncNow(), ordersCubit.load()]),
+                onRefresh: () => Future.wait([
+                  context.read<SyncCubit>().syncNow(),
+                  ordersCubit.load(),
+                  context.read<NotificationsCubit>().load(),
+                ]),
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   // A little room on top, so the first card's shadow is not cut off.

@@ -3,11 +3,7 @@ import 'dart:math';
 import 'package:dio/dio.dart';
 
 class RetryInterceptor extends Interceptor {
-  RetryInterceptor({
-    required this.dio,
-    this.maxRetries = 2,
-    this.baseDelayMs = 300,
-  });
+  RetryInterceptor({required this.dio, this.maxRetries = 2, this.baseDelayMs = 300});
 
   final Dio dio;
   final int maxRetries;
@@ -41,8 +37,6 @@ class RetryInterceptor extends Interceptor {
     final method = req.method.toUpperCase();
     final idempotent = method == 'GET' || method == 'HEAD' || method == 'OPTIONS';
     final hasIdempotencyKey = req.headers.containsKey('Idempotency-Key');
-
-    // fintech safety: POST retry only with idempotency key
     if (!idempotent && !hasIdempotencyKey) return false;
 
     final status = err.response?.statusCode;

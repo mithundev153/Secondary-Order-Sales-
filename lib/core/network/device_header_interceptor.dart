@@ -3,10 +3,6 @@ import 'package:gbserp/core/common/device/device_info_service.dart';
 import 'package:gbserp/core/common/device/network_ip_service.dart';
 import 'package:gbserp/core/common/device/public_ip_service.dart';
 
-/// Stamps the device-identity headers the backend uses to bind an account to
-/// the device it signed in from. Applied to every outgoing request, the token
-/// refresh included — the refresh is exactly the call a stolen token would make
-/// from another device.
 class DeviceHeaderInterceptor extends Interceptor {
   DeviceHeaderInterceptor({
     required this.deviceInfoService,
@@ -34,17 +30,11 @@ class DeviceHeaderInterceptor extends Interceptor {
     _set(options, kWifiIp, networkIpService.wifiIp);
     _set(options, kMobileIp, networkIpService.mobileIp);
     _set(options, kLocalIp, networkIpService.localIp);
-
-    /// Absent for the first moments after launch and after every network change,
-    /// while the lookup it depends on is still out. Never waited on.
     _set(options, kPublicIp, publicIpService.publicIp);
 
     handler.next(options);
   }
 
-  /// Absent beats empty: an omitted `X-WiFi-IP` reads as "not on WiFi", while
-  /// `''` reads as a malformed address. Removing rather than skipping also
-  /// clears the value a retry carried over in its cloned headers.
   void _set(RequestOptions options, String header, String? value) {
     if (value == null || value.isEmpty) {
       options.headers.remove(header);

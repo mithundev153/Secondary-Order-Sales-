@@ -13,6 +13,5 @@ class ApiEndpoints {
   static const logout = '/api/v1/auth/logout';
 
   /// Dashboard
-  /// TODO: the real dashboard summary path. Any flat JSON of numbers in `data` is shown as figures.
   static const dashboardSummary = '/api/v1/dashboard/summary';
 }

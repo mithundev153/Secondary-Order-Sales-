@@ -40,10 +40,12 @@ import 'package:gbserp/features/dashboard/data/repositories/dashboard_repository
 import 'package:gbserp/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:gbserp/features/dashboard/domain/usecases/get_dashboard_summary_usecase.dart';
 import 'package:gbserp/features/dashboard/presentation/cubit/dashboard_summary_cubit.dart';
+import 'package:gbserp/features/notifications/data/repositories/notification_repository_mock.dart';
+import 'package:gbserp/features/notifications/domain/repositories/notification_repository.dart';
+import 'package:gbserp/features/notifications/presentation/cubit/notifications_cubit.dart';
 import 'package:gbserp/features/sales_order/data/repositories/sales_order_repository_mock.dart';
 import 'package:gbserp/features/sales_order/domain/entities/sales_order_entities.dart';
 import 'package:gbserp/features/sales_order/domain/repositories/sales_order_repository.dart';
-import 'package:gbserp/features/sales_order/presentation/cubit/customers_cubit.dart';
 import 'package:gbserp/features/sales_order/presentation/cubit/sales_order_detail_cubit.dart';
 import 'package:gbserp/features/sales_order/presentation/cubit/sales_order_form_cubit.dart';
 import 'package:gbserp/features/sales_order/presentation/cubit/sales_orders_cubit.dart';
@@ -183,12 +185,16 @@ Future<void> init(Box box) async {
   ///! Features - Sales order (UI on sample data for now)
   // TODO(api): SalesOrderRepositoryImpl(remoteDataSource: sl(), offline: sl()) once the API is wired.
   sl.registerLazySingleton<SalesOrderRepository>(() => SalesOrderRepositoryMock(networkStatus: sl()));
-  sl.registerFactory(() => CustomersCubit(sl()));
   sl.registerFactoryParam<SalesOrderFormCubit, Customer?, void>(
     (customer, _) => SalesOrderFormCubit(sl(), customer: customer),
   );
   sl.registerFactory(() => SalesOrdersCubit(sl()));
   sl.registerFactory(() => SalesOrderDetailCubit(sl()));
+
+  ///! Features - Notifications (made from the sales orders for now)
+  // TODO(api): NotificationRepositoryImpl over the server's notifications once the API is wired.
+  sl.registerLazySingleton<NotificationRepository>(() => NotificationRepositoryMock(salesOrders: sl()));
+  sl.registerFactory(() => NotificationsCubit(sl()));
 
   // @generator:di (tool/new_feature.dart registers new features above this line)
 }
