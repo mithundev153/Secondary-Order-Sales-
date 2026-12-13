@@ -406,26 +406,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get offlineBannerTitle => 'You\'re offline';
 
   @override
-  String get offlineLoginExpired =>
-      'No internet, and your last online sign-in was over 30 days ago. Connect to sign in.';
-
-  @override
-  String get offlineLoginLocked => 'Too many wrong passwords. Connect to the internet to sign in.';
-
-  @override
-  String get offlineLoginSuccess => 'Signed in offline. Your work will sync once you\'re back online.';
-
-  @override
-  String get offlineLoginUnavailable =>
-      'No internet. Sign in online once on this phone, then you can sign in without internet.';
-
-  @override
-  String get offlineLoginWrongPassword => 'Wrong password. (No internet, so it was checked on this phone.)';
-
-  @override
-  String get offlineSessionResumed => 'Back online. You\'re fully signed in.';
-
-  @override
   String syncAttempts(Object count) {
     return 'tried $count×';
   }
@@ -1025,6 +1005,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get salesStatusApproved => 'Approved';
+
+  @override
+  String get salesStatusZonalApproval => 'Zonal Approval';
+
+  @override
+  String get salesDaStatus => 'DA status';
+
+  @override
+  String get salesDaSubmitted => 'DA submitted';
+
+  @override
+  String get salesDaApproved => 'DA approved';
+
+  @override
+  String get salesInvoiceStatus => 'Invoice status';
+
+  @override
+  String get salesNothingToInvoice => 'Nothing to invoice';
+
+  @override
+  String get salesToInvoice => 'To invoice';
+
+  @override
+  String get salesFullyInvoiced => 'Fully invoiced';
+
+  @override
+  String get salesPiReference => 'PI Ref. No.';
+
+  @override
+  String get salesApprovalDate => 'Approval date';
 
   @override
   String get salesStatusCancelled => 'Cancelled';

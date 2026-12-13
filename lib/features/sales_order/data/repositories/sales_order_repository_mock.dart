@@ -266,7 +266,7 @@ class SalesOrderRepositoryMock implements SalesOrderRepository {
       (12, 1, SalesOrderStatus.salesApproval, 1, VatType.vat, [(103, 240, 170), (105, 400, null)]),
       (18, 2, SalesOrderStatus.draft, 0, null, [(107, 500, null), (106, 1000, 58)]),
       (23, 3, SalesOrderStatus.approved, 1, VatType.vat, [(108, 400, null), (104, 360, null)]),
-      (31, 4, SalesOrderStatus.salesApproval, 1, null, [(103, 120, 185), (107, 250, 135)]),
+      (31, 4, SalesOrderStatus.zonalApproval, 1, null, [(103, 120, 185), (107, 250, 135)]),
       (7, 6, SalesOrderStatus.cancelled, 0, null, [(105, 200, 280)]),
       (12, 10, SalesOrderStatus.approved, 1, VatType.vat, [(101, 2000, 24), (102, 600, 12)]),
       (40, 12, SalesOrderStatus.approved, 2, null, [(103, 1200, null), (105, 800, null)]),
@@ -363,6 +363,18 @@ class SalesOrderRepositoryMock implements SalesOrderRepository {
       total: totals.total,
       causeCount: causes.length,
       savedOnPhone: savedOnPhone,
+      currency: header.type?.currency ?? 'BDT',
+      approvedAt: status == SalesOrderStatus.approved ? date.add(const Duration(hours: 3)) : null,
+      deliveryAuth: switch (status) {
+        SalesOrderStatus.approved when shipped > 0 => DeliveryAuthStatus.approved,
+        SalesOrderStatus.approved => DeliveryAuthStatus.submitted,
+        _ => DeliveryAuthStatus.none,
+      },
+      invoiceStatus: shipped >= 1
+          ? SalesInvoiceStatus.invoiced
+          : shipped > 0
+          ? SalesInvoiceStatus.toInvoice
+          : SalesInvoiceStatus.nothingToInvoice,
     );
     final at = date;
     return SalesOrderDetail(
@@ -375,6 +387,8 @@ class SalesOrderRepositoryMock implements SalesOrderRepository {
         SalesOrderEvent(status: SalesOrderStatus.draft, at: at, by: 'You'),
         if (status != SalesOrderStatus.draft)
           SalesOrderEvent(status: SalesOrderStatus.salesApproval, at: at.add(const Duration(minutes: 5)), by: 'You'),
+        if (status == SalesOrderStatus.zonalApproval)
+          SalesOrderEvent(status: SalesOrderStatus.zonalApproval, at: at.add(const Duration(hours: 2)), by: 'Head of Sales'),
         if (status == SalesOrderStatus.approved)
           SalesOrderEvent(status: SalesOrderStatus.approved, at: at.add(const Duration(hours: 3)), by: 'Head of Sales'),
         if (status == SalesOrderStatus.cancelled)
@@ -391,6 +405,7 @@ class SalesOrderRepositoryMock implements SalesOrderRepository {
       commission: totals.commission,
       documentCount: status == SalesOrderStatus.approved ? 1 : 0,
       invoiceCount: shipped > 0 ? (shipped >= 1 ? 2 : 1) : 0,
+      piReference: header.type?.currency == 'USD' ? 'PI-SSCL-${date.year}-${(380 + id).toString().padLeft(6, '0')}' : '',
     );
   }
 
@@ -518,6 +533,7 @@ class SalesOrderRepositoryMock implements SalesOrderRepository {
       commission: old.commission,
       documentCount: old.documentCount,
       invoiceCount: old.invoiceCount,
+      piReference: old.piReference,
     );
     _details[id] = updated;
     _orders[_orders.indexWhere((o) => o.id == id)] = updated.order;

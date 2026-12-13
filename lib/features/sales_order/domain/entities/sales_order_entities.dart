@@ -20,6 +20,9 @@ class OrderType extends Equatable {
 
   const OrderType({required this.id, required this.name, this.isCredit = false});
 
+  /// The order's currency, as the type names it: "L/C(USD-Local)" → USD, "Cash(BDT-Local)" → BDT.
+  String get currency => currencyOfType(name);
+
   @override
   List<Object?> get props => [id, name, isCredit];
 }
@@ -339,7 +342,17 @@ class CreditLimitExceeded extends AcceptanceCause {
 }
 
 /// Draft (saved, not sent) → Sales Approval (waiting for a manager) → Approved; or Cancelled.
-enum SalesOrderStatus { draft, salesApproval, approved, cancelled }
+/// "USD" when the order type's name says so ("L/C(USD-Local)"), else "BDT".
+String currencyOfType(String typeName) => typeName.toUpperCase().contains('USD') ? 'USD' : 'BDT';
+
+/// Draft → Sales Approval → (Zonal Approval, when the zone must agree too) → Approved; or Cancelled.
+enum SalesOrderStatus { draft, salesApproval, zonalApproval, approved, cancelled }
+
+/// The delivery authorisation ("DA Status" on the web): nothing yet, asked for, or given.
+enum DeliveryAuthStatus { none, submitted, approved }
+
+/// How far the order is invoiced.
+enum SalesInvoiceStatus { nothingToInvoice, toInvoice, invoiced }
 
 /// An order in a list.
 class SalesOrder extends Equatable {
@@ -364,6 +377,14 @@ class SalesOrder extends Equatable {
   /// Made offline; goes to the server by itself.
   final bool savedOnPhone;
 
+  /// "BDT" or "USD", from the order type.
+  final String currency;
+
+  /// When it was approved; null before.
+  final DateTime? approvedAt;
+  final DeliveryAuthStatus deliveryAuth;
+  final SalesInvoiceStatus invoiceStatus;
+
   const SalesOrder({
     required this.id,
     required this.number,
@@ -379,9 +400,13 @@ class SalesOrder extends Equatable {
     this.total = 0,
     this.causeCount = 0,
     this.savedOnPhone = false,
+    this.currency = 'BDT',
+    this.approvedAt,
+    this.deliveryAuth = DeliveryAuthStatus.none,
+    this.invoiceStatus = SalesInvoiceStatus.nothingToInvoice,
   });
 
-  SalesOrder copyWith({SalesOrderStatus? status, bool? savedOnPhone}) => SalesOrder(
+  SalesOrder copyWith({SalesOrderStatus? status, bool? savedOnPhone, DateTime? approvedAt}) => SalesOrder(
     id: id,
     number: number,
     customerCode: customerCode,
@@ -396,10 +421,26 @@ class SalesOrder extends Equatable {
     total: total,
     causeCount: causeCount,
     savedOnPhone: savedOnPhone ?? this.savedOnPhone,
+    currency: currency,
+    approvedAt: approvedAt ?? this.approvedAt,
+    deliveryAuth: deliveryAuth,
+    invoiceStatus: invoiceStatus,
   );
 
   @override
-  List<Object?> get props => [id, number, status, total, deliveredQty, invoicedQty, savedOnPhone];
+  List<Object?> get props => [
+    id,
+    number,
+    status,
+    total,
+    deliveredQty,
+    invoicedQty,
+    savedOnPhone,
+    currency,
+    approvedAt,
+    deliveryAuth,
+    invoiceStatus,
+  ];
 }
 
 /// A line of a saved order, with how much has gone out and been invoiced.
@@ -476,6 +517,9 @@ class SalesOrderDetail extends Equatable {
   final int documentCount;
   final int invoiceCount;
 
+  /// The proforma invoice of an L/C order ("PI Ref. No."); empty when there is none.
+  final String piReference;
+
   const SalesOrderDetail({
     required this.order,
     required this.header,
@@ -489,6 +533,7 @@ class SalesOrderDetail extends Equatable {
     this.commission = 0,
     this.documentCount = 0,
     this.invoiceCount = 0,
+    this.piReference = '',
   });
 
   SalesOrderEvent? eventOf(SalesOrderStatus status) {

@@ -208,7 +208,9 @@
   "dashboardWelcome": "Welcome, {name}",
   "@dashboardWelcome": {
     "placeholders": {
-      "name": { "type": "Object" }
+      "name": {
+        "type": "Object"
+      }
     }
   },
   "dashboardWelcomeBody": "You're signed in. Your features will show up here.",
@@ -253,12 +255,6 @@
     }
   },
   "offlineBannerTitle": "You're offline",
-  "offlineLoginExpired": "No internet, and your last online sign-in was over 30 days ago. Connect to sign in.",
-  "offlineLoginLocked": "Too many wrong passwords. Connect to the internet to sign in.",
-  "offlineLoginSuccess": "Signed in offline. Your work will sync once you're back online.",
-  "offlineLoginUnavailable": "No internet. Sign in online once on this phone, then you can sign in without internet.",
-  "offlineLoginWrongPassword": "Wrong password. (No internet, so it was checked on this phone.)",
-  "offlineSessionResumed": "Back online. You're fully signed in.",
   "syncAttempts": "tried {count}×",
   "@syncAttempts": {
     "placeholders": {
@@ -363,7 +359,13 @@
   "leaveDatesRequired": "Pick the dates",
   "leaveDatesInvalid": "The end date can't be before the start date",
   "leaveDaysValue": "{count} day(s)",
-  "@leaveDaysValue": {"placeholders": {"count": {"type": "Object"}}},
+  "@leaveDaysValue": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "leaveReasonLabel": "Reason",
   "leaveReasonHint": "Why you need the leave",
   "leaveReasonRequired": "Write a reason",
@@ -390,20 +392,47 @@
   "poOrdersTitle": "My primary orders",
   "poOrdersHint": "Status of what you ordered",
   "poOrdersCount": "{count} orders",
-  "@poOrdersCount": {"placeholders": {"count": {"type": "Object"}}},
+  "@poOrdersCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "poStepPick": "Step 1 of 2 · Pick products",
   "poStepReview": "Step 2 of 2 · Review and submit",
   "poSearchHint": "Search by name or code",
   "poNoProducts": "No products found",
   "poNoProductsBody": "Try another category or search.",
   "poMrp": "MRP {price}",
-  "@poMrp": {"placeholders": {"price": {"type": "Object"}}},
+  "@poMrp": {
+    "placeholders": {
+      "price": {
+        "type": "Object"
+      }
+    }
+  },
   "poNoPrice": "No price",
   "poPerPack": "per {pack}",
-  "@poPerPack": {"placeholders": {"pack": {"type": "Object"}}},
+  "@poPerPack": {
+    "placeholders": {
+      "pack": {
+        "type": "Object"
+      }
+    }
+  },
   "poEnterQty": "Quantity",
   "poCartSummary": "{lines} products · {qty} qty",
-  "@poCartSummary": {"placeholders": {"lines": {"type": "Object"}, "qty": {"type": "Object"}}},
+  "@poCartSummary": {
+    "placeholders": {
+      "lines": {
+        "type": "Object"
+      },
+      "qty": {
+        "type": "Object"
+      }
+    }
+  },
   "poReviewButton": "Review",
   "poLeaveTitle": "Leave this order?",
   "poLeaveMessage": "The products you picked will be removed.",
@@ -413,7 +442,13 @@
   "poFigureLines": "Products",
   "poFigureQty": "Total quantity",
   "poUnpricedNote": "{count} products have no distributor price and count as ৳0.",
-  "@poUnpricedNote": {"placeholders": {"count": {"type": "Object"}}},
+  "@poUnpricedNote": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "poLinesTitle": "Order lines",
   "poAddMore": "Add more",
   "poRemove": "Remove",
@@ -426,7 +461,16 @@
   "poSubmit": "Submit order",
   "poConfirmTitle": "Submit this order?",
   "poConfirmMessage": "{count} products, {total} in all. It goes to the company for approval.",
-  "@poConfirmMessage": {"placeholders": {"count": {"type": "Object"}, "total": {"type": "Object"}}},
+  "@poConfirmMessage": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
   "poConfirmSubmit": "Submit",
   "poBackToEdit": "Back to edit",
   "poSuccessTitle": "Order submitted",
@@ -442,7 +486,13 @@
   "tabDashboard": "Dashboard",
   "tabOrders": "Orders",
   "poDashMonthValue": "Ordered in {month}",
-  "@poDashMonthValue": {"placeholders": {"month": {"type": "Object"}}},
+  "@poDashMonthValue": {
+    "placeholders": {
+      "month": {
+        "type": "Object"
+      }
+    }
+  },
   "poDashOrdersThisMonth": "Orders this month",
   "poDashOnTheWay": "Awaiting (pending + approved)",
   "poDashStatusTitle": "Orders by status",
@@ -458,18 +508,42 @@
   "poStepWaiting": "Not yet",
   "poReceiveTitle": "Goods received?",
   "poReceiveMessage": "Confirm that everything in {number} has arrived.",
-  "@poReceiveMessage": {"placeholders": {"number": {"type": "Object"}}},
+  "@poReceiveMessage": {
+    "placeholders": {
+      "number": {
+        "type": "Object"
+      }
+    }
+  },
   "poReceiveConfirm": "Confirm receipt",
   "poReceived": "Order received",
   "poReceivedQty": "Received {qty}",
-  "@poReceivedQty": {"placeholders": {"qty": {"type": "Object"}}},
+  "@poReceivedQty": {
+    "placeholders": {
+      "qty": {
+        "type": "Object"
+      }
+    }
+  },
   "poOrdersSearchHint": "Search by order number",
   "poFilterTitle": "Filter by status",
   "poFilterBody": "Show only the orders in one status.",
   "poFilterActive": "Status: {status}",
-  "@poFilterActive": {"placeholders": {"status": {"type": "Object"}}},
+  "@poFilterActive": {
+    "placeholders": {
+      "status": {
+        "type": "Object"
+      }
+    }
+  },
   "poOrdersFound": "{count} orders",
-  "@poOrdersFound": {"placeholders": {"count": {"type": "Object"}}},
+  "@poOrdersFound": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "poDashNewBody": "Pick products, review, submit — it goes to the company for approval.",
   "poDashGlanceTitle": "This month at a glance",
   "poDashAverage": "Average order",
@@ -478,7 +552,13 @@
   "poDashAttentionTitle": "Needs your attention",
   "poDashAttentionClear": "All clear — nothing waiting on you.",
   "poDashAttentionCount": "{count} orders waiting on you",
-  "@poDashAttentionCount": {"placeholders": {"count": {"type": "Object"}}},
+  "@poDashAttentionCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "poDashToReceive": "Approved — confirm when the goods arrive",
   "poDashRejectedSeeWhy": "Rejected — see why",
   "tabProfile": "Profile",
@@ -495,13 +575,31 @@
   "salesOrdersTitle": "My sales orders",
   "salesOrdersHint": "Every order and its approval",
   "salesOrdersCount": "{count} orders",
-  "@salesOrdersCount": {"placeholders": {"count": {"type": "Object"}}},
+  "@salesOrdersCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "salesOrdersFound": "{count} orders",
-  "@salesOrdersFound": {"placeholders": {"count": {"type": "Object"}}},
+  "@salesOrdersFound": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "salesOrdersSearchHint": "Search by order number or customer",
   "salesNoOrders": "No orders here yet",
   "salesSearchNoResults": "No orders match \"{search}\"",
-  "@salesSearchNoResults": {"placeholders": {"search": {"type": "Object"}}},
+  "@salesSearchNoResults": {
+    "placeholders": {
+      "search": {
+        "type": "Object"
+      }
+    }
+  },
   "salesNoMoreOrders": "No more orders",
   "salesStatus": "Status",
   "salesFromDate": "From",
@@ -509,13 +607,29 @@
   "salesStatusDraft": "Draft",
   "salesStatusApproval": "Sales Approval",
   "salesStatusApproved": "Approved",
+  "salesStatusZonalApproval": "Zonal Approval",
+  "salesDaStatus": "DA status",
+  "salesDaSubmitted": "DA submitted",
+  "salesDaApproved": "DA approved",
+  "salesInvoiceStatus": "Invoice status",
+  "salesNothingToInvoice": "Nothing to invoice",
+  "salesToInvoice": "To invoice",
+  "salesFullyInvoiced": "Fully invoiced",
+  "salesPiReference": "PI Ref. No.",
+  "salesApprovalDate": "Approval date",
   "salesStatusCancelled": "Cancelled",
   "salesSavedOnPhoneShort": "Saved on phone",
   "salesPickCustomer": "Pick a customer",
   "salesCustomerSearchHint": "Search customer by name or code",
   "salesNoCustomers": "No customers found",
   "salesLimitMeta": "Credit limit {amount}",
-  "@salesLimitMeta": {"placeholders": {"amount": {"type": "Object"}}},
+  "@salesLimitMeta": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
   "salesOverLimitShort": "Over limit",
   "salesOverLimit": "Balance is over the credit limit.",
   "salesBalance": "Balance",
@@ -551,7 +665,13 @@
   "salesOptional": "Optional",
   "salesOrderLines": "Order lines",
   "salesProductCount": "{count} products",
-  "@salesProductCount": {"placeholders": {"count": {"type": "Object"}}},
+  "@salesProductCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "salesNoLines": "No products yet. Add the first one.",
   "salesAddProduct": "Add product",
   "salesProductSearchHint": "Search product by name or code",
@@ -559,18 +679,45 @@
   "salesAdded": "Added",
   "salesNoListPrice": "No price",
   "salesBelowList": "Below list {price}",
-  "@salesBelowList": {"placeholders": {"price": {"type": "Object"}}},
+  "@salesBelowList": {
+    "placeholders": {
+      "price": {
+        "type": "Object"
+      }
+    }
+  },
   "salesNoListPriceNote": "No price on this pricelist — the price you set needs acceptance.",
   "salesBelowListNote": "Below the list price {price} — needs acceptance.",
-  "@salesBelowListNote": {"placeholders": {"price": {"type": "Object"}}},
+  "@salesBelowListNote": {
+    "placeholders": {
+      "price": {
+        "type": "Object"
+      }
+    }
+  },
   "salesListPriceNote": "List price {price}",
-  "@salesListPriceNote": {"placeholders": {"price": {"type": "Object"}}},
+  "@salesListPriceNote": {
+    "placeholders": {
+      "price": {
+        "type": "Object"
+      }
+    }
+  },
   "salesQty": "Qty",
   "salesUnitPrice": "Unit price",
   "salesPackingUnit": "Packing unit",
   "salesPacks": "packs",
   "salesPacksCount": "= {qty} × {pack}",
-  "@salesPacksCount": {"placeholders": {"qty": {"type": "Object"}, "pack": {"type": "Object"}}},
+  "@salesPacksCount": {
+    "placeholders": {
+      "qty": {
+        "type": "Object"
+      },
+      "pack": {
+        "type": "Object"
+      }
+    }
+  },
   "salesCommissionPercent": "Commission %",
   "salesCommissionUnit": "Commission / unit",
   "salesDiscAmount": "Disc. amount",
@@ -581,9 +728,21 @@
   "salesCommission": "Commission",
   "salesCommissionNote": "Paid to the agent, not in the total",
   "salesCommissionTag": "Commission {amount}",
-  "@salesCommissionTag": {"placeholders": {"amount": {"type": "Object"}}},
+  "@salesCommissionTag": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
   "salesDiscountTag": "Disc. {amount}",
-  "@salesDiscountTag": {"placeholders": {"amount": {"type": "Object"}}},
+  "@salesDiscountTag": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
   "salesSubtotal": "Subtotal",
   "salesAddToOrder": "Add to order",
   "salesSaveLine": "Save line",
@@ -594,31 +753,97 @@
   "salesDiscountTooHigh": "The discount is more than the line.",
   "salesNeedLines": "Add at least one product.",
   "salesFillRequired": "Choose the {field}.",
-  "@salesFillRequired": {"placeholders": {"field": {"type": "Object"}}},
+  "@salesFillRequired": {
+    "placeholders": {
+      "field": {
+        "type": "Object"
+      }
+    }
+  },
   "salesTotals": "Totals",
   "salesTaxable": "Total taxable amount (excl. VAT)",
   "salesTaxableShort": "Taxable",
   "salesVatAmount": "VAT ({rate}%)",
-  "@salesVatAmount": {"placeholders": {"rate": {"type": "Object"}}},
+  "@salesVatAmount": {
+    "placeholders": {
+      "rate": {
+        "type": "Object"
+      }
+    }
+  },
   "salesTotalDue": "Total amount due",
   "salesReviewButton": "Review order ({amount})",
-  "@salesReviewButton": {"placeholders": {"amount": {"type": "Object"}}},
+  "@salesReviewButton": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
   "salesLeaveTitle": "Leave this order?",
   "salesLeaveMessage": "The products you added will be removed.",
   "salesLeaveConfirm": "Leave",
   "salesAcceptanceTitle": "Acceptance needed for {count} cause(s):",
-  "@salesAcceptanceTitle": {"placeholders": {"count": {"type": "Object"}}},
+  "@salesAcceptanceTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "salesCauseNoPrice": "There is no existing price for {product}, but the requested price is {price}.",
-  "@salesCauseNoPrice": {"placeholders": {"product": {"type": "Object"}, "price": {"type": "Object"}}},
+  "@salesCauseNoPrice": {
+    "placeholders": {
+      "product": {
+        "type": "Object"
+      },
+      "price": {
+        "type": "Object"
+      }
+    }
+  },
   "salesCauseBelowPrice": "{product}: requested {price} is below the list price {list}.",
-  "@salesCauseBelowPrice": {"placeholders": {"product": {"type": "Object"}, "price": {"type": "Object"}, "list": {"type": "Object"}}},
+  "@salesCauseBelowPrice": {
+    "placeholders": {
+      "product": {
+        "type": "Object"
+      },
+      "price": {
+        "type": "Object"
+      },
+      "list": {
+        "type": "Object"
+      }
+    }
+  },
   "salesCauseCredit": "Balance with this order {balance} goes over the credit limit {limit}.",
-  "@salesCauseCredit": {"placeholders": {"balance": {"type": "Object"}, "limit": {"type": "Object"}}},
+  "@salesCauseCredit": {
+    "placeholders": {
+      "balance": {
+        "type": "Object"
+      },
+      "limit": {
+        "type": "Object"
+      }
+    }
+  },
   "salesCausesChip": "{count} to accept",
-  "@salesCausesChip": {"placeholders": {"count": {"type": "Object"}}},
+  "@salesCausesChip": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "salesNeedsAcceptance": "Needs acceptance",
   "salesFooterCauses": "{count} cause(s) will need a manager's acceptance.",
-  "@salesFooterCauses": {"placeholders": {"count": {"type": "Object"}}},
+  "@salesFooterCauses": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "salesReviewTitle": "Review order",
   "salesEdit": "Edit",
   "salesNotSaved": "Not saved",
@@ -634,7 +859,13 @@
   "salesSubmitTitle": "Send for approval?",
   "salesSubmitMessage": "The order goes to Sales Approval.",
   "salesSubmitWithCauses": "The order goes to Sales Approval. A manager has to accept {count} cause(s).",
-  "@salesSubmitWithCauses": {"placeholders": {"count": {"type": "Object"}}},
+  "@salesSubmitWithCauses": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "salesBackToEdit": "Back to edit",
   "salesSubmitted": "Sent for approval",
   "salesSentTitle": "Sent for approval",
@@ -648,11 +879,23 @@
   "salesBackToDashboard": "Back to dashboard",
   "salesAnotherOrder": "Another order",
   "salesQtyTotal": "Qty {qty}",
-  "@salesQtyTotal": {"placeholders": {"qty": {"type": "Object"}}},
+  "@salesQtyTotal": {
+    "placeholders": {
+      "qty": {
+        "type": "Object"
+      }
+    }
+  },
   "salesDetailTitle": "Sales order",
   "salesCancelTitle": "Cancel this order?",
   "salesCancelMessage": "{number} will be cancelled.",
-  "@salesCancelMessage": {"placeholders": {"number": {"type": "Object"}}},
+  "@salesCancelMessage": {
+    "placeholders": {
+      "number": {
+        "type": "Object"
+      }
+    }
+  },
   "salesCancelConfirm": "Cancel order",
   "salesCancelShort": "Cancel",
   "salesKeepOrder": "Keep order",
@@ -665,14 +908,26 @@
   "salesContactPerson": "Contact person",
   "salesPhone": "Phone",
   "salesDashMonthValue": "Sales in {month}",
-  "@salesDashMonthValue": {"placeholders": {"month": {"type": "Object"}}},
+  "@salesDashMonthValue": {
+    "placeholders": {
+      "month": {
+        "type": "Object"
+      }
+    }
+  },
   "salesDashOrders": "Orders",
   "salesDashCustomers": "Customers",
   "salesDashTrendTitle": "Last 6 months",
   "salesDashTrendBody": "Sales per month (drafts and cancelled left out)",
   "loginRoleTag": "Sales officer",
   "loginToApp": "Log in to {app}",
-  "@loginToApp": {"placeholders": {"app": {"type": "Object"}}},
+  "@loginToApp": {
+    "placeholders": {
+      "app": {
+        "type": "Object"
+      }
+    }
+  },
   "loginAccessHelp": "Contact your manager if you cannot access your account or need device authorization.",
   "loginNeedHelp": "Need help?",
   "loginContactIt": "Contact IT Support",
@@ -680,11 +935,23 @@
   "salesDashAvgOrder": "Avg. order",
   "salesDashWeekTitle": "This week",
   "salesDashWeekBody": "Last 7 days · {amount} in all",
-  "@salesDashWeekBody": {"placeholders": {"amount": {"type": "Object"}}},
+  "@salesDashWeekBody": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
   "salesDashToday": "Today",
   "salesDashTopCustomersTitle": "Top customers",
   "salesDashTopCustomersBody": "This month, by sales",
   "salesDashNoSalesYet": "No sales yet this month.",
   "salesDashOrderCount": "{count} orders",
-  "@salesDashOrderCount": {"placeholders": {"count": {"type": "Object"}}}
+  "@salesDashOrderCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  }
 }

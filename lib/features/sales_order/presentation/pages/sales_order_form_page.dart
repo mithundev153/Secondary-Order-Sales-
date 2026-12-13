@@ -16,6 +16,19 @@ import 'package:gbserp/features/sales_order/presentation/widgets/sales_line_widg
 import 'package:gbserp/features/sales_order/presentation/widgets/sales_order_widgets.dart';
 import 'package:gbserp/l10n/app_localizations.dart';
 
+/// A new sales order for one customer — the web's order form, one card at a time:
+///
+/// * **Customer** — name, code and type, balance against credit limit.
+/// * **Order info** — sales channel, type, pricelist, payment terms, region (Local / Foreign),
+///   VAT / Non VAT, Bonded / Non Bonded, demo SO.
+/// * **Delivery** — invoice and delivery address, delivery mode, operating unit, expiration,
+///   PO / reference and PO date.
+/// * **Order lines** — each product with quantity × price and its subtotal; "Add product" opens the
+///   catalogue, a tap on a line opens its fields (packing, commission, discounts).
+/// * **Totals** — taxable amount (VAT excluded), VAT, total amount due; and why the order will need
+///   acceptance, live, as the lines change.
+///
+/// "Review order" at the bottom.
 class SalesOrderFormPage extends StatefulWidget {
   final Customer customer;
 
@@ -78,6 +91,7 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
       line: line,
       listPrice: _cubit.state.listPriceOf(line.product),
       isNew: isNew,
+      currency: _cubit.state.header.type?.currency ?? 'BDT',
     );
     switch (result) {
       case LineSaved(:final line):
@@ -150,15 +164,10 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
               : SafeArea(
                   top: false,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      UISpace.paddingM,
-                      UISpace.space2,
-                      UISpace.paddingM,
-                      UISpace.paddingM,
-                    ),
+                    padding: const EdgeInsets.fromLTRB(UISpace.paddingM, UISpace.space2, UISpace.paddingM, UISpace.paddingM),
                     child: PrimaryButtonWidget(
                       width: double.infinity,
-                      text: l.salesReviewButton(money(state.totals.total)),
+                      text: l.salesReviewButton(money(state.totals.total, state.header.type?.currency ?? 'BDT')),
                       onPressed: () => _review(state),
                     ),
                   ),
@@ -170,6 +179,8 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
 
   Widget _form(AppLocalizations l, SalesOrderFormState state) {
     final header = state.header;
+    // The order type sets the currency: an L/C(USD-…) order is in dollars.
+    final currency = header.type?.currency ?? 'BDT';
     final options = state.options;
     final customer = header.customer;
     final totals = state.totals;
@@ -349,10 +360,7 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
                 icon: Icons.event_outlined,
                 label: header.poDate == null ? l.salesPickDate : DateTimeHelper.toDate(date: header.poDate!),
                 isActive: header.poDate != null,
-                onTap: () => _pickDate(
-                  header.poDate ?? DateTime.now(),
-                  (d) => _cubit.update((h) => h.copyWith(poDate: () => d)),
-                ),
+                onTap: () => _pickDate(header.poDate ?? DateTime.now(), (d) => _cubit.update((h) => h.copyWith(poDate: () => d))),
                 onClear: header.poDate == null ? null : () => _cubit.update((h) => h.copyWith(poDate: () => null)),
               ),
             ),
@@ -370,9 +378,7 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
             if (state.lines.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: UISpace.space3),
-                child: Center(
-                  child: BodySmall(l.salesNoLines, color: AppColors.fgMuted, align: TextAlign.center),
-                ),
+                child: Center(child: BodySmall(l.salesNoLines, color: AppColors.fgMuted, align: TextAlign.center)),
               ),
             for (final line in state.lines)
               SalesLineTile(
@@ -380,6 +386,7 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
                 listPrice: state.listPriceOf(line.product),
                 onTap: () => _editLine(line),
                 onRemove: () => _cubit.removeLine(line.product.id),
+                currency: currency,
               ),
             SecondaryButtonWidget(
               text: l.salesAddProduct,
@@ -396,19 +403,19 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
         DetailPaymentSummaryCard(
           title: l.salesTotals,
           rows: [
-            DetailSummaryRow(label: l.salesTaxable, value: money(totals.taxable)),
+            DetailSummaryRow(label: l.salesTaxable, value: money(totals.taxable, currency)),
             if (header.vat == VatType.vat)
-              DetailSummaryRow(
-                label: l.salesVatAmount(qtyText(SalesOrderMath.vatRate)),
-                value: money(totals.vatAmount),
-              ),
+              DetailSummaryRow(label: l.salesVatAmount(qtyText(SalesOrderMath.vatRate)), value: money(totals.vatAmount, currency)),
             if (totals.commission > 0)
-              DetailSummaryRow(label: l.salesCommission, note: l.salesCommissionNote, value: money(totals.commission)),
+              DetailSummaryRow(label: l.salesCommission, note: l.salesCommissionNote, value: money(totals.commission, currency)),
           ],
           totalLabel: l.salesTotalDue,
-          total: money(totals.total),
+          total: money(totals.total, currency),
         ),
-        if (causes.isNotEmpty) ...[const SizedBox(height: UISpace.space4), AcceptanceBanner(causes: causes)],
+        if (causes.isNotEmpty) ...[
+          const SizedBox(height: UISpace.space4),
+          AcceptanceBanner(causes: causes, currency: currency),
+        ],
         if (header.demo) ...[
           const SizedBox(height: UISpace.space3),
           DetailFooterNote(icon: AssetIcons.info, text: l.salesDemoNote, iconColor: AppColors.warning700),

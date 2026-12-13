@@ -75,7 +75,17 @@ class SalesLineTile extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onRemove;
 
-  const SalesLineTile({super.key, required this.line, required this.listPrice, required this.onTap, required this.onRemove});
+  /// The order's currency ("BDT" / "USD").
+  final String currency;
+
+  const SalesLineTile({
+    super.key,
+    required this.line,
+    required this.listPrice,
+    required this.onTap,
+    required this.onRemove,
+    this.currency = 'BDT',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -139,14 +149,14 @@ class SalesLineTile extends StatelessWidget {
                       children: [
                         LabelBold('${qtyText(line.qty)} ${product.uom}'),
                         Caption('×', color: AppColors.fgMuted),
-                        LabelBold(money(line.unitPrice), color: needsAcceptance ? AppColors.danger : null),
+                        LabelBold(money(line.unitPrice, currency), color: needsAcceptance ? AppColors.danger : null),
                         if (packs != null && line.packing != null)
                           Caption('(${qtyText(packs)} ${l.salesPacks})', color: AppColors.fgMuted),
                       ],
                     ),
                   ),
                   const SizedBox(width: UISpace.space2),
-                  LabelBold(money(line.subtotal), color: AppColors.primary),
+                  LabelBold(money(line.subtotal, currency), color: AppColors.primary),
                 ],
               ),
             ),
@@ -158,14 +168,14 @@ class SalesLineTile extends StatelessWidget {
                 children: [
                   if (needsAcceptance)
                     DashboardTag.tone(
-                      text: listPrice == null ? l.salesNoListPrice : l.salesBelowList(money(listPrice!)),
+                      text: listPrice == null ? l.salesNoListPrice : l.salesBelowList(money(listPrice!, currency)),
                       tone: DashboardTone.danger,
                     ),
                   if (line.commission > 0)
-                    DashboardTag.tone(text: l.salesCommissionTag(money(line.commission)), tone: DashboardTone.brand),
+                    DashboardTag.tone(text: l.salesCommissionTag(money(line.commission, currency)), tone: DashboardTone.brand),
                   if (line.discAmount + line.finalDisc > 0)
                     DashboardTag.tone(
-                      text: l.salesDiscountTag(money(line.discAmount + line.finalDisc)),
+                      text: l.salesDiscountTag(money(line.discAmount + line.finalDisc, currency)),
                       tone: DashboardTone.success,
                     ),
                 ],
@@ -274,7 +284,7 @@ class _ProductPickerSheetState extends State<ProductPickerSheet> {
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 if (price != null)
-                                  LabelBold(money(price), color: AppColors.primary)
+                                  LabelBold(money(price, widget.cubit.state.header.type?.currency ?? 'BDT'), color: AppColors.primary)
                                 else
                                   DashboardTag.tone(text: l.salesNoListPrice, tone: DashboardTone.danger),
                                 if (added) ...[
@@ -320,16 +330,26 @@ class LineEditorSheet extends StatefulWidget {
   final double? listPrice;
   final bool isNew;
 
-  const LineEditorSheet({super.key, required this.line, required this.listPrice, required this.isNew});
+  /// The order's currency ("BDT" / "USD").
+  final String currency;
+
+  const LineEditorSheet({
+    super.key,
+    required this.line,
+    required this.listPrice,
+    required this.isNew,
+    this.currency = 'BDT',
+  });
 
   static Future<LineEditResult?> show(
     BuildContext context, {
     required OrderLineDraft line,
     required double? listPrice,
     required bool isNew,
+    String currency = 'BDT',
   }) => showSalesSheet<LineEditResult>(
     context,
-    builder: (_) => LineEditorSheet(line: line, listPrice: listPrice, isNew: isNew),
+    builder: (_) => LineEditorSheet(line: line, listPrice: listPrice, isNew: isNew, currency: currency),
   );
 
   @override
@@ -441,8 +461,8 @@ class _LineEditorSheetState extends State<LineEditorSheet> {
                     text: listPrice == null
                         ? l.salesNoListPriceNote
                         : needsAcceptance
-                        ? l.salesBelowListNote(money(listPrice))
-                        : l.salesListPriceNote(money(listPrice)),
+                        ? l.salesBelowListNote(money(listPrice, widget.currency))
+                        : l.salesListPriceNote(money(listPrice, widget.currency)),
                     iconColor: needsAcceptance ? AppColors.danger : AppColors.success700,
                   ),
                   if (product.packings.isNotEmpty) ...[
@@ -484,20 +504,20 @@ class _LineEditorSheetState extends State<LineEditorSheet> {
                     rows: [
                       DetailSummaryRow(
                         label: l.salesGross,
-                        note: '${qtyText(_line.qty)} × ${money(_line.unitPrice)}',
-                        value: money(_line.gross),
+                        note: '${qtyText(_line.qty)} × ${money(_line.unitPrice, widget.currency)}',
+                        value: money(_line.gross, widget.currency),
                       ),
                       if (_line.discAmount + _line.finalDisc > 0)
                         DetailSummaryRow(
                           label: l.salesDiscount,
-                          value: '− ${money(_line.discAmount + _line.finalDisc)}',
+                          value: '− ${money(_line.discAmount + _line.finalDisc, widget.currency)}',
                           valueColor: AppColors.success700,
                         ),
                       if (_line.commission > 0)
-                        DetailSummaryRow(label: l.salesCommission, value: money(_line.commission)),
+                        DetailSummaryRow(label: l.salesCommission, value: money(_line.commission, widget.currency)),
                     ],
                     totalLabel: l.salesSubtotal,
-                    total: money(_line.subtotal),
+                    total: money(_line.subtotal, widget.currency),
                   ),
                 ],
               ),

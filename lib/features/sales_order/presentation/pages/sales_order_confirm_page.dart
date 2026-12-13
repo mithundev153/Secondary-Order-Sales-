@@ -244,7 +244,7 @@ class _ConfirmHero extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: DisplayLarge(money(order.total), color: onDark, maxLines: 1),
+                  child: DisplayLarge(money(order.total, order.currency), color: onDark, maxLines: 1),
                 ),
               ],
             ),

@@ -113,6 +113,8 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
     final cancelled = order.status == SalesOrderStatus.cancelled;
     final painter = cancelled ? const DetailHeroGradientPainter.danger() : const DetailHeroGradientPainter();
     final (status, tone) = salesStatusLabel(l, order.status);
+    final currency = order.currency;
+    final deliveryAuth = deliveryAuthLabel(l, order.deliveryAuth);
     final discount = detail.lines.fold(0.0, (sum, line) => sum + line.discAmount + line.finalDisc);
 
     return DetailHeroScaffold(
@@ -134,6 +136,9 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
           DetailHeroChip(label: status, icon: AssetIcons.receipt, fill: tone.soft, ink: tone.ink),
           if (order.typeName.isNotEmpty)
             DetailHeroChip(label: order.typeName, icon: AssetIcons.tag, fill: AppColors.bgMuted, ink: AppColors.fgSoft),
+          // The delivery authorisation ("DA Status"), once asked for.
+          if (deliveryAuth case (final label, final daTone))
+            DetailHeroChip(label: label, icon: AssetIcons.truck, fill: daTone.soft, ink: daTone.ink),
           if (detail.causes.isNotEmpty && order.status != SalesOrderStatus.approved)
             DetailHeroChip(
               label: l.salesCausesChip(detail.causes.length),
@@ -145,21 +150,21 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
         amount: DetailHeroAmount(
           label: l.salesTotalDue,
           amount: detail.total,
-          format: money,
+          format: (v) => money(v, currency),
           date: order.date,
           struck: cancelled,
         ),
         breakdown: DetailHeroBreakdown(
           figures: [
-            DetailHeroFigure(label: l.salesTaxableShort, value: money(detail.taxable)),
-            if (detail.vatAmount > 0) DetailHeroFigure(label: l.salesVat, value: money(detail.vatAmount)),
+            DetailHeroFigure(label: l.salesTaxableShort, value: money(detail.taxable, currency)),
+            if (detail.vatAmount > 0) DetailHeroFigure(label: l.salesVat, value: money(detail.vatAmount, currency)),
           ],
         ),
         party: DetailHeroPartyCard(icon: AssetIcons.store, name: customer.name, subtitle: '${customer.code} · ${customer.customerType}'),
       ),
       cards: [
         _StatusCard(key: const ValueKey('status'), detail: detail),
-        if (detail.causes.isNotEmpty) AcceptanceBanner(key: const ValueKey('causes'), causes: detail.causes),
+        if (detail.causes.isNotEmpty) AcceptanceBanner(key: const ValueKey('causes'), causes: detail.causes, currency: currency),
         DashboardSectionCard(
           key: const ValueKey('lines'),
           title: l.salesOrderLines,
@@ -172,7 +177,13 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final (i, line) in detail.lines.indexed)
-                  _LineTile(line: line, showProgress: order.status == SalesOrderStatus.approved, isFirst: i == 0, isLast: i == detail.lines.length - 1),
+                  _LineTile(
+                    line: line,
+                    showProgress: order.status == SalesOrderStatus.approved,
+                    isFirst: i == 0,
+                    isLast: i == detail.lines.length - 1,
+                    currency: currency,
+                  ),
               ],
             ),
           ],
@@ -182,21 +193,26 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
           title: l.salesTotals,
           rows: [
             if (discount > 0)
-              DetailSummaryRow(label: l.salesDiscount, value: '− ${money(discount)}', valueColor: AppColors.success700),
-            DetailSummaryRow(label: l.salesTaxable, value: money(detail.taxable)),
+              DetailSummaryRow(label: l.salesDiscount, value: '− ${money(discount, currency)}', valueColor: AppColors.success700),
+            DetailSummaryRow(label: l.salesTaxable, value: money(detail.taxable, currency)),
             if (detail.vatAmount > 0)
-              DetailSummaryRow(label: l.salesVatAmount(qtyText(SalesOrderMath.vatRate)), value: money(detail.vatAmount)),
+              DetailSummaryRow(label: l.salesVatAmount(qtyText(SalesOrderMath.vatRate)), value: money(detail.vatAmount, currency)),
             if (detail.commission > 0)
-              DetailSummaryRow(label: l.salesCommission, note: l.salesCommissionNote, value: money(detail.commission)),
+              DetailSummaryRow(label: l.salesCommission, note: l.salesCommissionNote, value: money(detail.commission, currency)),
           ],
           totalLabel: l.salesTotalDue,
-          total: money(detail.total),
+          total: money(detail.total, currency),
         ),
         if (header.note.isNotEmpty) DetailNoteCard(key: const ValueKey('note'), title: l.salesNoteTitle, note: header.note),
         DetailInfoCard(
           key: const ValueKey('info'),
           rows: [
             ...salesHeaderRows(l, header, orderDate: order.date, number: order.number),
+            if (detail.piReference.isNotEmpty) (l.salesPiReference, detail.piReference),
+            if (order.approvedAt case final approved?)
+              (l.salesApprovalDate, DateFormat('MMM d, yyyy, h:mm a', l.localeName).format(approved)),
+            (l.salesDaStatus, deliveryAuth?.$1 ?? '—'),
+            (l.salesInvoiceStatus, invoiceStatusLabel(l, order.invoiceStatus).$1),
             (l.salesQuotationDate, DateFormat('MMM d, yyyy, h:mm a', l.localeName).format(detail.quotationDate)),
             (l.salesDocuments, '${detail.documentCount}'),
             (l.salesInvoices, '${detail.invoiceCount}'),
@@ -318,7 +334,15 @@ class _LineTile extends StatelessWidget {
   final bool isFirst;
   final bool isLast;
 
-  const _LineTile({required this.line, required this.showProgress, required this.isFirst, required this.isLast});
+  final String currency;
+
+  const _LineTile({
+    required this.line,
+    required this.showProgress,
+    required this.isFirst,
+    required this.isLast,
+    this.currency = 'BDT',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -331,9 +355,9 @@ class _LineTile extends StatelessWidget {
       meta: DetailProductMeta(code: line.productCode),
       strip: DetailPriceStrip(
         quantity: '${qtyText(line.qty)} ${line.uom}',
-        rate: '× ${money(line.unitPrice)}',
-        total: money(line.subtotal),
-        footer: discount > 0 ? Align(alignment: Alignment.centerLeft, child: DetailDiscountBadge(text: money(discount))) : null,
+        rate: '× ${money(line.unitPrice, currency)}',
+        total: money(line.subtotal, currency),
+        footer: discount > 0 ? Align(alignment: Alignment.centerLeft, child: DetailDiscountBadge(text: money(discount, currency))) : null,
       ),
       footer: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -345,7 +369,7 @@ class _LineTile extends StatelessWidget {
               if (line.packing.isNotEmpty) DashboardTag.tone(text: line.packing, tone: DashboardTone.brand),
               if (line.priceNeedsAcceptance)
                 DashboardTag.tone(
-                  text: line.listPrice == null ? l.salesNoListPrice : l.salesBelowList(money(line.listPrice!)),
+                  text: line.listPrice == null ? l.salesNoListPrice : l.salesBelowList(money(line.listPrice!, currency)),
                   tone: DashboardTone.danger,
                 ),
             ],

@@ -21,10 +21,14 @@ String compactMoney(double amount) {
 class SalesDashboardStats {
   SalesDashboardStats(List<SalesOrder> orders, {DateTime? now}) : _now = now ?? DateTime.now() {
     final month = DateTime(_now.year, _now.month);
-    // Sales are the orders sent on: waiting for approval or approved. Drafts and cancelled orders
-    // are left out.
+    // Sales are the orders sent on: waiting for approval (sales or zonal) or approved. Drafts and
+    // cancelled orders are left out, and so are dollar (L/C) orders — the dashboard adds up taka.
     final live = orders.where(
-      (o) => o.status == SalesOrderStatus.salesApproval || o.status == SalesOrderStatus.approved,
+      (o) =>
+          o.currency == 'BDT' &&
+          (o.status == SalesOrderStatus.salesApproval ||
+              o.status == SalesOrderStatus.zonalApproval ||
+              o.status == SalesOrderStatus.approved),
     );
     final thisMonth = live.where((o) => !o.date.isBefore(month)).toList();
     monthTotal = thisMonth.fold(0.0, (sum, o) => sum + o.total);

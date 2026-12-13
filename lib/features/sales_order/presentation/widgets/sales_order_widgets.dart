@@ -7,8 +7,9 @@ import 'package:gbserp/core/utils/ui_spacing.dart';
 import 'package:gbserp/features/sales_order/domain/entities/sales_order_entities.dart';
 import 'package:gbserp/l10n/app_localizations.dart';
 
-/// `৳1,250.00`
-String money(double amount) => '৳${AppNumberFormat.currency.format(amount)}';
+/// `৳1,250.00`, or `$1,250.00` for a [currency] of "USD" (an L/C order).
+String money(double amount, [String currency = 'BDT']) =>
+    '${currency == 'USD' ? r'$' : '৳'}${AppNumberFormat.currency.format(amount)}';
 
 /// `12` or `2.5`
 String qtyText(double qty) => AppNumberFormat.formatQuantity(qty);
@@ -17,6 +18,7 @@ String qtyText(double qty) => AppNumberFormat.formatQuantity(qty);
 (String, SmartTone) salesStatusLabel(AppLocalizations l, SalesOrderStatus status) => switch (status) {
   SalesOrderStatus.draft => (l.salesStatusDraft, SmartTone.neutral),
   SalesOrderStatus.salesApproval => (l.salesStatusApproval, SmartTone.warning),
+  SalesOrderStatus.zonalApproval => (l.salesStatusZonalApproval, SmartTone.info),
   SalesOrderStatus.approved => (l.salesStatusApproved, SmartTone.success),
   SalesOrderStatus.cancelled => (l.salesStatusCancelled, SmartTone.danger),
 };
@@ -24,8 +26,23 @@ String qtyText(double qty) => AppNumberFormat.formatQuantity(qty);
 IconData salesStatusIcon(SalesOrderStatus status) => switch (status) {
   SalesOrderStatus.draft => Icons.edit_note_rounded,
   SalesOrderStatus.salesApproval => Icons.hourglass_top_rounded,
+  SalesOrderStatus.zonalApproval => Icons.account_tree_outlined,
   SalesOrderStatus.approved => Icons.verified_rounded,
   SalesOrderStatus.cancelled => Icons.cancel_rounded,
+};
+
+/// The delivery authorisation ("DA Status") in words and colour; null before one is asked for.
+(String, SmartTone)? deliveryAuthLabel(AppLocalizations l, DeliveryAuthStatus status) => switch (status) {
+  DeliveryAuthStatus.none => null,
+  DeliveryAuthStatus.submitted => (l.salesDaSubmitted, SmartTone.info),
+  DeliveryAuthStatus.approved => (l.salesDaApproved, SmartTone.success),
+};
+
+/// How far the order is invoiced, in words and colour.
+(String, SmartTone) invoiceStatusLabel(AppLocalizations l, SalesInvoiceStatus status) => switch (status) {
+  SalesInvoiceStatus.nothingToInvoice => (l.salesNothingToInvoice, SmartTone.neutral),
+  SalesInvoiceStatus.toInvoice => (l.salesToInvoice, SmartTone.warning),
+  SalesInvoiceStatus.invoiced => (l.salesFullyInvoiced, SmartTone.success),
 };
 
 String regionLabel(AppLocalizations l, RegionType region) =>
@@ -44,12 +61,12 @@ String bondLabel(AppLocalizations l, BondType? bond) => switch (bond) {
 };
 
 /// One acceptance cause in words, as the web writes it.
-String causeText(AppLocalizations l, AcceptanceCause cause) => switch (cause) {
-  NoExistingPrice(:final product, :final requested) => l.salesCauseNoPrice(product, money(requested)),
+String causeText(AppLocalizations l, AcceptanceCause cause, {String currency = 'BDT'}) => switch (cause) {
+  NoExistingPrice(:final product, :final requested) => l.salesCauseNoPrice(product, money(requested, currency)),
   BelowListPrice(:final product, :final requested, :final listPrice) => l.salesCauseBelowPrice(
     product,
-    money(requested),
-    money(listPrice),
+    money(requested, currency),
+    money(listPrice, currency),
   ),
   CreditLimitExceeded(:final balanceAfter, :final creditLimit) => l.salesCauseCredit(
     money(balanceAfter),
@@ -62,7 +79,10 @@ String causeText(AppLocalizations l, AcceptanceCause cause) => switch (cause) {
 class AcceptanceBanner extends StatelessWidget {
   final List<AcceptanceCause> causes;
 
-  const AcceptanceBanner({super.key, required this.causes});
+  /// The order's currency, for the prices in the causes.
+  final String currency;
+
+  const AcceptanceBanner({super.key, required this.causes, this.currency = 'BDT'});
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +122,7 @@ class AcceptanceBanner extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Expanded(child: BodySmall(causeText(l, cause), color: AppColors.danger700)),
+                  Expanded(child: BodySmall(causeText(l, cause, currency: currency), color: AppColors.danger700)),
                 ],
               ),
             ),
@@ -112,7 +132,7 @@ class AcceptanceBanner extends StatelessWidget {
   }
 }
 
-/// The web's status bar — Draft › Sales Approval › Approved — with the reached steps filled and
+/// The web's status bar — Draft › Sales Approval › (Zonal Approval ›) Approved — with the reached steps filled and
 /// the current one in brand blue. A cancelled order shows Cancelled in red as its last step.
 class SalesStatusStepper extends StatelessWidget {
   final SalesOrderStatus status;
@@ -125,9 +145,11 @@ class SalesStatusStepper extends StatelessWidget {
     final steps = [
       SalesOrderStatus.draft,
       SalesOrderStatus.salesApproval,
+      // Zonal Approval shows only for an order that is waiting on it.
+      if (status == SalesOrderStatus.zonalApproval) SalesOrderStatus.zonalApproval,
       status == SalesOrderStatus.cancelled ? SalesOrderStatus.cancelled : SalesOrderStatus.approved,
     ];
-    final current = status == SalesOrderStatus.cancelled ? 2 : steps.indexOf(status);
+    final current = status == SalesOrderStatus.cancelled ? steps.length - 1 : steps.indexOf(status);
 
     return Row(
       children: [

@@ -76,6 +76,7 @@ class _SalesOrderReviewPageState extends State<SalesOrderReviewPage> {
   Widget _page(BuildContext context, SalesOrderFormState state) {
     final l = AppLocalizations.of(context)!;
     final header = state.header;
+    final currency = header.type?.currency ?? 'BDT';
     final customer = header.customer;
     final totals = state.totals;
     final causes = state.causes;
@@ -107,17 +108,17 @@ class _SalesOrderReviewPageState extends State<SalesOrderReviewPage> {
               ink: AppColors.danger700,
             ),
         ],
-        amount: DetailHeroAmount(label: l.salesTotalDue, amount: totals.total, format: money, date: now),
+        amount: DetailHeroAmount(label: l.salesTotalDue, amount: totals.total, format: (v) => money(v, currency), date: now),
         breakdown: DetailHeroBreakdown(
           figures: [
-            DetailHeroFigure(label: l.salesTaxableShort, value: money(totals.taxable)),
-            if (totals.vatAmount > 0) DetailHeroFigure(label: l.salesVat, value: money(totals.vatAmount)),
+            DetailHeroFigure(label: l.salesTaxableShort, value: money(totals.taxable, currency)),
+            if (totals.vatAmount > 0) DetailHeroFigure(label: l.salesVat, value: money(totals.vatAmount, currency)),
           ],
         ),
         party: DetailHeroPartyCard(icon: AssetIcons.store, name: customer.name, subtitle: '${customer.code} · ${customer.customerType}'),
       ),
       cards: [
-        if (causes.isNotEmpty) AcceptanceBanner(key: const ValueKey('causes'), causes: causes),
+        if (causes.isNotEmpty) AcceptanceBanner(key: const ValueKey('causes'), causes: causes, currency: currency),
         DetailInfoCard(key: const ValueKey('info'), rows: salesHeaderRows(l, header, orderDate: now)),
         DashboardSectionCard(
           key: const ValueKey('lines'),
@@ -136,6 +137,7 @@ class _SalesOrderReviewPageState extends State<SalesOrderReviewPage> {
                     listPrice: state.listPriceOf(line.product),
                     isFirst: i == 0,
                     isLast: i == lines.length - 1,
+                    currency: currency,
                   ),
               ],
             ),
@@ -145,17 +147,17 @@ class _SalesOrderReviewPageState extends State<SalesOrderReviewPage> {
           key: const ValueKey('summary'),
           title: l.salesTotals,
           rows: [
-            DetailSummaryRow(label: l.salesGross, note: l.salesProductCount(lines.length), value: money(totals.gross)),
+            DetailSummaryRow(label: l.salesGross, note: l.salesProductCount(lines.length), value: money(totals.gross, currency)),
             if (totals.discount > 0)
-              DetailSummaryRow(label: l.salesDiscount, value: '− ${money(totals.discount)}', valueColor: AppColors.success700),
-            DetailSummaryRow(label: l.salesTaxable, value: money(totals.taxable)),
+              DetailSummaryRow(label: l.salesDiscount, value: '− ${money(totals.discount, currency)}', valueColor: AppColors.success700),
+            DetailSummaryRow(label: l.salesTaxable, value: money(totals.taxable, currency)),
             if (totals.vatAmount > 0)
-              DetailSummaryRow(label: l.salesVatAmount(qtyText(SalesOrderMath.vatRate)), value: money(totals.vatAmount)),
+              DetailSummaryRow(label: l.salesVatAmount(qtyText(SalesOrderMath.vatRate)), value: money(totals.vatAmount, currency)),
             if (totals.commission > 0)
-              DetailSummaryRow(label: l.salesCommission, note: l.salesCommissionNote, value: money(totals.commission)),
+              DetailSummaryRow(label: l.salesCommission, note: l.salesCommissionNote, value: money(totals.commission, currency)),
           ],
           totalLabel: l.salesTotalDue,
-          total: money(totals.total),
+          total: money(totals.total, currency),
         ),
         DetailNoteInputCard(
           key: const ValueKey('note'),
@@ -244,7 +246,17 @@ class SalesDraftLineTile extends StatelessWidget {
   final bool isFirst;
   final bool isLast;
 
-  const SalesDraftLineTile({super.key, required this.line, required this.listPrice, this.isFirst = false, this.isLast = false});
+  /// The order's currency ("BDT" / "USD").
+  final String currency;
+
+  const SalesDraftLineTile({
+    super.key,
+    required this.line,
+    required this.listPrice,
+    this.isFirst = false,
+    this.isLast = false,
+    this.currency = 'BDT',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -258,17 +270,17 @@ class SalesDraftLineTile extends StatelessWidget {
       meta: DetailProductMeta(code: line.product.code),
       strip: DetailPriceStrip(
         quantity: '${qtyText(line.qty)} ${line.product.uom}',
-        rate: '× ${money(line.unitPrice)}',
-        total: money(line.subtotal),
+        rate: '× ${money(line.unitPrice, currency)}',
+        total: money(line.subtotal, currency),
         footer: discount > 0
             ? Row(
                 children: [
                   Expanded(
-                    child: Align(alignment: Alignment.centerLeft, child: DetailDiscountBadge(text: money(discount))),
+                    child: Align(alignment: Alignment.centerLeft, child: DetailDiscountBadge(text: money(discount, currency))),
                   ),
                   const SizedBox(width: UISpace.space2),
                   Caption(
-                    money(line.gross),
+                    money(line.gross, currency),
                     color: AppColors.warning700,
                     decoration: TextDecoration.lineThrough,
                     decorationColor: AppColors.warning700,
@@ -285,11 +297,11 @@ class SalesDraftLineTile extends StatelessWidget {
             DashboardTag.tone(text: packing.name, tone: DashboardTone.brand),
           if (needsAcceptance)
             DashboardTag.tone(
-              text: listPrice == null ? l.salesNoListPrice : l.salesBelowList(money(listPrice!)),
+              text: listPrice == null ? l.salesNoListPrice : l.salesBelowList(money(listPrice!, currency)),
               tone: DashboardTone.danger,
             ),
           if (line.commission > 0)
-            DashboardTag.tone(text: l.salesCommissionTag(money(line.commission)), tone: DashboardTone.success),
+            DashboardTag.tone(text: l.salesCommissionTag(money(line.commission, currency)), tone: DashboardTone.success),
         ],
       ),
       isFirst: isFirst,

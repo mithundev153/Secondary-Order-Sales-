@@ -406,26 +406,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get offlineBannerTitle => 'আপনি অফলাইনে আছেন';
 
   @override
-  String get offlineLoginExpired =>
-      'ইন্টারনেট নেই, আর শেষ অনলাইন সাইন ইন ৩০ দিনের বেশি আগে। সাইন ইন করতে ইন্টারনেটে যুক্ত হন।';
-
-  @override
-  String get offlineLoginLocked => 'অনেকবার ভুল পাসওয়ার্ড। সাইন ইন করতে ইন্টারনেটে যুক্ত হন।';
-
-  @override
-  String get offlineLoginSuccess => 'অফলাইনে সাইন ইন হয়েছে। ইন্টারনেট ফিরলে আপনার কাজ সিঙ্ক হবে।';
-
-  @override
-  String get offlineLoginUnavailable =>
-      'ইন্টারনেট নেই। এই ফোনে একবার অনলাইনে সাইন ইন করুন, তারপর ইন্টারনেট ছাড়াও সাইন ইন করা যাবে।';
-
-  @override
-  String get offlineLoginWrongPassword => 'ভুল পাসওয়ার্ড। (ইন্টারনেট নেই, তাই ফোনেই যাচাই করা হয়েছে।)';
-
-  @override
-  String get offlineSessionResumed => 'আবার অনলাইনে। পুরোপুরি সাইন ইন হয়েছে।';
-
-  @override
   String syncAttempts(Object count) {
     return '$count বার চেষ্টা';
   }
@@ -1025,6 +1005,36 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get salesStatusApproved => 'অনুমোদিত';
+
+  @override
+  String get salesStatusZonalApproval => 'জোনাল অনুমোদন';
+
+  @override
+  String get salesDaStatus => 'ডিএ স্ট্যাটাস';
+
+  @override
+  String get salesDaSubmitted => 'ডিএ জমা হয়েছে';
+
+  @override
+  String get salesDaApproved => 'ডিএ অনুমোদিত';
+
+  @override
+  String get salesInvoiceStatus => 'ইনভয়েস স্ট্যাটাস';
+
+  @override
+  String get salesNothingToInvoice => 'ইনভয়েস করার কিছু নেই';
+
+  @override
+  String get salesToInvoice => 'ইনভয়েস বাকি';
+
+  @override
+  String get salesFullyInvoiced => 'সম্পূর্ণ ইনভয়েস হয়েছে';
+
+  @override
+  String get salesPiReference => 'পিআই রেফ. নং';
+
+  @override
+  String get salesApprovalDate => 'অনুমোদনের তারিখ';
 
   @override
   String get salesStatusCancelled => 'বাতিল';

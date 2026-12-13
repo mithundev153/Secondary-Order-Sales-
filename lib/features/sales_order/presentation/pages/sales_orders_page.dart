@@ -281,7 +281,7 @@ class _SalesOrdersViewState extends State<SalesOrdersView> {
                           if (order.typeName.isNotEmpty) order.typeName,
                         ].join(' · '),
                         countLabel: l.salesProductCount(order.lineCount),
-                        amountText: money(order.total),
+                        amountText: money(order.total, order.currency),
                         statusLabel: label,
                         statusColor: tone.strong,
                         statusIcon: order.savedOnPhone ? Icons.cloud_upload_outlined : salesStatusIcon(order.status),

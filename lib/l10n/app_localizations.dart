@@ -812,42 +812,6 @@ abstract class AppLocalizations {
   /// **'You\'re offline'**
   String get offlineBannerTitle;
 
-  /// No description provided for @offlineLoginExpired.
-  ///
-  /// In en, this message translates to:
-  /// **'No internet, and your last online sign-in was over 30 days ago. Connect to sign in.'**
-  String get offlineLoginExpired;
-
-  /// No description provided for @offlineLoginLocked.
-  ///
-  /// In en, this message translates to:
-  /// **'Too many wrong passwords. Connect to the internet to sign in.'**
-  String get offlineLoginLocked;
-
-  /// No description provided for @offlineLoginSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Signed in offline. Your work will sync once you\'re back online.'**
-  String get offlineLoginSuccess;
-
-  /// No description provided for @offlineLoginUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'No internet. Sign in online once on this phone, then you can sign in without internet.'**
-  String get offlineLoginUnavailable;
-
-  /// No description provided for @offlineLoginWrongPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Wrong password. (No internet, so it was checked on this phone.)'**
-  String get offlineLoginWrongPassword;
-
-  /// No description provided for @offlineSessionResumed.
-  ///
-  /// In en, this message translates to:
-  /// **'Back online. You\'re fully signed in.'**
-  String get offlineSessionResumed;
-
   /// No description provided for @syncAttempts.
   ///
   /// In en, this message translates to:
@@ -1957,6 +1921,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Approved'**
   String get salesStatusApproved;
+
+  /// No description provided for @salesStatusZonalApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Zonal Approval'**
+  String get salesStatusZonalApproval;
+
+  /// No description provided for @salesDaStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'DA status'**
+  String get salesDaStatus;
+
+  /// No description provided for @salesDaSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'DA submitted'**
+  String get salesDaSubmitted;
+
+  /// No description provided for @salesDaApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'DA approved'**
+  String get salesDaApproved;
+
+  /// No description provided for @salesInvoiceStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice status'**
+  String get salesInvoiceStatus;
+
+  /// No description provided for @salesNothingToInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to invoice'**
+  String get salesNothingToInvoice;
+
+  /// No description provided for @salesToInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'To invoice'**
+  String get salesToInvoice;
+
+  /// No description provided for @salesFullyInvoiced.
+  ///
+  /// In en, this message translates to:
+  /// **'Fully invoiced'**
+  String get salesFullyInvoiced;
+
+  /// No description provided for @salesPiReference.
+  ///
+  /// In en, this message translates to:
+  /// **'PI Ref. No.'**
+  String get salesPiReference;
+
+  /// No description provided for @salesApprovalDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval date'**
+  String get salesApprovalDate;
 
   /// No description provided for @salesStatusCancelled.
   ///
