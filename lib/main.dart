@@ -18,15 +18,10 @@ import 'package:gbserp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:gbserp/features/auth/presentation/bloc/auth_state.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
-/// Which server the app talks to. Switch it at build time:
-/// `flutter run --dart-define=ENV=production` (production, uat, qa, development, local).
 const _environment = String.fromEnvironment('ENV', defaultValue: 'development');
 
 Future<void> main() async {
   final binding = WidgetsFlutterBinding.ensureInitialized();
-  // The phone's own splash (the logo on brand blue) stays up while the app starts and the kept
-  // session is read; SplashPage takes it down once it knows where to go. One splash, no second
-  // screen after it.
   FlutterNativeSplash.preserve(widgetsBinding: binding);
   _catchErrors();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
@@ -38,25 +33,14 @@ Future<void> main() async {
   await Hive.initFlutter();
   final box = await Hive.openBox('app_box');
   await di.init(box);
-
-  // Device identity first: every request, sign-in included, carries it.
   await di.sl<DeviceInfoService>().init();
   await di.sl<NetworkIpService>().init();
-  // The public IP lookup is never waited on; requests go out without it until it lands.
   unawaited(di.sl<PublicIpService>().init());
-
-  // Sends the changes made offline whenever the phone is online (see OFFLINE.md).
   unawaited(di.sl<SyncEngine>().start());
-
-  // The live connection: up while a real (online) session is open, down otherwise (see SOCKET.md).
   di.sl<SocketSession>().bind(di.sl<AuthBloc>().stream.map((state) => state is Authenticated && !state.offline));
-
   runApp(const App());
 }
 
-/// Every uncaught error is logged instead of lost, and a widget that fails to build shows a calm
-/// card in release builds rather than the red error screen. Plug a crash reporter in here
-/// (Crashlytics, Sentry) when the app gets one.
 void _catchErrors() {
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
