@@ -16,8 +16,6 @@ abstract final class ErrorText {
     'dioUnauthorized' => unauthorized ?? l.errorSessionExpired,
     sessionExpired => l.errorSessionExpired,
     'errorOfflineNoData' => l.errorOfflineNoData,
-    'leaveDatesInvalid' => l.leaveDatesInvalid,
-    'leaveReasonRequired' => l.leaveReasonRequired,
     'syncBlocked' => l.syncErrorBlocked,
     'syncMissingServerId' => l.syncErrorMissingId,
     'syncRejected' => l.syncErrorRejected,

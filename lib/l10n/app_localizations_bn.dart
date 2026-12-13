@@ -63,12 +63,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get dashboardSectionTryAgain => 'আবার চেষ্টা করুন';
 
   @override
-  String get dashboardStartBody => 'এর কার্ডগুলো ড্যাশবোর্ডে যোগ করুন; এটি একটি প্লেসহোল্ডার।';
-
-  @override
-  String get dashboardStartTitle => 'প্রথম ফিচার তৈরি করুন';
-
-  @override
   String get dateRangeLabel => 'তারিখের সীমা';
 
   @override
@@ -177,9 +171,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get loadMoreFailed => 'আরও লোড করা যায়নি';
 
   @override
-  String get loginButton => 'সাইন ইন';
-
-  @override
   String get loginForgotPassword => 'পাসওয়ার্ড ভুলে গেছেন?';
 
   @override
@@ -252,19 +243,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get orderDetailRoleSystemAdmin => 'সিস্টেম অ্যাডমিন';
 
   @override
-  String get quickActionsTitle => 'দ্রুত কাজ';
-
-  @override
   String get quickLanguage => 'ভাষা';
-
-  @override
-  String get quickLogout => 'লগ আউট';
-
-  @override
-  String get quickProfile => 'প্রোফাইল';
-
-  @override
-  String get quickUiKit => 'UI কিট';
 
   @override
   String get recommended => 'প্রস্তাবিত';
@@ -348,14 +327,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get dashboardAccountRole => 'ভূমিকা';
-
-  @override
-  String dashboardWelcome(Object name) {
-    return 'স্বাগতম, $name';
-  }
-
-  @override
-  String get dashboardWelcomeBody => 'আপনি সাইন ইন করেছেন। আপনার ফিচারগুলো এখানে দেখাবে।';
 
   @override
   String get drawerSettings => 'সেটিংস';
@@ -522,414 +493,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get syncWaitingForNetwork => 'ইন্টারনেটের অপেক্ষায়';
 
   @override
-  String get socketConnected => 'সংযুক্ত';
-
-  @override
-  String get socketConnecting => 'সংযোগ হচ্ছে…';
-
-  @override
-  String get socketOff => 'বন্ধ (অফলাইন সাইন ইন বা সাইন আউট)';
-
-  @override
-  String get socketReconnecting => 'আবার সংযোগ হচ্ছে…';
-
-  @override
-  String get socketTitle => 'লাইভ সংযোগ';
-
-  @override
-  String get socketUnauthorized => 'বৈধ সেশনের অপেক্ষায়';
-
-  @override
-  String get quickLeave => 'ছুটি';
-
-  @override
-  String get leaveApplyTitle => 'ছুটির আবেদন';
-
-  @override
-  String get leaveCardBody => 'অফলাইনেও চলে: ফোনে সেভ থাকে, ইন্টারনেট ফিরলে পাঠানো হয়।';
-
-  @override
-  String get leaveOnlineHint => 'জমা দিলেই আপনার অনুমোদনকারীর কাছে যাবে।';
-
-  @override
-  String get leaveOfflineHint => 'আপনি অফলাইনে: এই ফোনে সেভ থাকবে, পরে নিজে থেকেই পাঠানো হবে।';
-
-  @override
-  String get leaveTypeLabel => 'ছুটির ধরন';
-
-  @override
-  String get leaveTypeHint => 'ধরন বেছে নিন';
-
-  @override
-  String get leaveTypeIdLabel => 'ছুটির ধরনের আইডি';
-
-  @override
-  String get leaveTypesFailed => 'ছুটির ধরন লোড হয়নি। ধরনের আইডি লিখুন, বা আবার চেষ্টা করুন।';
-
-  @override
-  String get leaveTypeRequired => 'ছুটির ধরন বেছে নিন';
-
-  @override
-  String get leaveDatesLabel => 'তারিখ';
-
-  @override
-  String get leaveDatesHint => 'শুরু – শেষ';
-
-  @override
-  String get leaveDatesRequired => 'তারিখ বেছে নিন';
-
-  @override
-  String get leaveDatesInvalid => 'শেষ তারিখ শুরুর আগে হতে পারে না';
-
-  @override
-  String leaveDaysValue(Object count) {
-    return '$count দিন';
-  }
-
-  @override
-  String get leaveReasonLabel => 'কারণ';
-
-  @override
-  String get leaveReasonHint => 'কেন ছুটি দরকার';
-
-  @override
-  String get leaveReasonRequired => 'কারণ লিখুন';
-
-  @override
-  String get leaveNotesLabel => 'নোট';
-
-  @override
-  String get leaveEmergencyLabel => 'জরুরি যোগাযোগ';
-
-  @override
-  String get leaveEmergencyHint => 'ফোন নম্বর';
-
-  @override
-  String get leaveSubmit => 'জমা দিন';
-
-  @override
-  String get leaveSaveOffline => 'সেভ করুন — অনলাইনে গেলে যাবে';
-
-  @override
-  String get leaveSent => 'ছুটির আবেদন জমা হয়েছে';
-
-  @override
-  String get leaveQueued => 'এই ফোনে সেভ হয়েছে। অনলাইনে গেলে পাঠানো হবে।';
-
-  @override
-  String get leaveMyTitle => 'আমার ছুটি';
-
-  @override
-  String get leaveWaitingTitle => 'এই ফোনে আছে';
-
-  @override
-  String get leaveEmptyTitle => 'এখনো কোনো ছুটির আবেদন নেই';
-
-  @override
-  String get leaveEmptyBody => 'আপনার আবেদন আর তার অবস্থা এখানে দেখাবে।';
-
-  @override
-  String get leaveStatusPending => 'অপেক্ষমাণ';
-
-  @override
-  String get leaveStatusApproved => 'অনুমোদিত';
-
-  @override
-  String get leaveStatusRejected => 'বাতিল করা হয়েছে';
-
-  @override
-  String get leaveStatusCancelled => 'বাতিল';
-
-  @override
-  String get leaveStatusWaiting => 'এখনো পাঠানো হয়নি';
-
-  @override
-  String get leaveStatusFailed => 'গ্রহণ করা হয়নি';
-
-  @override
-  String get drawerPrimaryOrder => 'প্রাইমারি অর্ডার';
-
-  @override
-  String get poNewTitle => 'নতুন প্রাইমারি অর্ডার';
-
-  @override
-  String get poNewHint => 'কোম্পানি থেকে মাল অর্ডার করুন';
-
-  @override
-  String get poOrdersTitle => 'আমার প্রাইমারি অর্ডার';
-
-  @override
-  String get poOrdersHint => 'অর্ডারের অবস্থা দেখুন';
-
-  @override
-  String poOrdersCount(Object count) {
-    return '$countটি অর্ডার';
-  }
-
-  @override
-  String get poStepPick => 'ধাপ ১/২ · পণ্য বাছাই';
-
-  @override
-  String get poStepReview => 'ধাপ ২/২ · দেখে জমা দিন';
-
-  @override
-  String get poSearchHint => 'নাম বা কোড দিয়ে খুঁজুন';
-
-  @override
-  String get poNoProducts => 'কোনো পণ্য পাওয়া যায়নি';
-
-  @override
-  String get poNoProductsBody => 'অন্য ক্যাটাগরি বা খোঁজ চেষ্টা করুন।';
-
-  @override
-  String poMrp(Object price) {
-    return 'এমআরপি $price';
-  }
-
-  @override
-  String get poNoPrice => 'দাম নেই';
-
-  @override
-  String poPerPack(Object pack) {
-    return 'প্রতি $pack';
-  }
-
-  @override
-  String get poEnterQty => 'পরিমাণ';
-
-  @override
-  String poCartSummary(Object lines, Object qty) {
-    return '$linesটি পণ্য · $qty পরিমাণ';
-  }
-
-  @override
-  String get poReviewButton => 'দেখুন';
-
-  @override
-  String get poLeaveTitle => 'অর্ডার ছেড়ে যাবেন?';
-
-  @override
-  String get poLeaveMessage => 'বাছাই করা পণ্যগুলো মুছে যাবে।';
-
-  @override
-  String get poLeaveConfirm => 'ছেড়ে যান';
-
-  @override
-  String get poReviewTitle => 'অর্ডার যাচাই';
-
-  @override
-  String get poNetPayable => 'মোট প্রদেয়';
-
-  @override
-  String get poFigureLines => 'পণ্য';
-
-  @override
-  String get poFigureQty => 'মোট পরিমাণ';
-
-  @override
-  String poUnpricedNote(Object count) {
-    return '$countটি পণ্যের ডিস্ট্রিবিউটর দাম নেই, ৳০ ধরা হয়েছে।';
-  }
-
-  @override
-  String get poLinesTitle => 'অর্ডারের পণ্য';
-
-  @override
-  String get poAddMore => 'আরও যোগ করুন';
-
-  @override
-  String get poRemove => 'সরান';
-
-  @override
-  String get poTotalsTitle => 'হিসাব';
-
-  @override
-  String get poSubtotal => 'সাবটোটাল';
-
-  @override
-  String get poRounding => 'রাউন্ডিং';
-
-  @override
-  String get poNoteTitle => 'নোট';
-
-  @override
-  String get poNoteHint => 'কোম্পানিকে কিছু জানাতে চাইলে লিখুন (ঐচ্ছিক)';
-
-  @override
-  String get poApprovalHint => 'জমা দেওয়ার পর অর্ডারটি কোম্পানির অনুমোদনে যাবে।';
-
-  @override
-  String get poSubmit => 'অর্ডার জমা দিন';
-
-  @override
-  String get poConfirmTitle => 'অর্ডারটি জমা দেবেন?';
-
-  @override
-  String poConfirmMessage(Object count, Object total) {
-    return '$countটি পণ্য, মোট $total। এটি কোম্পানির অনুমোদনে যাবে।';
-  }
-
-  @override
-  String get poConfirmSubmit => 'জমা দিন';
-
-  @override
-  String get poBackToEdit => 'ফিরে গিয়ে বদলান';
-
-  @override
-  String get poSuccessTitle => 'অর্ডার জমা হয়েছে';
-
-  @override
-  String get poSuccessBody => 'কোম্পানি এটি দেখবে। আমার প্রাইমারি অর্ডারে এর অবস্থা দেখতে পাবেন।';
-
-  @override
-  String get poBackToDashboard => 'ড্যাশবোর্ডে ফিরুন';
-
-  @override
-  String get poAllOrders => 'সব অর্ডার';
-
-  @override
-  String get poNoOrders => 'এখানে কোনো অর্ডার নেই';
-
-  @override
-  String get poNoOrdersBody => 'জমা দেওয়া অর্ডার তার অবস্থাসহ এখানে দেখাবে।';
-
-  @override
-  String get poStatusPending => 'অনুমোদনের অপেক্ষায়';
-
-  @override
-  String get poStatusApproved => 'অনুমোদিত';
-
-  @override
-  String get poStatusRejected => 'বাতিল';
-
-  @override
-  String get poStatusReceived => 'গ্রহণ করা হয়েছে';
-
-  @override
   String get tabDashboard => 'ড্যাশবোর্ড';
 
   @override
   String get tabOrders => 'অর্ডার';
 
   @override
-  String poDashMonthValue(Object month) {
-    return '$month-এ অর্ডার';
-  }
-
-  @override
-  String get poDashOrdersThisMonth => 'এ মাসের অর্ডার';
-
-  @override
-  String get poDashOnTheWay => 'অপেক্ষমাণ (পেন্ডিং + অনুমোদিত)';
-
-  @override
-  String get poDashStatusTitle => 'অবস্থা অনুযায়ী অর্ডার';
-
-  @override
-  String get poDashTrendTitle => 'গত ৬ মাস';
-
-  @override
-  String get poDashTrendBody => 'প্রতি মাসের অর্ডারের মূল্য (বাতিল বাদে)';
-
-  @override
-  String get poDashRecentTitle => 'সাম্প্রতিক অর্ডার';
-
-  @override
-  String get poQuickNew => 'নতুন অর্ডার';
-
-  @override
-  String get poQuickOrders => 'অর্ডার';
-
-  @override
-  String get poShowAll => 'সব দেখুন';
-
-  @override
-  String get poDetailTitle => 'অর্ডারের বিস্তারিত';
-
-  @override
-  String get poTimelineTitle => 'অবস্থা';
-
-  @override
-  String get poStepSubmitted => 'জমা দেওয়া হয়েছে';
-
-  @override
-  String get poStepWaiting => 'এখনো হয়নি';
-
-  @override
-  String get poReceiveTitle => 'মাল পেয়েছেন?';
-
-  @override
-  String poReceiveMessage(Object number) {
-    return '$number-এর সব মাল এসেছে কিনা নিশ্চিত করুন।';
-  }
-
-  @override
-  String get poReceiveConfirm => 'প্রাপ্তি নিশ্চিত করুন';
-
-  @override
-  String get poReceived => 'অর্ডার গ্রহণ করা হয়েছে';
-
-  @override
-  String poReceivedQty(Object qty) {
-    return 'গ্রহণ $qty';
-  }
-
-  @override
-  String get poOrdersSearchHint => 'অর্ডার নম্বর দিয়ে খুঁজুন';
-
-  @override
-  String get poFilterTitle => 'অবস্থা দিয়ে ফিল্টার';
-
-  @override
-  String get poFilterBody => 'শুধু একটি অবস্থার অর্ডার দেখান।';
-
-  @override
-  String poFilterActive(Object status) {
-    return 'অবস্থা: $status';
-  }
-
-  @override
-  String poOrdersFound(Object count) {
-    return '$countটি অর্ডার';
-  }
-
-  @override
-  String get poDashNewBody => 'পণ্য বাছুন, দেখুন, জমা দিন — কোম্পানির অনুমোদনে যাবে।';
-
-  @override
-  String get poDashGlanceTitle => 'এ মাস এক নজরে';
-
-  @override
-  String get poDashAverage => 'গড় অর্ডার';
-
-  @override
-  String get poDashLargest => 'সবচেয়ে বড় অর্ডার';
-
-  @override
-  String get poDashReceived => 'গ্রহণ করা অর্ডার';
-
-  @override
-  String get poDashAttentionTitle => 'আপনার মনোযোগ দরকার';
-
-  @override
-  String get poDashAttentionClear => 'সব ঠিক আছে — আপনার জন্য কিছু অপেক্ষায় নেই।';
-
-  @override
-  String poDashAttentionCount(Object count) {
-    return '$countটি অর্ডার আপনার অপেক্ষায়';
-  }
-
-  @override
-  String get poDashToReceive => 'অনুমোদিত — মাল এলে নিশ্চিত করুন';
-
-  @override
-  String get poDashRejectedSeeWhy => 'বাতিল — কারণ দেখুন';
-
-  @override
   String get tabProfile => 'প্রোফাইল';
-
-  @override
-  String get profileOrdersPlaced => 'মোট অর্ডার';
 
   @override
   String get profileAccountTitle => 'অ্যাকাউন্ট';
@@ -942,12 +512,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get profileVersion => 'ভার্সন';
-
-  @override
-  String get profileServer => 'সার্ভার';
-
-  @override
-  String get splashTagline => 'সেলস, অর্ডার আর অনুমোদন';
 
   @override
   String get drawerSalesOrder => 'সেলস অর্ডার';
@@ -1060,9 +624,6 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get salesOverLimitShort => 'লিমিট পার';
-
-  @override
   String get salesOverLimit => 'ব্যালান্স ক্রেডিট লিমিট পার হয়েছে।';
 
   @override
@@ -1073,9 +634,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get salesCustomer => 'কাস্টমার';
-
-  @override
-  String get salesChange => 'বদলান';
 
   @override
   String get salesOrderInfo => 'অর্ডারের তথ্য';
@@ -1549,4 +1107,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String salesDashOrderCount(Object count) {
     return '$countটি অর্ডার';
   }
+
+  @override
+  String get salesOverLimitShort => 'লিমিট পার';
 }

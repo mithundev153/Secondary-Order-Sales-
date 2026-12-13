@@ -63,12 +63,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardSectionTryAgain => 'Try again';
 
   @override
-  String get dashboardStartBody => 'Add its cards to the dashboard; this one is a placeholder.';
-
-  @override
-  String get dashboardStartTitle => 'Build your first feature';
-
-  @override
   String get dateRangeLabel => 'Date range';
 
   @override
@@ -177,9 +171,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadMoreFailed => 'Couldn\'t load more';
 
   @override
-  String get loginButton => 'Sign in';
-
-  @override
   String get loginForgotPassword => 'Forgot password?';
 
   @override
@@ -252,19 +243,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderDetailRoleSystemAdmin => 'System admin';
 
   @override
-  String get quickActionsTitle => 'Quick actions';
-
-  @override
   String get quickLanguage => 'Language';
-
-  @override
-  String get quickLogout => 'Log out';
-
-  @override
-  String get quickProfile => 'Profile';
-
-  @override
-  String get quickUiKit => 'UI kit';
 
   @override
   String get recommended => 'Recommended';
@@ -348,14 +327,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardAccountRole => 'Role';
-
-  @override
-  String dashboardWelcome(Object name) {
-    return 'Welcome, $name';
-  }
-
-  @override
-  String get dashboardWelcomeBody => 'You\'re signed in. Your features will show up here.';
 
   @override
   String get drawerSettings => 'Settings';
@@ -522,414 +493,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncWaitingForNetwork => 'Waiting for internet';
 
   @override
-  String get socketConnected => 'Connected';
-
-  @override
-  String get socketConnecting => 'Connecting…';
-
-  @override
-  String get socketOff => 'Off (signed in offline or out)';
-
-  @override
-  String get socketReconnecting => 'Reconnecting…';
-
-  @override
-  String get socketTitle => 'Live connection';
-
-  @override
-  String get socketUnauthorized => 'Waiting for a valid session';
-
-  @override
-  String get quickLeave => 'Leave';
-
-  @override
-  String get leaveApplyTitle => 'Apply for leave';
-
-  @override
-  String get leaveCardBody => 'Works offline too: it\'s saved on the phone and sent when you\'re back online.';
-
-  @override
-  String get leaveOnlineHint => 'Sent to your approver as soon as you submit.';
-
-  @override
-  String get leaveOfflineHint => 'You\'re offline: it\'s saved on this phone and sent by itself later.';
-
-  @override
-  String get leaveTypeLabel => 'Leave type';
-
-  @override
-  String get leaveTypeHint => 'Choose a type';
-
-  @override
-  String get leaveTypeIdLabel => 'Leave type ID';
-
-  @override
-  String get leaveTypesFailed => 'Couldn\'t load the leave types. Enter the type\'s ID, or try again.';
-
-  @override
-  String get leaveTypeRequired => 'Choose a leave type';
-
-  @override
-  String get leaveDatesLabel => 'Dates';
-
-  @override
-  String get leaveDatesHint => 'From – to';
-
-  @override
-  String get leaveDatesRequired => 'Pick the dates';
-
-  @override
-  String get leaveDatesInvalid => 'The end date can\'t be before the start date';
-
-  @override
-  String leaveDaysValue(Object count) {
-    return '$count day(s)';
-  }
-
-  @override
-  String get leaveReasonLabel => 'Reason';
-
-  @override
-  String get leaveReasonHint => 'Why you need the leave';
-
-  @override
-  String get leaveReasonRequired => 'Write a reason';
-
-  @override
-  String get leaveNotesLabel => 'Notes';
-
-  @override
-  String get leaveEmergencyLabel => 'Emergency contact';
-
-  @override
-  String get leaveEmergencyHint => 'Phone number';
-
-  @override
-  String get leaveSubmit => 'Submit';
-
-  @override
-  String get leaveSaveOffline => 'Save — sends when online';
-
-  @override
-  String get leaveSent => 'Leave application submitted';
-
-  @override
-  String get leaveQueued => 'Saved on this phone. It will be sent when you\'re online.';
-
-  @override
-  String get leaveMyTitle => 'My leaves';
-
-  @override
-  String get leaveWaitingTitle => 'On this phone';
-
-  @override
-  String get leaveEmptyTitle => 'No leave requests yet';
-
-  @override
-  String get leaveEmptyBody => 'Your applications and their status show up here.';
-
-  @override
-  String get leaveStatusPending => 'Pending';
-
-  @override
-  String get leaveStatusApproved => 'Approved';
-
-  @override
-  String get leaveStatusRejected => 'Rejected';
-
-  @override
-  String get leaveStatusCancelled => 'Cancelled';
-
-  @override
-  String get leaveStatusWaiting => 'Not sent yet';
-
-  @override
-  String get leaveStatusFailed => 'Not accepted';
-
-  @override
-  String get drawerPrimaryOrder => 'Primary order';
-
-  @override
-  String get poNewTitle => 'New primary order';
-
-  @override
-  String get poNewHint => 'Order stock from the company';
-
-  @override
-  String get poOrdersTitle => 'My primary orders';
-
-  @override
-  String get poOrdersHint => 'Status of what you ordered';
-
-  @override
-  String poOrdersCount(Object count) {
-    return '$count orders';
-  }
-
-  @override
-  String get poStepPick => 'Step 1 of 2 · Pick products';
-
-  @override
-  String get poStepReview => 'Step 2 of 2 · Review and submit';
-
-  @override
-  String get poSearchHint => 'Search by name or code';
-
-  @override
-  String get poNoProducts => 'No products found';
-
-  @override
-  String get poNoProductsBody => 'Try another category or search.';
-
-  @override
-  String poMrp(Object price) {
-    return 'MRP $price';
-  }
-
-  @override
-  String get poNoPrice => 'No price';
-
-  @override
-  String poPerPack(Object pack) {
-    return 'per $pack';
-  }
-
-  @override
-  String get poEnterQty => 'Quantity';
-
-  @override
-  String poCartSummary(Object lines, Object qty) {
-    return '$lines products · $qty qty';
-  }
-
-  @override
-  String get poReviewButton => 'Review';
-
-  @override
-  String get poLeaveTitle => 'Leave this order?';
-
-  @override
-  String get poLeaveMessage => 'The products you picked will be removed.';
-
-  @override
-  String get poLeaveConfirm => 'Leave';
-
-  @override
-  String get poReviewTitle => 'Review order';
-
-  @override
-  String get poNetPayable => 'Net payable';
-
-  @override
-  String get poFigureLines => 'Products';
-
-  @override
-  String get poFigureQty => 'Total quantity';
-
-  @override
-  String poUnpricedNote(Object count) {
-    return '$count products have no distributor price and count as ৳0.';
-  }
-
-  @override
-  String get poLinesTitle => 'Order lines';
-
-  @override
-  String get poAddMore => 'Add more';
-
-  @override
-  String get poRemove => 'Remove';
-
-  @override
-  String get poTotalsTitle => 'Totals';
-
-  @override
-  String get poSubtotal => 'Subtotal';
-
-  @override
-  String get poRounding => 'Rounding';
-
-  @override
-  String get poNoteTitle => 'Note';
-
-  @override
-  String get poNoteHint => 'Anything the company should know (optional)';
-
-  @override
-  String get poApprovalHint => 'After you submit, the order goes to the company for approval.';
-
-  @override
-  String get poSubmit => 'Submit order';
-
-  @override
-  String get poConfirmTitle => 'Submit this order?';
-
-  @override
-  String poConfirmMessage(Object count, Object total) {
-    return '$count products, $total in all. It goes to the company for approval.';
-  }
-
-  @override
-  String get poConfirmSubmit => 'Submit';
-
-  @override
-  String get poBackToEdit => 'Back to edit';
-
-  @override
-  String get poSuccessTitle => 'Order submitted';
-
-  @override
-  String get poSuccessBody => 'The company will review it. You\'ll see its status in My primary orders.';
-
-  @override
-  String get poBackToDashboard => 'Back to dashboard';
-
-  @override
-  String get poAllOrders => 'All orders';
-
-  @override
-  String get poNoOrders => 'No orders here';
-
-  @override
-  String get poNoOrdersBody => 'Orders you submit show up here with their status.';
-
-  @override
-  String get poStatusPending => 'Pending approval';
-
-  @override
-  String get poStatusApproved => 'Approved';
-
-  @override
-  String get poStatusRejected => 'Rejected';
-
-  @override
-  String get poStatusReceived => 'Received';
-
-  @override
   String get tabDashboard => 'Dashboard';
 
   @override
   String get tabOrders => 'Orders';
 
   @override
-  String poDashMonthValue(Object month) {
-    return 'Ordered in $month';
-  }
-
-  @override
-  String get poDashOrdersThisMonth => 'Orders this month';
-
-  @override
-  String get poDashOnTheWay => 'Awaiting (pending + approved)';
-
-  @override
-  String get poDashStatusTitle => 'Orders by status';
-
-  @override
-  String get poDashTrendTitle => 'Last 6 months';
-
-  @override
-  String get poDashTrendBody => 'Order value per month (rejected left out)';
-
-  @override
-  String get poDashRecentTitle => 'Latest orders';
-
-  @override
-  String get poQuickNew => 'New order';
-
-  @override
-  String get poQuickOrders => 'Orders';
-
-  @override
-  String get poShowAll => 'See all';
-
-  @override
-  String get poDetailTitle => 'Order details';
-
-  @override
-  String get poTimelineTitle => 'Status';
-
-  @override
-  String get poStepSubmitted => 'Submitted';
-
-  @override
-  String get poStepWaiting => 'Not yet';
-
-  @override
-  String get poReceiveTitle => 'Goods received?';
-
-  @override
-  String poReceiveMessage(Object number) {
-    return 'Confirm that everything in $number has arrived.';
-  }
-
-  @override
-  String get poReceiveConfirm => 'Confirm receipt';
-
-  @override
-  String get poReceived => 'Order received';
-
-  @override
-  String poReceivedQty(Object qty) {
-    return 'Received $qty';
-  }
-
-  @override
-  String get poOrdersSearchHint => 'Search by order number';
-
-  @override
-  String get poFilterTitle => 'Filter by status';
-
-  @override
-  String get poFilterBody => 'Show only the orders in one status.';
-
-  @override
-  String poFilterActive(Object status) {
-    return 'Status: $status';
-  }
-
-  @override
-  String poOrdersFound(Object count) {
-    return '$count orders';
-  }
-
-  @override
-  String get poDashNewBody => 'Pick products, review, submit — it goes to the company for approval.';
-
-  @override
-  String get poDashGlanceTitle => 'This month at a glance';
-
-  @override
-  String get poDashAverage => 'Average order';
-
-  @override
-  String get poDashLargest => 'Largest order';
-
-  @override
-  String get poDashReceived => 'Orders received';
-
-  @override
-  String get poDashAttentionTitle => 'Needs your attention';
-
-  @override
-  String get poDashAttentionClear => 'All clear — nothing waiting on you.';
-
-  @override
-  String poDashAttentionCount(Object count) {
-    return '$count orders waiting on you';
-  }
-
-  @override
-  String get poDashToReceive => 'Approved — confirm when the goods arrive';
-
-  @override
-  String get poDashRejectedSeeWhy => 'Rejected — see why';
-
-  @override
   String get tabProfile => 'Profile';
-
-  @override
-  String get profileOrdersPlaced => 'Orders placed';
 
   @override
   String get profileAccountTitle => 'Account';
@@ -942,12 +512,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileVersion => 'Version';
-
-  @override
-  String get profileServer => 'Server';
-
-  @override
-  String get splashTagline => 'Sales, orders and approvals';
 
   @override
   String get drawerSalesOrder => 'Sales order';
@@ -1060,9 +624,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get salesOverLimitShort => 'Over limit';
-
-  @override
   String get salesOverLimit => 'Balance is over the credit limit.';
 
   @override
@@ -1073,9 +634,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get salesCustomer => 'Customer';
-
-  @override
-  String get salesChange => 'Change';
 
   @override
   String get salesOrderInfo => 'Order info';
@@ -1549,4 +1107,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String salesDashOrderCount(Object count) {
     return '$count orders';
   }
+
+  @override
+  String get salesOverLimitShort => 'Over limit';
 }

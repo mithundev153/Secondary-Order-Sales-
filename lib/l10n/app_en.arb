@@ -40,8 +40,6 @@
   "dashboardSectionNotLoaded": "This section didn't load",
   "dashboardSectionOfflineTitle": "You're offline",
   "dashboardSectionTryAgain": "Try again",
-  "dashboardStartBody": "Add its cards to the dashboard; this one is a placeholder.",
-  "dashboardStartTitle": "Build your first feature",
   "dateRangeLabel": "Date range",
   "discard": "Discard",
   "distHomeAchieved": "Achieved",
@@ -100,7 +98,6 @@
   "homeHeroBody": "Your workspace is set up and synced.",
   "homeHeroTitle": "Ready for today?",
   "loadMoreFailed": "Couldn't load more",
-  "loginButton": "Sign in",
   "loginForgotPassword": "Forgot password?",
   "loginPasswordHint": "Enter password",
   "loginPasswordLabel": "Password",
@@ -147,11 +144,7 @@
   },
   "orderDetailPaymentSummary": "Payment summary",
   "orderDetailRoleSystemAdmin": "System admin",
-  "quickActionsTitle": "Quick actions",
   "quickLanguage": "Language",
-  "quickLogout": "Log out",
-  "quickProfile": "Profile",
-  "quickUiKit": "UI kit",
   "recommended": "Recommended",
   "retry": "Try again",
   "retryButton": "Retry",
@@ -205,15 +198,6 @@
   "uiKitHint": "See every smart widget",
   "uiKitTitle": "Smart UI kit",
   "dashboardAccountRole": "Role",
-  "dashboardWelcome": "Welcome, {name}",
-  "@dashboardWelcome": {
-    "placeholders": {
-      "name": {
-        "type": "Object"
-      }
-    }
-  },
-  "dashboardWelcomeBody": "You're signed in. Your features will show up here.",
   "drawerSettings": "Settings",
   "drawerDeveloper": "Developer",
   "logoutHint": "Sign out of this device",
@@ -338,237 +322,13 @@
   "syncVerbDelete": "delete",
   "syncVerbUpdate": "edit",
   "syncWaitingForNetwork": "Waiting for internet",
-  "socketConnected": "Connected",
-  "socketConnecting": "Connecting…",
-  "socketOff": "Off (signed in offline or out)",
-  "socketReconnecting": "Reconnecting…",
-  "socketTitle": "Live connection",
-  "socketUnauthorized": "Waiting for a valid session",
-  "quickLeave": "Leave",
-  "leaveApplyTitle": "Apply for leave",
-  "leaveCardBody": "Works offline too: it's saved on the phone and sent when you're back online.",
-  "leaveOnlineHint": "Sent to your approver as soon as you submit.",
-  "leaveOfflineHint": "You're offline: it's saved on this phone and sent by itself later.",
-  "leaveTypeLabel": "Leave type",
-  "leaveTypeHint": "Choose a type",
-  "leaveTypeIdLabel": "Leave type ID",
-  "leaveTypesFailed": "Couldn't load the leave types. Enter the type's ID, or try again.",
-  "leaveTypeRequired": "Choose a leave type",
-  "leaveDatesLabel": "Dates",
-  "leaveDatesHint": "From – to",
-  "leaveDatesRequired": "Pick the dates",
-  "leaveDatesInvalid": "The end date can't be before the start date",
-  "leaveDaysValue": "{count} day(s)",
-  "@leaveDaysValue": {
-    "placeholders": {
-      "count": {
-        "type": "Object"
-      }
-    }
-  },
-  "leaveReasonLabel": "Reason",
-  "leaveReasonHint": "Why you need the leave",
-  "leaveReasonRequired": "Write a reason",
-  "leaveNotesLabel": "Notes",
-  "leaveEmergencyLabel": "Emergency contact",
-  "leaveEmergencyHint": "Phone number",
-  "leaveSubmit": "Submit",
-  "leaveSaveOffline": "Save — sends when online",
-  "leaveSent": "Leave application submitted",
-  "leaveQueued": "Saved on this phone. It will be sent when you're online.",
-  "leaveMyTitle": "My leaves",
-  "leaveWaitingTitle": "On this phone",
-  "leaveEmptyTitle": "No leave requests yet",
-  "leaveEmptyBody": "Your applications and their status show up here.",
-  "leaveStatusPending": "Pending",
-  "leaveStatusApproved": "Approved",
-  "leaveStatusRejected": "Rejected",
-  "leaveStatusCancelled": "Cancelled",
-  "leaveStatusWaiting": "Not sent yet",
-  "leaveStatusFailed": "Not accepted",
-  "drawerPrimaryOrder": "Primary order",
-  "poNewTitle": "New primary order",
-  "poNewHint": "Order stock from the company",
-  "poOrdersTitle": "My primary orders",
-  "poOrdersHint": "Status of what you ordered",
-  "poOrdersCount": "{count} orders",
-  "@poOrdersCount": {
-    "placeholders": {
-      "count": {
-        "type": "Object"
-      }
-    }
-  },
-  "poStepPick": "Step 1 of 2 · Pick products",
-  "poStepReview": "Step 2 of 2 · Review and submit",
-  "poSearchHint": "Search by name or code",
-  "poNoProducts": "No products found",
-  "poNoProductsBody": "Try another category or search.",
-  "poMrp": "MRP {price}",
-  "@poMrp": {
-    "placeholders": {
-      "price": {
-        "type": "Object"
-      }
-    }
-  },
-  "poNoPrice": "No price",
-  "poPerPack": "per {pack}",
-  "@poPerPack": {
-    "placeholders": {
-      "pack": {
-        "type": "Object"
-      }
-    }
-  },
-  "poEnterQty": "Quantity",
-  "poCartSummary": "{lines} products · {qty} qty",
-  "@poCartSummary": {
-    "placeholders": {
-      "lines": {
-        "type": "Object"
-      },
-      "qty": {
-        "type": "Object"
-      }
-    }
-  },
-  "poReviewButton": "Review",
-  "poLeaveTitle": "Leave this order?",
-  "poLeaveMessage": "The products you picked will be removed.",
-  "poLeaveConfirm": "Leave",
-  "poReviewTitle": "Review order",
-  "poNetPayable": "Net payable",
-  "poFigureLines": "Products",
-  "poFigureQty": "Total quantity",
-  "poUnpricedNote": "{count} products have no distributor price and count as ৳0.",
-  "@poUnpricedNote": {
-    "placeholders": {
-      "count": {
-        "type": "Object"
-      }
-    }
-  },
-  "poLinesTitle": "Order lines",
-  "poAddMore": "Add more",
-  "poRemove": "Remove",
-  "poTotalsTitle": "Totals",
-  "poSubtotal": "Subtotal",
-  "poRounding": "Rounding",
-  "poNoteTitle": "Note",
-  "poNoteHint": "Anything the company should know (optional)",
-  "poApprovalHint": "After you submit, the order goes to the company for approval.",
-  "poSubmit": "Submit order",
-  "poConfirmTitle": "Submit this order?",
-  "poConfirmMessage": "{count} products, {total} in all. It goes to the company for approval.",
-  "@poConfirmMessage": {
-    "placeholders": {
-      "count": {
-        "type": "Object"
-      },
-      "total": {
-        "type": "Object"
-      }
-    }
-  },
-  "poConfirmSubmit": "Submit",
-  "poBackToEdit": "Back to edit",
-  "poSuccessTitle": "Order submitted",
-  "poSuccessBody": "The company will review it. You'll see its status in My primary orders.",
-  "poBackToDashboard": "Back to dashboard",
-  "poAllOrders": "All orders",
-  "poNoOrders": "No orders here",
-  "poNoOrdersBody": "Orders you submit show up here with their status.",
-  "poStatusPending": "Pending approval",
-  "poStatusApproved": "Approved",
-  "poStatusRejected": "Rejected",
-  "poStatusReceived": "Received",
   "tabDashboard": "Dashboard",
   "tabOrders": "Orders",
-  "poDashMonthValue": "Ordered in {month}",
-  "@poDashMonthValue": {
-    "placeholders": {
-      "month": {
-        "type": "Object"
-      }
-    }
-  },
-  "poDashOrdersThisMonth": "Orders this month",
-  "poDashOnTheWay": "Awaiting (pending + approved)",
-  "poDashStatusTitle": "Orders by status",
-  "poDashTrendTitle": "Last 6 months",
-  "poDashTrendBody": "Order value per month (rejected left out)",
-  "poDashRecentTitle": "Latest orders",
-  "poQuickNew": "New order",
-  "poQuickOrders": "Orders",
-  "poShowAll": "See all",
-  "poDetailTitle": "Order details",
-  "poTimelineTitle": "Status",
-  "poStepSubmitted": "Submitted",
-  "poStepWaiting": "Not yet",
-  "poReceiveTitle": "Goods received?",
-  "poReceiveMessage": "Confirm that everything in {number} has arrived.",
-  "@poReceiveMessage": {
-    "placeholders": {
-      "number": {
-        "type": "Object"
-      }
-    }
-  },
-  "poReceiveConfirm": "Confirm receipt",
-  "poReceived": "Order received",
-  "poReceivedQty": "Received {qty}",
-  "@poReceivedQty": {
-    "placeholders": {
-      "qty": {
-        "type": "Object"
-      }
-    }
-  },
-  "poOrdersSearchHint": "Search by order number",
-  "poFilterTitle": "Filter by status",
-  "poFilterBody": "Show only the orders in one status.",
-  "poFilterActive": "Status: {status}",
-  "@poFilterActive": {
-    "placeholders": {
-      "status": {
-        "type": "Object"
-      }
-    }
-  },
-  "poOrdersFound": "{count} orders",
-  "@poOrdersFound": {
-    "placeholders": {
-      "count": {
-        "type": "Object"
-      }
-    }
-  },
-  "poDashNewBody": "Pick products, review, submit — it goes to the company for approval.",
-  "poDashGlanceTitle": "This month at a glance",
-  "poDashAverage": "Average order",
-  "poDashLargest": "Largest order",
-  "poDashReceived": "Orders received",
-  "poDashAttentionTitle": "Needs your attention",
-  "poDashAttentionClear": "All clear — nothing waiting on you.",
-  "poDashAttentionCount": "{count} orders waiting on you",
-  "@poDashAttentionCount": {
-    "placeholders": {
-      "count": {
-        "type": "Object"
-      }
-    }
-  },
-  "poDashToReceive": "Approved — confirm when the goods arrive",
-  "poDashRejectedSeeWhy": "Rejected — see why",
   "tabProfile": "Profile",
-  "profileOrdersPlaced": "Orders placed",
   "profileAccountTitle": "Account",
   "profileUserId": "User ID",
   "profileAppTitle": "App",
   "profileVersion": "Version",
-  "profileServer": "Server",
-  "splashTagline": "Sales, orders and approvals",
   "drawerSalesOrder": "Sales order",
   "salesNewTitle": "New sales order",
   "salesNewHint": "Create an order for a customer",
@@ -631,12 +391,10 @@
       }
     }
   },
-  "salesOverLimitShort": "Over limit",
   "salesOverLimit": "Balance is over the credit limit.",
   "salesBalance": "Balance",
   "salesCreditLimit": "Credit limit",
   "salesCustomer": "Customer",
-  "salesChange": "Change",
   "salesOrderInfo": "Order info",
   "salesChannel": "Sales channel",
   "salesType": "Type",
@@ -954,5 +712,6 @@
         "type": "Object"
       }
     }
-  }
+  },
+  "salesOverLimitShort": "Over limit"
 }
