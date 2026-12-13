@@ -1198,4 +1198,103 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get salesOverLimitShort => 'Over limit';
+
+  @override
+  String get passwordForgotTitle => 'Forgot password';
+
+  @override
+  String get passwordForgotBody => 'Enter your employee ID. We\'ll send a code to the phone or email on your account.';
+
+  @override
+  String get passwordSendCode => 'Send code';
+
+  @override
+  String get passwordStepId => 'Your ID';
+
+  @override
+  String get passwordStepCode => 'Code';
+
+  @override
+  String get passwordStepDone => 'Done';
+
+  @override
+  String passwordCodeSentTo(Object destination) {
+    return 'We sent a code to $destination. Enter it with your new password.';
+  }
+
+  @override
+  String get passwordCodeSentGeneric =>
+      'We sent a code to the phone or email on your account. Enter it with your new password.';
+
+  @override
+  String get passwordCodeLabel => 'Code';
+
+  @override
+  String passwordCodeRequired(Object length) {
+    return 'Enter the $length-digit code.';
+  }
+
+  @override
+  String get passwordResendCode => 'Resend code';
+
+  @override
+  String passwordResendIn(Object seconds) {
+    return 'Resend in ${seconds}s';
+  }
+
+  @override
+  String get passwordUseAnotherId => 'Use another ID';
+
+  @override
+  String get passwordNewLabel => 'New password';
+
+  @override
+  String get passwordNewRequired => 'Enter a new password';
+
+  @override
+  String get passwordConfirmLabel => 'Confirm new password';
+
+  @override
+  String get passwordMismatch => 'The passwords don\'t match';
+
+  @override
+  String passwordRules(Object min) {
+    return 'At least $min characters, with a letter and a number';
+  }
+
+  @override
+  String get passwordResetButton => 'Reset password';
+
+  @override
+  String get passwordResetDoneTitle => 'Password reset';
+
+  @override
+  String get passwordResetDoneBody => 'Sign in with your new password.';
+
+  @override
+  String get passwordBackToSignIn => 'Back to sign in';
+
+  @override
+  String get passwordChangeTitle => 'Change password';
+
+  @override
+  String get passwordChangeHint => 'Set a new password for your account';
+
+  @override
+  String get passwordChangeBody => 'Enter your current password, then the new one.';
+
+  @override
+  String get passwordCurrentLabel => 'Current password';
+
+  @override
+  String get passwordCurrentRequired => 'Enter your current password';
+
+  @override
+  String get passwordSameAsCurrent => 'The new password must be different';
+
+  @override
+  String get passwordChangeButton => 'Change password';
+
+  @override
+  String get passwordChanged => 'Password changed';
 }

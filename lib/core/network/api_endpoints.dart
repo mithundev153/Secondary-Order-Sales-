@@ -10,6 +10,7 @@ class ApiEndpoints {
   static const refreshToken = '/api/v1/auth/refresh-token';
   static const forgotPassword = '/api/v1/auth/forgot-password';
   static const verifyForgotPasswordOtp = '/api/v1/auth/forgot-password/verify';
+  static const changePassword = '/api/v1/auth/change-password';
   static const logout = '/api/v1/auth/logout';
 
   /// Dashboard

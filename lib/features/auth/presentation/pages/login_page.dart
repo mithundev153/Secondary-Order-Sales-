@@ -8,6 +8,7 @@ import 'package:gbserp/core/error/error_text.dart';
 import 'package:gbserp/core/local/local_storage.dart';
 import 'package:gbserp/core/local/local_storage_key.dart';
 import 'package:gbserp/core/presentation/smart/smart.dart';
+import 'package:gbserp/core/routes/app_routes.dart';
 import 'package:gbserp/core/theme/app_colors.dart';
 import 'package:gbserp/core/utils/ui_spacing.dart';
 import 'package:gbserp/features/auth/presentation/bloc/auth_bloc.dart';
@@ -196,7 +197,9 @@ class _LoginPageState extends State<LoginPage> {
                 child: SmartButton.ghost(
                   label: l.loginForgotPassword,
                   size: SmartButtonSize.sm,
-                  onPressed: loading ? null : () => SmartToast.info(context, l.needHelpContactManager),
+                  onPressed: loading
+                      ? null
+                      : () => Navigator.of(context).pushNamed(AppRoutes.forgotPassword, arguments: _username.text.trim()),
                 ),
               ),
             ],

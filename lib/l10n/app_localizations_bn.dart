@@ -1198,4 +1198,103 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get salesOverLimitShort => 'লিমিট পার';
+
+  @override
+  String get passwordForgotTitle => 'পাসওয়ার্ড ভুলে গেছেন';
+
+  @override
+  String get passwordForgotBody => 'আপনার কর্মী আইডি দিন। অ্যাকাউন্টের ফোন বা ইমেইলে একটি কোড পাঠানো হবে।';
+
+  @override
+  String get passwordSendCode => 'কোড পাঠান';
+
+  @override
+  String get passwordStepId => 'আইডি';
+
+  @override
+  String get passwordStepCode => 'কোড';
+
+  @override
+  String get passwordStepDone => 'সম্পন্ন';
+
+  @override
+  String passwordCodeSentTo(Object destination) {
+    return '$destination-এ একটি কোড পাঠানো হয়েছে। কোড আর নতুন পাসওয়ার্ড দিন।';
+  }
+
+  @override
+  String get passwordCodeSentGeneric =>
+      'অ্যাকাউন্টের ফোন বা ইমেইলে একটি কোড পাঠানো হয়েছে। কোড আর নতুন পাসওয়ার্ড দিন।';
+
+  @override
+  String get passwordCodeLabel => 'কোড';
+
+  @override
+  String passwordCodeRequired(Object length) {
+    return '$length সংখ্যার কোড দিন।';
+  }
+
+  @override
+  String get passwordResendCode => 'আবার কোড পাঠান';
+
+  @override
+  String passwordResendIn(Object seconds) {
+    return '$seconds সেকেন্ড পর আবার পাঠান';
+  }
+
+  @override
+  String get passwordUseAnotherId => 'অন্য আইডি দিন';
+
+  @override
+  String get passwordNewLabel => 'নতুন পাসওয়ার্ড';
+
+  @override
+  String get passwordNewRequired => 'নতুন পাসওয়ার্ড দিন';
+
+  @override
+  String get passwordConfirmLabel => 'নতুন পাসওয়ার্ড আবার দিন';
+
+  @override
+  String get passwordMismatch => 'দুটি পাসওয়ার্ড মিলছে না';
+
+  @override
+  String passwordRules(Object min) {
+    return 'কমপক্ষে $min অক্ষর, একটি অক্ষর আর একটি সংখ্যাসহ';
+  }
+
+  @override
+  String get passwordResetButton => 'পাসওয়ার্ড রিসেট করুন';
+
+  @override
+  String get passwordResetDoneTitle => 'পাসওয়ার্ড রিসেট হয়েছে';
+
+  @override
+  String get passwordResetDoneBody => 'নতুন পাসওয়ার্ড দিয়ে সাইন ইন করুন।';
+
+  @override
+  String get passwordBackToSignIn => 'সাইন ইনে ফিরুন';
+
+  @override
+  String get passwordChangeTitle => 'পাসওয়ার্ড বদলান';
+
+  @override
+  String get passwordChangeHint => 'অ্যাকাউন্টের জন্য নতুন পাসওয়ার্ড দিন';
+
+  @override
+  String get passwordChangeBody => 'বর্তমান পাসওয়ার্ড দিন, তারপর নতুনটি।';
+
+  @override
+  String get passwordCurrentLabel => 'বর্তমান পাসওয়ার্ড';
+
+  @override
+  String get passwordCurrentRequired => 'বর্তমান পাসওয়ার্ড দিন';
+
+  @override
+  String get passwordSameAsCurrent => 'নতুন পাসওয়ার্ড আগেরটা থেকে আলাদা হতে হবে';
+
+  @override
+  String get passwordChangeButton => 'পাসওয়ার্ড বদলান';
+
+  @override
+  String get passwordChanged => 'পাসওয়ার্ড বদলানো হয়েছে';
 }

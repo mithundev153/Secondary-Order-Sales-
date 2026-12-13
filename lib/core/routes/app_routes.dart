@@ -16,12 +16,17 @@ class AppRoutes {
   static const String syncCenter = '/syncCenter';
 
   /// Sales order: customer → order form (arguments: the Customer) → review (pushed with the form's
+  /// cubit) → confirmed (arguments: the SalesOrder); my orders; one order (arguments: its id).
   static const String salesOrderForm = '/salesOrderForm';
   static const String salesOrderReview = '/salesOrderReview';
   static const String salesOrderConfirm = '/salesOrderConfirm';
   static const String salesOrders = '/salesOrders';
 
-  /// The notifications list;
+  /// Forgot password (from sign-in; its argument is the ID typed there) and change password.
+  static const String forgotPassword = '/forgotPassword';
+  static const String changePassword = '/changePassword';
+
+  /// The notifications list; its argument is the dashboard's NotificationsCubit.
   static const String notifications = '/notifications';
   static const String salesOrderDetail = '/salesOrderDetail';
 }

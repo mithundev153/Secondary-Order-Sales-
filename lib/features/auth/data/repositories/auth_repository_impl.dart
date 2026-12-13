@@ -9,6 +9,7 @@ import 'package:gbserp/core/offline/offline_account.dart';
 import 'package:gbserp/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:gbserp/features/auth/data/models/auth_user_model.dart';
 import 'package:gbserp/features/auth/domain/entities/auth_user.dart';
+import 'package:gbserp/features/auth/domain/entities/password_reset_challenge.dart';
 import 'package:gbserp/features/auth/domain/repositories/auth_repository.dart';
 
 /// Sign-in on the server only. The session (tokens and user) is kept on the phone so the app opens
@@ -62,4 +63,25 @@ class AuthRepositoryImpl implements AuthRepository {
     await localStorage.deleteData(LocalStorageKey.authUser);
     await offlineAccount?.clear();
   }
+
+  @override
+  Future<Either<Failure, PasswordResetChallenge>> requestPasswordReset({required String username}) =>
+      guard(() => remoteDataSource.requestPasswordReset(username: username));
+
+  @override
+  Future<Either<Failure, Unit>> resetPassword({
+    required String challengeId,
+    required String code,
+    required String newPassword,
+  }) => guard(() async {
+    await remoteDataSource.resetPassword(challengeId: challengeId, code: code, newPassword: newPassword);
+    return unit;
+  });
+
+  @override
+  Future<Either<Failure, Unit>> changePassword({required String currentPassword, required String newPassword}) =>
+      guard(() async {
+        await remoteDataSource.changePassword(currentPassword: currentPassword, newPassword: newPassword);
+        return unit;
+      });
 }

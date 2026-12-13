@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gbserp/core/offline/presentation/pages/sync_center_page.dart';
 import 'package:gbserp/core/routes/app_routes.dart';
+import 'package:gbserp/features/auth/presentation/pages/change_password_page.dart';
+import 'package:gbserp/features/auth/presentation/pages/forgot_password_page.dart';
 import 'package:gbserp/features/auth/presentation/pages/login_page.dart';
 import 'package:gbserp/features/splash/presentation/pages/splash_page.dart';
 import 'package:gbserp/features/dashboard/presentation/pages/dashboard_page.dart';
@@ -24,6 +26,8 @@ class AppPages {
     final page = switch (settings.name) {
       AppRoutes.splash => const SplashPage(),
       AppRoutes.signIn => const LoginPage(),
+      AppRoutes.forgotPassword => ForgotPasswordPage(username: settings.arguments is String ? settings.arguments! as String : ''),
+      AppRoutes.changePassword => const ChangePasswordPage(),
       AppRoutes.dashboard => const DashboardPage(),
       AppRoutes.uiKit => const UiKitPage(),
       AppRoutes.syncCenter => const SyncCenterPage(),

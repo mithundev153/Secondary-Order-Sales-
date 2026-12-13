@@ -126,6 +126,14 @@ class _ProfileTabState extends State<ProfileTab> {
                       divider: true,
                     ),
                     SmartListTile(
+                      icon: Icons.lock_reset_rounded,
+                      tone: SmartTone.brand,
+                      title: l.passwordChangeTitle,
+                      subtitle: l.passwordChangeHint,
+                      onTap: () => Navigator.of(context).pushNamed(AppRoutes.changePassword),
+                      divider: true,
+                    ),
+                    SmartListTile(
                       icon: Icons.cloud_sync_outlined,
                       tone: sync.failed > 0
                           ? SmartTone.danger

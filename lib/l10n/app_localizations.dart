@@ -2233,6 +2233,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Over limit'**
   String get salesOverLimitShort;
+
+  /// No description provided for @passwordForgotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password'**
+  String get passwordForgotTitle;
+
+  /// No description provided for @passwordForgotBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your employee ID. We\'ll send a code to the phone or email on your account.'**
+  String get passwordForgotBody;
+
+  /// No description provided for @passwordSendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get passwordSendCode;
+
+  /// No description provided for @passwordStepId.
+  ///
+  /// In en, this message translates to:
+  /// **'Your ID'**
+  String get passwordStepId;
+
+  /// No description provided for @passwordStepCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get passwordStepCode;
+
+  /// No description provided for @passwordStepDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get passwordStepDone;
+
+  /// No description provided for @passwordCodeSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a code to {destination}. Enter it with your new password.'**
+  String passwordCodeSentTo(Object destination);
+
+  /// No description provided for @passwordCodeSentGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a code to the phone or email on your account. Enter it with your new password.'**
+  String get passwordCodeSentGeneric;
+
+  /// No description provided for @passwordCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get passwordCodeLabel;
+
+  /// No description provided for @passwordCodeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the {length}-digit code.'**
+  String passwordCodeRequired(Object length);
+
+  /// No description provided for @passwordResendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code'**
+  String get passwordResendCode;
+
+  /// No description provided for @passwordResendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend in {seconds}s'**
+  String passwordResendIn(Object seconds);
+
+  /// No description provided for @passwordUseAnotherId.
+  ///
+  /// In en, this message translates to:
+  /// **'Use another ID'**
+  String get passwordUseAnotherId;
+
+  /// No description provided for @passwordNewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get passwordNewLabel;
+
+  /// No description provided for @passwordNewRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a new password'**
+  String get passwordNewRequired;
+
+  /// No description provided for @passwordConfirmLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm new password'**
+  String get passwordConfirmLabel;
+
+  /// No description provided for @passwordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The passwords don\'t match'**
+  String get passwordMismatch;
+
+  /// No description provided for @passwordRules.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {min} characters, with a letter and a number'**
+  String passwordRules(Object min);
+
+  /// No description provided for @passwordResetButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get passwordResetButton;
+
+  /// No description provided for @passwordResetDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset'**
+  String get passwordResetDoneTitle;
+
+  /// No description provided for @passwordResetDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your new password.'**
+  String get passwordResetDoneBody;
+
+  /// No description provided for @passwordBackToSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get passwordBackToSignIn;
+
+  /// No description provided for @passwordChangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get passwordChangeTitle;
+
+  /// No description provided for @passwordChangeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a new password for your account'**
+  String get passwordChangeHint;
+
+  /// No description provided for @passwordChangeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current password, then the new one.'**
+  String get passwordChangeBody;
+
+  /// No description provided for @passwordCurrentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get passwordCurrentLabel;
+
+  /// No description provided for @passwordCurrentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current password'**
+  String get passwordCurrentRequired;
+
+  /// No description provided for @passwordSameAsCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'The new password must be different'**
+  String get passwordSameAsCurrent;
+
+  /// No description provided for @passwordChangeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get passwordChangeButton;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed'**
+  String get passwordChanged;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -32,9 +32,12 @@ import 'package:gbserp/features/auth/data/repositories/auth_repository_impl.dart
 import 'package:gbserp/features/auth/domain/repositories/auth_repository.dart';
 import 'package:gbserp/features/auth/domain/usecases/get_signed_in_user_usecase.dart';
 import 'package:gbserp/features/auth/domain/usecases/logout_usecase.dart';
+import 'package:gbserp/features/auth/domain/usecases/password_usecases.dart';
 import 'package:gbserp/features/auth/domain/usecases/sign_in_usecase.dart';
 import 'package:gbserp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:gbserp/features/auth/presentation/bloc/auth_event.dart';
+import 'package:gbserp/features/auth/presentation/cubit/change_password_cubit.dart';
+import 'package:gbserp/features/auth/presentation/cubit/forgot_password_cubit.dart';
 import 'package:gbserp/features/dashboard/data/datasources/dashboard_remote_data_source.dart';
 import 'package:gbserp/features/dashboard/data/repositories/dashboard_repository_impl.dart';
 import 'package:gbserp/features/dashboard/domain/repositories/dashboard_repository.dart';
@@ -174,6 +177,11 @@ Future<void> init(Box box) async {
   sl.registerLazySingleton(() => SignInUseCase(sl()));
   sl.registerLazySingleton(() => GetSignedInUserUseCase(sl()));
   sl.registerLazySingleton(() => LogoutUseCase(sl()));
+  sl.registerLazySingleton(() => RequestPasswordResetUseCase(sl()));
+  sl.registerLazySingleton(() => ResetPasswordUseCase(sl()));
+  sl.registerLazySingleton(() => ChangePasswordUseCase(sl()));
+  sl.registerFactory(() => ForgotPasswordCubit(requestReset: sl(), reset: sl()));
+  sl.registerFactory(() => ChangePasswordCubit(sl()));
   sl.registerLazySingleton(() => AuthBloc(signInUseCase: sl(), getSignedInUserUseCase: sl(), logoutUseCase: sl()));
 
   ///! Features - Dashboard (its summary reads offline-first: the example to copy)
