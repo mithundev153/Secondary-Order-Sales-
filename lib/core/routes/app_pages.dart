@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:gbserp/core/offline/presentation/pages/sync_center_page.dart';
 import 'package:gbserp/core/routes/app_routes.dart';
 import 'package:gbserp/features/auth/presentation/pages/login_page.dart';
-import 'package:gbserp/features/auth/presentation/pages/splash_page.dart';
 import 'package:gbserp/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:gbserp/features/dashboard/presentation/pages/ui_kit_page.dart';
 import 'package:gbserp/features/sales_order/domain/entities/sales_order_entities.dart';
@@ -11,6 +10,7 @@ import 'package:gbserp/features/sales_order/presentation/pages/sales_order_confi
 import 'package:gbserp/features/sales_order/presentation/pages/sales_order_detail_page.dart';
 import 'package:gbserp/features/sales_order/presentation/pages/sales_order_form_page.dart';
 import 'package:gbserp/features/sales_order/presentation/pages/sales_orders_page.dart';
+import 'package:gbserp/features/splash/presentation/pages/splash_page.dart';
 // @generator:imports
 
 /// Builds the page for each [AppRoutes] name. Every route carries its name in its settings, which

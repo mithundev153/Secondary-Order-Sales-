@@ -108,15 +108,6 @@ class _DashboardViewState extends State<_DashboardView> {
             }
           },
         ),
-        // An offline sign-in just got its real session: fresh orders, and say so.
-        BlocListener<AuthBloc, AuthState>(
-          listenWhen: (previous, current) =>
-              previous is Authenticated && previous.offline && current is Authenticated && !current.offline,
-          listener: (context, _) {
-            context.read<SalesOrdersCubit>().load();
-            SmartToast.success(context, l.offlineSessionResumed);
-          },
-        ),
         // Back online: fresh orders.
         BlocListener<ConnectivityCubit, ConnectivityState>(
           listenWhen: (previous, current) => previous is ConnectivityOffline && current is ConnectivityOnline,

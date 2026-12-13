@@ -43,7 +43,7 @@ class _ProfileTabState extends State<ProfileTab> {
     final l = AppLocalizations.of(context)!;
     final text = Theme.of(context).textTheme;
     final user = auth.user;
-    final offline = context.watch<ConnectivityCubit>().state is ConnectivityOffline || auth.offline;
+    final offline = context.watch<ConnectivityCubit>().state is ConnectivityOffline;
     final sync = context.watch<SyncCubit>().state;
     final english = context.watch<LocaleCubit>().state.languageCode == 'en';
 

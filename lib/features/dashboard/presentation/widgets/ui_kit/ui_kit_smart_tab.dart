@@ -24,10 +24,9 @@ class _UiKitSmartTabState extends State<UiKitSmartTab> {
       padding: const EdgeInsets.fromLTRB(UISpace.paddingM, 0, UISpace.paddingM, UISpace.space10),
       children: [
         const UiKitSection('3D depth (Smart3D)'),
-        SwitchListTile.adaptive(
-          contentPadding: EdgeInsets.zero,
-          title: const Text('3D look'),
-          subtitle: const Text('Smart3D.enabled — off gives every smart widget a flat look'),
+        SmartSwitchTile(
+          title: '3D look',
+          subtitle: 'Smart3D.enabled — off gives every smart widget a flat look',
           value: Smart3D.enabled,
           onChanged: (on) => setState(() => Smart3D.enabled = on),
         ),

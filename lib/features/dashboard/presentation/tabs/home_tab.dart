@@ -24,7 +24,7 @@ class HomeTab extends StatelessWidget {
     if (auth is! Authenticated) return const SizedBox.shrink();
 
     // Signed in on the phone only counts as offline too: nothing comes from the server yet.
-    final offline = context.watch<ConnectivityCubit>().state is ConnectivityOffline || auth.offline;
+    final offline = context.watch<ConnectivityCubit>().state is ConnectivityOffline;
     final ordersCubit = context.read<SalesOrdersCubit>();
 
     return BlocBuilder<SalesOrdersCubit, SalesOrdersState>(

@@ -37,7 +37,7 @@ Future<void> main() async {
   await di.sl<NetworkIpService>().init();
   unawaited(di.sl<PublicIpService>().init());
   unawaited(di.sl<SyncEngine>().start());
-  di.sl<SocketSession>().bind(di.sl<AuthBloc>().stream.map((state) => state is Authenticated && !state.offline));
+  di.sl<SocketSession>().bind(di.sl<AuthBloc>().stream.map((state) => state is Authenticated));
   runApp(const App());
 }
 

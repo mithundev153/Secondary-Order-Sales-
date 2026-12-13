@@ -27,13 +27,11 @@ import 'package:gbserp/core/offline/sync/sync_sender.dart';
 import 'package:gbserp/core/socket/socket_client.dart';
 import 'package:gbserp/core/socket/socket_cubit.dart';
 import 'package:gbserp/core/socket/socket_session.dart';
-import 'package:gbserp/features/auth/data/datasources/auth_offline_data_source.dart';
 import 'package:gbserp/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:gbserp/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:gbserp/features/auth/domain/repositories/auth_repository.dart';
 import 'package:gbserp/features/auth/domain/usecases/get_signed_in_user_usecase.dart';
 import 'package:gbserp/features/auth/domain/usecases/logout_usecase.dart';
-import 'package:gbserp/features/auth/domain/usecases/offline_session_usecase.dart';
 import 'package:gbserp/features/auth/domain/usecases/sign_in_usecase.dart';
 import 'package:gbserp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:gbserp/features/auth/presentation/bloc/auth_event.dart';
@@ -162,7 +160,6 @@ Future<void> init(Box box) async {
 
   ///! Features - Auth
   sl.registerLazySingleton<AuthRemoteDataSource>(() => AuthRemoteDataSourceImpl(apiClient: sl()));
-  sl.registerLazySingleton<AuthOfflineDataSource>(() => AuthOfflineDataSourceImpl());
   sl.registerLazySingleton<AuthRepository>(
     () => AuthRepositoryImpl(
       remoteDataSource: sl(),
@@ -170,22 +167,12 @@ Future<void> init(Box box) async {
       tokenStore: sl(),
       authSession: sl(),
       offlineAccount: sl(),
-      offlineDataSource: sl(),
     ),
   );
   sl.registerLazySingleton(() => SignInUseCase(sl()));
   sl.registerLazySingleton(() => GetSignedInUserUseCase(sl()));
   sl.registerLazySingleton(() => LogoutUseCase(sl()));
-  sl.registerLazySingleton(() => OfflineSessionUseCase(sl()));
-  sl.registerLazySingleton(
-    () => AuthBloc(
-      signInUseCase: sl(),
-      getSignedInUserUseCase: sl(),
-      logoutUseCase: sl(),
-      offlineSessionUseCase: sl(),
-      reconnects: sl<ReconnectSignal>().stream,
-    ),
-  );
+  sl.registerLazySingleton(() => AuthBloc(signInUseCase: sl(), getSignedInUserUseCase: sl(), logoutUseCase: sl()));
 
   ///! Features - Dashboard (its summary reads offline-first: the example to copy)
   sl.registerLazySingleton<DashboardRemoteDataSource>(() => DashboardRemoteDataSourceImpl(apiClient: sl()));

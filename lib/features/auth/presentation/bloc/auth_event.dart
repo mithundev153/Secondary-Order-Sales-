@@ -31,8 +31,3 @@ class LogoutRequested extends AuthEvent {
 class AuthSessionExpired extends AuthEvent {
   const AuthSessionExpired();
 }
-
-/// The server may be reachable again: an offline session tries to become a real one.
-class AuthReconnected extends AuthEvent {
-  const AuthReconnected();
-}
