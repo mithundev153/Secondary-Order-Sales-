@@ -99,11 +99,17 @@ class SalesOrdersState extends Equatable {
 
 /// My sales orders from the server, a page at a time, with the filters (status, date range) and the
 /// search — all applied by the server. Shared by the main screen's tabs.
+///
+/// [pendingOrders] counts the orders waiting on the phone: when one is kept offline, or the sync
+/// engine sends one, the list reloads by itself.
 class SalesOrdersCubit extends Cubit<SalesOrdersState> {
-  SalesOrdersCubit(this._repository) : super(const SalesOrdersState());
+  SalesOrdersCubit(this._repository, {Stream<int>? pendingOrders}) : super(const SalesOrdersState()) {
+    _pendingSub = pendingOrders?.distinct().skip(1).listen((_) => load());
+  }
 
   final SalesOrderRepository _repository;
   Timer? _searchDelay;
+  StreamSubscription<int>? _pendingSub;
 
   /// Bumped by every new first-page load, so an older answer arriving late is dropped.
   int _request = 0;
@@ -166,6 +172,7 @@ class SalesOrdersCubit extends Cubit<SalesOrdersState> {
   @override
   Future<void> close() {
     _searchDelay?.cancel();
+    _pendingSub?.cancel();
     return super.close();
   }
 }

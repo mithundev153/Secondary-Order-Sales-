@@ -1,8 +1,12 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:developer' as developer;
 
 import 'package:dio/dio.dart';
 import 'package:gbserp/core/error/failures.dart';
 import 'package:gbserp/core/network/environment.dart';
+import 'package:gbserp/core/network/network_status.dart';
+import 'package:gbserp/core/offline/cache/cache_store.dart';
 import 'package:gbserp/env.dart';
 
 /// Odoo 19's External JSON-2 API: `POST /json/2/<model>/<method>` with a JSON body of the method's
@@ -17,9 +21,21 @@ import 'package:gbserp/env.dart';
 /// ```
 ///
 /// (or `--dart-define-from-file=odoo.json`, with odoo.json kept out of git).
+///
+/// **Offline:** every read (`search_read`, `read`, `fields_get`…) is saved on the phone. When the
+/// phone is offline, or the server can't be reached, the same read is answered from what was
+/// saved, so lists, details, the order form's choices and the dashboard still open.
 class OdooClient {
-  OdooClient({Dio? dio, String? baseUrl, String? apiKey, String? database})
-    : _apiKey = apiKey ?? Env.odooApiKey,
+  OdooClient({
+    Dio? dio,
+    String? baseUrl,
+    String? apiKey,
+    String? database,
+    CacheStore? cache,
+    NetworkStatus? networkStatus,
+  }) : _apiKey = apiKey ?? Env.odooApiKey,
+       _cache = cache,
+       _network = networkStatus,
       _database = database ?? Env.odooDb,
       _dio =
           dio ??
@@ -37,6 +53,24 @@ class OdooClient {
   final Dio _dio;
   final String _apiKey;
   final String _database;
+  final CacheStore? _cache;
+  final NetworkStatus? _network;
+
+  /// The methods that only read: their answers are kept for offline.
+  static const _reads = {
+    'search_read',
+    'read',
+    'fields_get',
+    'search_count',
+    'name_search',
+    'get_views',
+    'default_get',
+    'has_group',
+  };
+
+  /// Whether [error] means the server was never reached (offline, timeout) — the moment to keep a
+  /// change on the phone instead.
+  static bool isUnreachable(Object error) => error is OdooException && error.transportToken != null;
 
   /// Whether a key was given at build time; without one the app runs on sample data.
   bool get isConfigured => _apiKey.isNotEmpty;
@@ -57,6 +91,15 @@ class OdooClient {
         message: 'Odoo is not configured. Run the app with --dart-define-from-file=odoo.json',
       );
     }
+    final cacheKey = _cache != null && _reads.contains(method)
+        ? 'odoo:$_database:$model.$method:${jsonEncode({'ids': ids, ...params})}'
+        : null;
+
+    // Offline: answer a read from the phone straight away instead of waiting out a timeout.
+    if (cacheKey != null && _network != null && !await _network.isOnline()) {
+      return _fromCache(cacheKey, const OdooException(status: 0, transportToken: 'errorOnConnectivity'));
+    }
+
     final Response<dynamic> response;
     try {
       response = await _dio.post<dynamic>(
@@ -76,16 +119,30 @@ class OdooClient {
         ),
       );
     } on DioException catch (e) {
-      throw OdooException.transport(e);
+      final error = OdooException.transport(e);
+      if (cacheKey != null) return _fromCache(cacheKey, error);
+      throw error;
     }
 
     final status = response.statusCode ?? 0;
-    if (status >= 200 && status < 300) return response.data;
+    if (status >= 200 && status < 300) {
+      if (cacheKey != null) unawaited(_cache!.write(cacheKey, response.data).catchError((_) {}));
+      return response.data;
+    }
 
     final body = response.data;
     final message = body is Map ? (body['message'] ?? body['name'] ?? '').toString() : '';
     developer.log('Odoo $model.$method → $status $message', name: 'odoo');
     throw OdooException(status: status, name: body is Map ? '${body['name'] ?? ''}' : '', message: message);
+  }
+
+  /// The saved answer for [key]; else [error] (offline with nothing saved yet).
+  Future<dynamic> _fromCache(String key, OdooException error) async {
+    final saved = await _cache?.read(key);
+    if (saved != null) return saved.data;
+    throw error.transportToken == 'errorOnConnectivity'
+        ? const OdooException(status: 0, transportToken: 'errorOfflineNoData')
+        : error;
   }
 
   // --- Shorthands ---------------------------------------------------------------------------

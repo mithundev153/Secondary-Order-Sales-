@@ -1,8 +1,14 @@
+import 'dart:convert';
 import 'dart:developer' as developer;
 
 import 'package:dartz/dartz.dart';
 import 'package:gbserp/core/error/failures.dart';
+import 'package:gbserp/core/network/network_status.dart';
 import 'package:gbserp/core/odoo/odoo_client.dart';
+import 'package:gbserp/core/offline/sync/local_id.dart';
+import 'package:gbserp/core/offline/sync/sync_engine.dart';
+import 'package:gbserp/core/offline/sync/sync_queue.dart';
+import 'package:gbserp/core/offline/sync/sync_sender.dart';
 import 'package:gbserp/features/sales_order/data/odoo/sale_order_schema.dart';
 import 'package:gbserp/features/sales_order/domain/entities/sales_order_entities.dart';
 import 'package:gbserp/features/sales_order/domain/repositories/sales_order_repository.dart';
@@ -16,13 +22,31 @@ import 'package:gbserp/features/sales_order/domain/repositories/sales_order_repo
 ///   by [SaleOrderSchema]; what this server doesn't have is left out.
 /// * A new order is created as a draft with the signed-in user as salesperson. "Submit for
 ///   approval" calls the order form's own approval button (found in its view), or `action_confirm`.
+/// * **Offline:** reads come from what [OdooClient] saved. A new order made while the server can't
+///   be reached is kept in the sync queue ([SyncQueue]) and shown at the top of the list as "Saved
+///   on phone"; the sync engine sends it ([pushQueued]) as soon as the server answers again.
 class SalesOrderRepositoryOdoo implements SalesOrderRepository {
-  SalesOrderRepositoryOdoo({required OdooClient client, required Future<int?> Function() currentUserId})
-    : _odoo = client,
-      _uid = currentUserId;
+  SalesOrderRepositoryOdoo({
+    required OdooClient client,
+    required Future<int?> Function() currentUserId,
+    SyncQueue? queue,
+    SyncEngine? engine,
+    NetworkStatus? networkStatus,
+  }) : _odoo = client,
+       _uid = currentUserId,
+       _queue = queue,
+       _engine = engine,
+       _network = networkStatus;
 
   final OdooClient _odoo;
   final Future<int?> Function() _uid;
+  final SyncQueue? _queue;
+  final SyncEngine? _engine;
+  final NetworkStatus? _network;
+
+  /// The sync queue's entity and endpoint for an order made offline.
+  static const syncEntity = 'sale.order';
+  static const syncEndpoint = 'odoo:sale.order/save';
 
   SaleOrderSchema? _schema;
   final Map<String, Map<String, Map<String, dynamic>>> _fieldsByModel = {};
@@ -233,8 +257,27 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
 
   // --- Customers and products -----------------------------------------------------------------
 
+  /// Offline, a search the phone hasn't seen yet looks through the customers / products it saved
+  /// for the empty search instead.
   @override
-  Future<Either<Failure, List<Customer>>> getCustomers({String search = ''}) => _guard('customers', () async {
+  Future<Either<Failure, List<Customer>>> getCustomers({String search = ''}) async {
+    final result = await _customersFrom(search);
+    final q = search.trim().toLowerCase();
+    if (q.isEmpty || result.isRight() || result.fold((f) => f is! NetworkFailure, (_) => true)) return result;
+    final saved = await _customersFrom('');
+    return saved.map((all) => [for (final c in all) if ('${c.name} ${c.code}'.toLowerCase().contains(q)) c]);
+  }
+
+  @override
+  Future<Either<Failure, List<Product>>> getProducts({String search = ''}) async {
+    final result = await _productsFrom(search);
+    final q = search.trim().toLowerCase();
+    if (q.isEmpty || result.isRight() || result.fold((f) => f is! NetworkFailure, (_) => true)) return result;
+    final saved = await _productsFrom('');
+    return saved.map((all) => [for (final p in all) if ('${p.name} ${p.code}'.toLowerCase().contains(q)) p]);
+  }
+
+  Future<Either<Failure, List<Customer>>> _customersFrom(String search) => _guard('customers', () async {
     final partnerFields = await _fields('res.partner');
     final customerTypeField = partnerFields.entries
         .where((e) => '${e.value['string']}'.toLowerCase().replaceAll(' ', '') == 'customertype')
@@ -314,8 +357,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
     ];
   });
 
-  @override
-  Future<Either<Failure, List<Product>>> getProducts({String search = ''}) => _guard('products', () async {
+  Future<Either<Failure, List<Product>>> _productsFrom(String search) => _guard('products', () async {
     final query = search.trim();
     final rows = await _odoo.searchRead(
       'product.product',
@@ -413,12 +455,137 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
       ],
     };
 
-    await _fillFromChannel(schema, values);
-    await _logMissing(schema, values);
-    final id = await _odoo.create('sale.order', values);
-    if (submit) await _submit(id);
-    return (await _orderDetail(id)).order;
+    // Online: straight to Odoo. Offline (or the server out of reach): kept on the phone. Both
+    // carry the same tag, so an answer lost on the way can't end in two orders.
+    final localId = LocalId.create();
+    if (_queue == null || await _network?.isOnline() != false) {
+      try {
+        final id = await _pushOrder(values, submit: submit, tag: 'APP-$localId', queued: false);
+        return (await _orderDetail(id)).order;
+      } on OdooException catch (e) {
+        if (_queue == null || !OdooClient.isUnreachable(e)) rethrow;
+      }
+    }
+    return _keepOnPhone(localId, header, kept, values, submit: submit);
   });
+
+  /// Puts the order in the sync queue and answers with its "Saved on phone" row. What the list
+  /// shows for it travels in the body's `display`.
+  Future<SalesOrder> _keepOnPhone(
+    String localId,
+    OrderHeader header,
+    List<OrderLineDraft> lines,
+    Map<String, dynamic> values, {
+    required bool submit,
+  }) async {
+    final now = DateTime.now();
+    final total = lines.fold(0.0, (sum, line) => sum + line.qty * line.unitPrice);
+    final display = {
+      'customerCode': header.customer.code,
+      'customerName': header.customer.name,
+      'date': now.toIso8601String(),
+      'typeName': header.type?.name ?? '',
+      'lineCount': lines.length,
+      'totalQty': lines.fold(0.0, (sum, line) => sum + line.qty),
+      'total': total,
+      'currency': header.type == null ? 'BDT' : currencyOfType(header.type!.name),
+    };
+    await _queue!.add(
+      SyncRequest.create(
+        entity: syncEntity,
+        endpoint: syncEndpoint,
+        body: {'values': values, 'submit': submit, 'tag': 'APP-$localId', 'display': display},
+        localId: localId,
+        label: header.customer.name,
+      ),
+    );
+    _engine?.schedule();
+    developer.log('Order for ${header.customer.name} kept on the phone ($localId)', name: 'odoo');
+    return _phoneOrder(-now.millisecondsSinceEpoch ~/ 1000, display);
+  }
+
+  static SalesOrder _phoneOrder(int id, Map<dynamic, dynamic> d) => SalesOrder(
+    id: id,
+    number: '—',
+    customerCode: '${d['customerCode'] ?? ''}',
+    customerName: '${d['customerName'] ?? ''}',
+    date: DateTime.tryParse('${d['date']}') ?? DateTime.now(),
+    status: SalesOrderStatus.draft,
+    typeName: '${d['typeName'] ?? ''}',
+    lineCount: (d['lineCount'] as num?)?.toInt() ?? 0,
+    totalQty: (d['totalQty'] as num?)?.toDouble() ?? 0,
+    total: (d['total'] as num?)?.toDouble() ?? 0,
+    currency: '${d['currency'] ?? 'BDT'}',
+    savedOnPhone: true,
+  );
+
+  /// Orders still waiting in the sync queue, newest first, as "Saved on phone" rows.
+  Future<List<SalesOrder>> _ordersOnPhone() async {
+    final queue = _queue;
+    if (queue == null) return const [];
+    final tasks = await queue.watchEntity(syncEntity).first;
+    return [
+      for (final task in tasks.reversed)
+        if (task.body case final String json)
+          if (jsonDecode(json) case {'display': final Map<dynamic, dynamic> display}) _phoneOrder(-task.id, display),
+    ];
+  }
+
+  /// Creates the order on Odoo (after the server-side fills: functional unit, sales process…) and
+  /// submits it when asked. [tag] goes in the order's `origin`, so a send repeated after a lost
+  /// answer, or after the app was closed half-way, finds the order instead of making a second one.
+  /// A [queued] order whose submit is refused stays a draft (the user submits it later); a direct
+  /// one reports the refusal.
+  Future<int> _pushOrder(Map<String, dynamic> values, {required bool submit, required String tag, bool queued = true}) async {
+    final schema = await _loadSchema();
+    final order = Map<String, dynamic>.from(values);
+    if (schema.hasOrder('origin')) {
+      final known = await _odoo.searchRead(
+        'sale.order',
+        domain: [
+          ['origin', '=', tag],
+        ],
+        fields: const ['id'],
+        limit: 1,
+      );
+      if (known.isNotEmpty) return known.first['id'] as int;
+      order['origin'] = tag;
+    }
+    await _fillFromChannel(schema, order);
+    await _logMissing(schema, order);
+    final id = await _odoo.create('sale.order', order);
+    if (submit) {
+      try {
+        await _submit(id);
+      } on OdooException catch (e) {
+        // From the queue the order itself is in: it stays a draft for the user to submit.
+        if (!queued) rethrow;
+        developer.log('Queued order $id saved; submit refused: $e', name: 'odoo');
+      }
+    }
+    return id;
+  }
+
+  /// The sync engine's handler for [syncEndpoint]: sends one order kept on the phone.
+  Future<SyncOutcome> pushQueued(Object? body, String operationId) async {
+    if (body is! Map || body['values'] is! Map) return const SyncRejected('syncRejected');
+    try {
+      final id = await _pushOrder(
+        Map<String, dynamic>.from(body['values'] as Map),
+        submit: body['submit'] == true,
+        tag: '${body['tag'] ?? 'APP-$operationId'}',
+      );
+      developer.log('Queued order sent: sale.order $id', name: 'odoo');
+      return SyncDone('$id');
+    } on OdooException catch (e) {
+      if (e.transportToken case final token?) {
+        return SyncRetryLater(token, offline: token == 'errorOnConnectivity' || token == 'errorOfflineNoData');
+      }
+      if (e.status == 401) return const SyncSignedOut();
+      if (e.status == 0 || e.status >= 500) return SyncRetryLater(e.message.isEmpty ? 'dioInternalServerError' : e.message);
+      return SyncRejected(e.message.isEmpty ? 'syncRejected' : e.message);
+    }
+  }
 
   Map<String, dynamic> _customOrderValues(SaleOrderSchema schema, OrderHeader h) {
     final values = <String, dynamic>{};
@@ -942,9 +1109,22 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
       order: 'date_order desc, id desc',
     );
     final total = await _odoo.call('sale.order', 'search_count', params: {'domain': domain});
+
+    // Orders made offline and not sent yet, on top of the first page — when the filters let a
+    // draft through.
+    final onPhone = offset > 0 || (query.status != null && query.status != SalesOrderStatus.draft)
+        ? const <SalesOrder>[]
+        : [
+            for (final o in await _ordersOnPhone())
+              if ((query.from == null || !o.date.isBefore(query.from!)) &&
+                  (query.to == null || o.date.isBefore(DateTime(query.to!.year, query.to!.month, query.to!.day + 1))) &&
+                  (search.isEmpty ||
+                      '${o.customerName} ${o.customerCode}'.toLowerCase().contains(search.toLowerCase())))
+                o,
+          ];
     return SalesOrderPage(
-      orders: [for (final row in rows) _orderFrom(schema, row)],
-      total: total is int ? total : offset + rows.length,
+      orders: [...onPhone, for (final row in rows) _orderFrom(schema, row)],
+      total: (total is int ? total : offset + rows.length) + onPhone.length,
     );
   });
 

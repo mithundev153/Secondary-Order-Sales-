@@ -39,10 +39,19 @@ class SyncRejected extends SyncOutcome {
 
 /// Sends one queued change through the app's [ApiClient] — so it carries the same token, refresh,
 /// device headers and logging as every other request — and sorts the answer into a [SyncOutcome].
+/// Sends a queued change some other way than the REST API — e.g. an Odoo order. Gets the change's
+/// body and operation id; answers like [SyncSender.send].
+typedef SyncHandler = Future<SyncOutcome> Function(Object? body, String operationId);
+
 class SyncSender {
   SyncSender(this._apiClient);
 
   final ApiClient _apiClient;
+  final _handlers = <String, SyncHandler>{};
+
+  /// Changes queued with [endpoint] go to [handler] instead of the REST API. Endpoints made up for
+  /// this start with a scheme of their own, e.g. `odoo:sale.order/save`.
+  void register(String endpoint, SyncHandler handler) => _handlers[endpoint] = handler;
 
   Future<SyncOutcome> send({
     required String method,
@@ -50,6 +59,13 @@ class SyncSender {
     required Object? body,
     required String operationId,
   }) async {
+    if (_handlers[endpoint] case final handler?) {
+      try {
+        return await handler(body, operationId);
+      } catch (e) {
+        return SyncRetryLater(e.toString());
+      }
+    }
     try {
       final response = await _apiClient.dio.request<dynamic>(
         endpoint,

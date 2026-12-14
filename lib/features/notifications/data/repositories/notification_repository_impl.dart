@@ -17,7 +17,9 @@ class NotificationRepositoryImpl implements NotificationRepository {
 
   @override
   Future<Either<Failure, List<AppNotification>>> getNotifications() async {
-    final result = await _salesOrders.getSalesSince(DateTime.now().subtract(const Duration(days: 30)));
+    // From the start of a day, so the same question is asked all day (and its answer kept offline).
+    final now = DateTime.now();
+    final result = await _salesOrders.getSalesSince(DateTime(now.year, now.month, now.day - 30));
     return result.map((orders) {
       final oldEnough = DateTime.now().subtract(const Duration(days: 3));
       AppNotification make(SalesOrder o, NotificationKind kind, DateTime at, {int count = 0}) {

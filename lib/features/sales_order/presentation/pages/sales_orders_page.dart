@@ -83,6 +83,11 @@ class SalesOrdersView extends StatefulWidget {
   });
 
   static Future<void> openOrder(BuildContext context, SalesOrdersCubit cubit, SalesOrder order) async {
+    // Not on the server yet: the Sync page shows it, with retry / discard.
+    if (order.savedOnPhone) {
+      await Navigator.of(context).pushNamed(AppRoutes.syncCenter);
+      return;
+    }
     final changed = await Navigator.of(context).pushNamed(AppRoutes.salesOrderDetail, arguments: order.id);
     if (changed == true) await cubit.load();
   }
