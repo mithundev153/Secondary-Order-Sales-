@@ -21,7 +21,15 @@ abstract class SalesOrderRepository {
     required bool submit,
   });
 
-  Future<Either<Failure, List<SalesOrder>>> getOrders();
+  /// One page of the signed-in salesperson's orders, newest first, filtered on the server.
+  Future<Either<Failure, SalesOrderPage>> getOrders({
+    SalesOrderQuery query = const SalesOrderQuery(),
+    int offset = 0,
+    int limit = SalesOrderPage.size,
+  });
+
+  /// Every order of the signed-in salesperson dated [from] on (no limit), for the dashboard.
+  Future<Either<Failure, List<SalesOrder>>> getSalesSince(DateTime from);
 
   Future<Either<Failure, SalesOrderDetail>> getOrder(int id);
 
@@ -30,4 +38,27 @@ abstract class SalesOrderRepository {
 
   /// Only a draft, or one waiting for approval, can be cancelled.
   Future<Either<Failure, SalesOrderDetail>> cancelOrder(int id, {String reason = ''});
+}
+
+/// What the orders list asks for: a status, a date range (whole days) and a search.
+class SalesOrderQuery {
+  /// Null: every status.
+  final SalesOrderStatus? status;
+  final DateTime? from;
+  final DateTime? to;
+
+  /// Matched against the order number and the customer (name or code).
+  final String search;
+
+  const SalesOrderQuery({this.status, this.from, this.to, this.search = ''});
+}
+
+/// One page of orders, and how many match in all.
+class SalesOrderPage {
+  static const int size = 30;
+
+  final List<SalesOrder> orders;
+  final int total;
+
+  const SalesOrderPage({required this.orders, required this.total});
 }

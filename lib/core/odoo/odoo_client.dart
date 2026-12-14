@@ -51,6 +51,12 @@ class OdooClient {
     Map<String, dynamic> params = const {},
     Map<String, dynamic>? context,
   }) async {
+    if (_apiKey.isEmpty) {
+      throw const OdooException(
+        status: 0,
+        message: 'Odoo is not configured. Run the app with --dart-define-from-file=odoo.json',
+      );
+    }
     final Response<dynamic> response;
     try {
       response = await _dio.post<dynamic>(
@@ -107,26 +113,18 @@ class OdooClient {
 
   /// Creates one record; returns its id.
   Future<int> create(String model, Map<String, dynamic> values) async {
-    final result = await call(
-      model,
-      'create',
-      params: {
-        'vals_list': [values],
-      },
-    );
+    final result = await call(model, 'create', params: {
+      'vals_list': [values],
+    });
     return result is List ? result.first as int : result as int;
   }
 
   /// The model's fields: technical name → its description (`string`, `type`, `relation`,
   /// `selection`, `required`, `readonly`).
   Future<Map<String, Map<String, dynamic>>> fieldsGet(String model) async {
-    final result = await call(
-      model,
-      'fields_get',
-      params: {
-        'attributes': ['string', 'type', 'relation', 'selection', 'required', 'readonly'],
-      },
-    );
+    final result = await call(model, 'fields_get', params: {
+      'attributes': ['string', 'type', 'relation', 'selection', 'required', 'readonly'],
+    });
     return {
       for (final entry in (result as Map).entries) entry.key as String: Map<String, dynamic>.from(entry.value as Map),
     };

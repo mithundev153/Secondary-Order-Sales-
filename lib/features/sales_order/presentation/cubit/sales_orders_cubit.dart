@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gbserp/core/error/failures.dart';
@@ -11,9 +13,19 @@ class SalesOrdersState extends Equatable {
   static const String fromKey = 'from_date';
   static const String toKey = 'to_date';
 
+  /// The pages loaded so far; the server has already filtered and searched them.
   final List<SalesOrder> orders;
+
+  /// How many orders match on the server, all pages together.
+  final int total;
   final bool loading;
+  final bool loadingMore;
+
+  /// Why the first page failed (shown when there is nothing to show).
   final Failure? failure;
+
+  /// Why the next page failed (a retry under the list).
+  final Failure? loadMoreFailure;
 
   /// Null: every status.
   final SalesOrderStatus? status;
@@ -27,31 +39,23 @@ class SalesOrdersState extends Equatable {
 
   const SalesOrdersState({
     this.orders = const [],
+    this.total = 0,
     this.loading = false,
+    this.loadingMore = false,
     this.failure,
+    this.loadMoreFailure,
     this.status,
     this.from,
     this.to,
     this.search = '',
   });
 
-  List<SalesOrder> get shown {
-    final query = search.trim().toLowerCase();
-    final end = to == null ? null : DateTime(to!.year, to!.month, to!.day + 1);
-    return [
-      for (final order in orders)
-        if ((status == null || order.status == status) &&
-            (from == null || !order.date.isBefore(from!)) &&
-            (end == null || order.date.isBefore(end)) &&
-            (query.isEmpty ||
-                order.number.toLowerCase().contains(query) ||
-                order.customerName.toLowerCase().contains(query) ||
-                order.customerCode.toLowerCase().contains(query)))
-          order,
-    ];
-  }
+  /// What the list shows: the server's answer as it is.
+  List<SalesOrder> get shown => orders;
 
-  int count(SalesOrderStatus status) => orders.where((o) => o.status == status).length;
+  bool get hasMore => orders.length < total;
+
+  SalesOrderQuery get query => SalesOrderQuery(status: status, from: from, to: to, search: search.trim());
 
   /// The filters in force, by key, for the filter sheet and its chips.
   Map<String, String> get filterValues => {
@@ -67,16 +71,22 @@ class SalesOrdersState extends Equatable {
 
   SalesOrdersState copyWith({
     List<SalesOrder>? orders,
+    int? total,
     bool? loading,
+    bool? loadingMore,
     Failure? Function()? failure,
+    Failure? Function()? loadMoreFailure,
     SalesOrderStatus? Function()? status,
     DateTime? Function()? from,
     DateTime? Function()? to,
     String? search,
   }) => SalesOrdersState(
     orders: orders ?? this.orders,
+    total: total ?? this.total,
     loading: loading ?? this.loading,
+    loadingMore: loadingMore ?? this.loadingMore,
     failure: failure != null ? failure() : this.failure,
+    loadMoreFailure: loadMoreFailure != null ? loadMoreFailure() : this.loadMoreFailure,
     status: status != null ? status() : this.status,
     from: from != null ? from() : this.from,
     to: to != null ? to() : this.to,
@@ -84,28 +94,53 @@ class SalesOrdersState extends Equatable {
   );
 
   @override
-  List<Object?> get props => [orders, loading, failure, status, from, to, search];
+  List<Object?> get props => [orders, total, loading, loadingMore, failure, loadMoreFailure, status, from, to, search];
 }
 
-/// My sales orders, with the filters (status, date range) and the search. Shared by the main
-/// screen's tabs.
+/// My sales orders from the server, a page at a time, with the filters (status, date range) and the
+/// search — all applied by the server. Shared by the main screen's tabs.
 class SalesOrdersCubit extends Cubit<SalesOrdersState> {
   SalesOrdersCubit(this._repository) : super(const SalesOrdersState());
 
   final SalesOrderRepository _repository;
+  Timer? _searchDelay;
 
+  /// Bumped by every new first-page load, so an older answer arriving late is dropped.
+  int _request = 0;
+
+  /// The first page again, with the filters in force: first load, pull to refresh, a filter or
+  /// search changed, an order saved.
   Future<void> load() async {
-    emit(state.copyWith(loading: true, failure: () => null));
-    final result = await _repository.getOrders();
-    if (isClosed) return;
+    final request = ++_request;
+    emit(state.copyWith(loading: true, loadingMore: false, failure: () => null, loadMoreFailure: () => null));
+    final result = await _repository.getOrders(query: state.query);
+    if (isClosed || request != _request) return;
     result.fold(
       (failure) => emit(state.copyWith(loading: false, failure: () => failure)),
-      (orders) => emit(state.copyWith(loading: false, orders: orders)),
+      (page) => emit(state.copyWith(loading: false, orders: page.orders, total: page.total)),
+    );
+  }
+
+  /// The next page, when the end of the list comes into view.
+  Future<void> loadMore() async {
+    if (state.loading || state.loadingMore || !state.hasMore) return;
+    final request = _request;
+    emit(state.copyWith(loadingMore: true, loadMoreFailure: () => null));
+    final result = await _repository.getOrders(query: state.query, offset: state.orders.length);
+    if (isClosed || request != _request) return;
+    result.fold(
+      (failure) => emit(state.copyWith(loadingMore: false, loadMoreFailure: () => failure)),
+      (page) => emit(
+        state.copyWith(loadingMore: false, orders: [...state.orders, ...page.orders], total: page.total),
+      ),
     );
   }
 
   /// Null: every status. The date range stays.
-  void filter(SalesOrderStatus? status) => emit(state.copyWith(status: () => status));
+  void filter(SalesOrderStatus? status) {
+    emit(state.copyWith(status: () => status));
+    load();
+  }
 
   /// What the filter sheet returned, by key; a key left out clears that filter.
   void applyFilters(Map<String, String> values) {
@@ -117,7 +152,20 @@ class SalesOrdersCubit extends Cubit<SalesOrdersState> {
         to: () => DateTime.tryParse(values[SalesOrdersState.toKey] ?? ''),
       ),
     );
+    load();
   }
 
-  void searchFor(String text) => emit(state.copyWith(search: text));
+  /// Asks the server once typing pauses.
+  void searchFor(String text) {
+    if (text == state.search) return;
+    emit(state.copyWith(search: text));
+    _searchDelay?.cancel();
+    _searchDelay = Timer(const Duration(milliseconds: 400), load);
+  }
+
+  @override
+  Future<void> close() {
+    _searchDelay?.cancel();
+    return super.close();
+  }
 }

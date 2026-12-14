@@ -446,6 +446,14 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
     put(OrderFieldKey.demo, schema.order(OrderFieldKey.demo) == null ? null : h.demo);
     if (h.poReference.isNotEmpty) put(OrderFieldKey.poReference, h.poReference);
     if (h.poDate case final date?) put(OrderFieldKey.poDate, _day(date));
+    // Sales Type follows the order type: "L/C(USD-Local)" → L/C sales, "Cash(BDT-Local)" → cash.
+    if (schema.order(OrderFieldKey.salesType) case final f? when h.type != null) {
+      final type = h.type!.name.toLowerCase().replaceAll(RegExp(r'[^a-z]'), '');
+      final word = type.startsWith('lc') ? 'lc' : type.contains('credit') ? 'credit' : type.contains('cash') ? 'cash' : null;
+      if (word != null) {
+        put(OrderFieldKey.salesType, f.selection.where((s) => '${s.$1} ${s.$2}'.toLowerCase().replaceAll('/', '').contains(word)).firstOrNull?.$1);
+      }
+    }
     return values;
   }
 
@@ -474,7 +482,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
     final relation = channelField?.relation;
     if (channelId == null || relation == null) return;
 
-    final wanted = await _existing(relation, const ['functional_unit', 'customer_type', 'region_type', 'operating_unit_id']);
+    final wanted = await _existing(relation, const ['functional_unit', 'customer_type', 'region_type', 'operating_unit_id', 'warehouse_id']);
     if (wanted.isEmpty) return;
     final rows = await _odoo.read(relation, [channelId], fields: wanted);
     if (rows.isEmpty) return;
@@ -490,6 +498,9 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
     if (schema.order(OrderFieldKey.operatingUnit) case final f? when _id(channel['operating_unit_id']) != null) {
       values.putIfAbsent(f.name, () => _id(channel['operating_unit_id']));
     }
+    if (schema.order(OrderFieldKey.warehouse) case final f? when _id(channel['warehouse_id']) != null) {
+      values.putIfAbsent(f.name, () => _id(channel['warehouse_id']));
+    }
     if (schema.order(OrderFieldKey.customerType) case final f? when _id(channel['customer_type']) != null) {
       if (f.isMany2one) {
         values[f.name] = _id(channel['customer_type']);
@@ -499,10 +510,80 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
         if (hit != null) values[f.name] = hit.$1;
       }
     }
-    developer.log('From sales channel $channelId: ${{for (final k in ['branch_id', 'region_type', 'customer_type', 'operating_unit_id']) k: values[k]}}', name: 'odoo');
+    final branchId = _id(values[schema.order(OrderFieldKey.functionalUnit)?.name ?? '']);
+    if (schema.hasOrder('sale_process_config_id') && branchId != null) {
+      values['sale_process_config_id'] = await _processConfig(
+        branchId: branchId,
+        customerTypeId: _id(channel['customer_type']),
+        customerTypeName: _name(channel['customer_type']),
+      );
+    }
+    developer.log('From sales channel $channelId: ${{for (final k in ['branch_id', 'region_type', 'customer_type', 'operating_unit_id', 'warehouse_id', 'credit_sales_or_lc', 'sale_process_config_id']) k: values[k]}}', name: 'odoo');
   }
 
   static String _norm(String s) => s.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+
+  /// The Sales Process (`sale.process.config`) for a functional unit and customer type — Odoo
+  /// refuses an order without one ("Sales process not configured with company, functional unit and
+  /// customer type combination"). Throws that, in plain words, when the server has none.
+  Future<int> _processConfig({required int branchId, int? customerTypeId, String customerTypeName = ''}) async {
+    const model = 'sale.process.config';
+    final rows = await _odoo.searchRead(
+      model,
+      domain: [
+        ['branch_id', '=', branchId],
+        if (customerTypeId != null)
+          ['customer_type_id', '=', customerTypeId]
+        else if (customerTypeName.isNotEmpty)
+          ['customer_type_id.name', '=ilike', customerTypeName],
+      ],
+      fields: const ['name', 'state'],
+      order: 'id',
+    );
+    final config = rows.where((r) => r['state'] == 'done').firstOrNull ?? rows.firstOrNull;
+    if (config == null) {
+      final branchRows = await _odoo.read('res.branch', [branchId], fields: const ['name']);
+      final branch = branchRows.isEmpty ? '' : _str(branchRows.first['name']);
+      throw OdooException(
+        status: 422,
+        message: 'No Sales Process is configured in Odoo for ${branch.isEmpty ? 'this functional unit' : branch}'
+            '${customerTypeName.isEmpty ? '' : ' + $customerTypeName'}. '
+            'Ask the Odoo admin to add it (Sales Process Configuration), or pick another sales channel.',
+      );
+    }
+    return config['id'] as int;
+  }
+
+  /// A draft made before (or on the web) may lack its Sales Process: set it from the order's own
+  /// functional unit and customer type, so submitting doesn't fail on it.
+  Future<void> _ensureProcessConfig(SaleOrderSchema schema, int id) async {
+    if (!schema.hasOrder('sale_process_config_id')) return;
+    final typeField = schema.order(OrderFieldKey.customerType);
+    final branchField = schema.order(OrderFieldKey.functionalUnit);
+    final row = (await _odoo.read('sale.order', [id], fields: [
+      'sale_process_config_id',
+      ?branchField?.name,
+      ?typeField?.name,
+    ])).firstOrNull;
+    if (row == null || _id(row['sale_process_config_id']) != null) return;
+    final branchId = branchField == null ? null : _id(row[branchField.name]);
+    if (branchId == null) return;
+
+    final typeValue = typeField == null ? null : row[typeField.name];
+    final typeName = switch (typeValue) {
+      [_, final String name, ...] => name,
+      final String value => typeField!.selection.where((s) => s.$1 == value).map((s) => s.$2).firstOrNull ?? value,
+      _ => '',
+    };
+    final config = await _processConfig(
+      branchId: branchId,
+      customerTypeId: typeValue is List ? _id(typeValue) : null,
+      customerTypeName: typeName,
+    );
+    await _odoo.call('sale.order', 'write', ids: [id], params: {
+      'vals': {'sale_process_config_id': config},
+    });
+  }
 
   /// Logs the required fields the order still lacks, so a refusal is easy to trace.
   Future<void> _logMissing(SaleOrderSchema schema, Map<String, dynamic> values) async {
@@ -523,7 +604,9 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
   /// wizard instead (confirmation, credit limit crossed…), the wizard is filled from the action's
   /// context and its own confirm button is pressed.
   Future<void> _submit(int id) async {
-    final method = _submitMethod ??= await _findSubmitMethod('sale.order', fallback: 'action_confirm');
+    await _ensureProcessConfig(await _loadSchema(), id);
+    final method = await _submitMethodFor(id);
+    developer.log('Submit sale.order $id → $method', name: 'odoo');
     final result = await _odoo.call('sale.order', method, ids: [id]);
     await _runWizard(result, depth: 0);
   }
@@ -568,6 +651,39 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
     ];
   }
 
+  /// The server's submit methods (seen on its /doc page), most specific first: retail orders go
+  /// through the zone's retail submit, others through the zone's sale-order submit, then the
+  /// approval module's own. Only those the order form really shows count, when it can be read.
+  Future<String> _submitMethodFor(int id) async {
+    final schema = await _loadSchema();
+    final shown = _formMethods ??= await () async {
+      try {
+        return {for (final b in await _formButtons('sale.order')) b.$1};
+      } on OdooException {
+        return <String>{};
+      }
+    }();
+
+    var retail = false;
+    if (schema.order(OrderFieldKey.customerType) case final f?) {
+      final row = (await _odoo.read('sale.order', [id], fields: [f.name])).firstOrNull;
+      final value = row?[f.name];
+      retail = '${value is List ? _name(value) : value}'.toLowerCase().contains('retail');
+    }
+    final preferred = [
+      if (retail) 'action_retail_submit',
+      'action_sale_order_submit',
+      'action_to_submit',
+      'action_submit',
+    ];
+    for (final method in preferred) {
+      if (shown.isEmpty || shown.contains(method)) return method;
+    }
+    return _submitMethod ??= await _findSubmitMethod('sale.order', fallback: 'action_confirm');
+  }
+
+  Set<String>? _formMethods;
+
   Future<String> _findSubmitMethod(String model, {required String fallback}) async {
     try {
       final buttons = await _formButtons(model);
@@ -593,6 +709,89 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
       developer.log('Form view of $model not readable: $e', name: 'odoo');
     }
     return fallback;
+  }
+
+  /// The order's approval logs (`so.approval.log.line`) as its history, oldest first. Its fields
+  /// are found by type: when it happened, who did it, and what it says.
+  Future<List<SalesOrderEvent>> _approvalEvents(SaleOrderSchema schema, dynamic ids) async {
+    final logIds = [if (ids is List) for (final id in ids) if (id is int) id];
+    if (logIds.isEmpty) return const [];
+    try {
+      const model = 'so.approval.log.line';
+      final fields = await _fields(model);
+      String? pick(bool Function(String name, Map<String, dynamic> f) test, List<String> prefer) {
+        for (final name in prefer) {
+          final f = fields[name];
+          if (f != null && test(name, f)) return name;
+        }
+        for (final e in fields.entries) {
+          if (test(e.key, e.value)) return e.key;
+        }
+        return null;
+      }
+
+      const skip = {'write_date', 'write_uid', '__last_update'};
+      final dateField = pick(
+        (n, f) => !skip.contains(n) && n != 'create_date' && (f['type'] == 'datetime' || f['type'] == 'date'),
+        const ['date', 'approval_date', 'action_date', 'approved_date'],
+      ) ?? 'create_date';
+      final userField = pick(
+        (n, f) => !skip.contains(n) && n != 'create_uid' && f['type'] == 'many2one' && f['relation'] == 'res.users',
+        const ['user_id', 'approver_id', 'approved_by', 'action_by'],
+      ) ?? 'create_uid';
+      final labelField = pick(
+        (n, f) => !skip.contains(n) && n != 'display_name' && (f['type'] == 'selection' || f['type'] == 'char'),
+        const ['state', 'stage', 'status', 'approval_name', 'action', 'name'],
+      );
+      final noteField = pick(
+        (n, f) => n != labelField && (f['type'] == 'text' || f['type'] == 'html' || f['type'] == 'char') &&
+            RegExp(r'note|remark|comment|reason|message').hasMatch(n),
+        const ['note', 'remarks', 'comment', 'reason'],
+      );
+
+      final rows = await _odoo.read(
+        model,
+        logIds,
+        fields: [dateField, userField, ?labelField, ?noteField].where(fields.containsKey).toList(),
+      );
+      String labelOf(Map<String, dynamic> r) {
+        final value = labelField == null ? null : r[labelField];
+        if (labelField != null && fields[labelField]?['type'] == 'selection' && fields[labelField]?['selection'] is List) {
+          for (final pair in fields[labelField]!['selection'] as List) {
+            if (pair is List && pair.length >= 2 && pair[0] == value) return '${pair[1]}';
+          }
+        }
+        return value is String ? value : '';
+      }
+
+      final events = [
+        for (final r in rows)
+          if (_date(r[dateField]) case final at?)
+            SalesOrderEvent(
+              status: _statusOfText(schema, labelOf(r)),
+              at: at,
+              by: _name(r[userField]),
+              note: [labelOf(r), if (noteField != null) _plain(r[noteField])].where((t) => t.isNotEmpty).join(' — '),
+            ),
+      ]..sort((a, b) => a.at.compareTo(b.at));
+      return events;
+    } on OdooException catch (e) {
+      developer.log('Approval logs not readable: $e', name: 'odoo');
+      return const [];
+    }
+  }
+
+  /// A status from a log's words: "Zonal Approved", "Submitted", "Cancelled"…
+  SalesOrderStatus _statusOfText(SaleOrderSchema schema, String text) {
+    final t = text.toLowerCase();
+    for (final (value, label) in schema.states) {
+      if (value.toLowerCase() == t || label.toLowerCase() == t) return _status(schema, value);
+    }
+    if (t.contains('cancel') || t.contains('reject')) return SalesOrderStatus.cancelled;
+    if (t.contains('zonal') || t.contains('zone')) return SalesOrderStatus.zonalApproval;
+    if (t.contains('draft') || t.contains('reset')) return SalesOrderStatus.draft;
+    if (t.contains('submit') || t.contains('waiting') || t.contains('to approve')) return SalesOrderStatus.salesApproval;
+    return SalesOrderStatus.approved;
   }
 
   // --- Orders ---------------------------------------------------------------------------------
@@ -678,30 +877,77 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
     return null;
   }
 
+  /// The list's fields: what a row shows.
+  List<String> _listFields(SaleOrderSchema schema) => schema.existingOrder([
+    'name',
+    'partner_id',
+    'date_order',
+    'state',
+    'amount_total',
+    'order_line',
+    'currency_id',
+    'invoice_status',
+    ?schema.order(OrderFieldKey.type)?.name,
+    ?schema.order(OrderFieldKey.acceptanceNote)?.name,
+    ?schema.order(OrderFieldKey.approvalDate)?.name,
+    ?schema.order(OrderFieldKey.daStatus)?.name,
+  ]);
+
+  /// "2026-12-14 06:00:00": a local time as Odoo stores it (UTC).
+  static String _utc(DateTime local) {
+    final u = local.toUtc();
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${_day(u)} ${two(u.hour)}:${two(u.minute)}:${two(u.second)}';
+  }
+
   @override
-  Future<Either<Failure, List<SalesOrder>>> getOrders() => _guard('orders', () async {
+  Future<Either<Failure, SalesOrderPage>> getOrders({
+    SalesOrderQuery query = const SalesOrderQuery(),
+    int offset = 0,
+    int limit = SalesOrderPage.size,
+  }) => _guard('orders', () async {
+    final schema = await _loadSchema();
+    final uid = await _uid();
+    final search = query.search.trim();
+    final domain = <dynamic>[
+      if (uid != null && uid > 0) ['user_id', '=', uid],
+      // The app's status comes from Odoo's state (and its label): ask for the states that give it.
+      if (query.status case final status?)
+        ['state', 'in', [for (final (value, _) in schema.states) if (_status(schema, value) == status) value]],
+      if (query.from case final f?) ['date_order', '>=', _utc(DateTime(f.year, f.month, f.day))],
+      if (query.to case final t?) ['date_order', '<', _utc(DateTime(t.year, t.month, t.day + 1))],
+      if (search.isNotEmpty) ...[
+        '|',
+        ['name', 'ilike', search],
+        ['partner_id', 'ilike', search],
+      ],
+    ];
+    final rows = await _odoo.searchRead(
+      'sale.order',
+      domain: domain,
+      fields: _listFields(schema),
+      limit: limit,
+      offset: offset,
+      order: 'date_order desc, id desc',
+    );
+    final total = await _odoo.call('sale.order', 'search_count', params: {'domain': domain});
+    return SalesOrderPage(
+      orders: [for (final row in rows) _orderFrom(schema, row)],
+      total: total is int ? total : offset + rows.length,
+    );
+  });
+
+  @override
+  Future<Either<Failure, List<SalesOrder>>> getSalesSince(DateTime from) => _guard('dashboard', () async {
     final schema = await _loadSchema();
     final uid = await _uid();
     final rows = await _odoo.searchRead(
       'sale.order',
       domain: [
         if (uid != null && uid > 0) ['user_id', '=', uid],
+        ['date_order', '>=', _utc(from)],
       ],
-      fields: schema.existingOrder([
-        'name',
-        'partner_id',
-        'date_order',
-        'state',
-        'amount_total',
-        'order_line',
-        'currency_id',
-        'invoice_status',
-        ?schema.order(OrderFieldKey.type)?.name,
-        ?schema.order(OrderFieldKey.acceptanceNote)?.name,
-        ?schema.order(OrderFieldKey.approvalDate)?.name,
-        ?schema.order(OrderFieldKey.daStatus)?.name,
-      ]),
-      limit: 100,
+      fields: _listFields(schema),
       order: 'date_order desc',
     );
     return [for (final row in rows) _orderFrom(schema, row)];
@@ -737,6 +983,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
         'message_attachment_count',
         'currency_id',
         'invoice_status',
+        'approval_log_line_ids',
         ...custom,
       ]),
     );
@@ -879,6 +1126,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
 
     final created = _date(row['create_date']) ?? order.date;
     final changed = _date(row['write_date']) ?? created;
+    final logs = await _approvalEvents(schema, row['approval_log_line_ids']);
     return SalesOrderDetail(
       order: order,
       header: header,
@@ -887,7 +1135,10 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
       causes: causes,
       events: [
         SalesOrderEvent(status: SalesOrderStatus.draft, at: created),
-        if (order.status != SalesOrderStatus.draft) SalesOrderEvent(status: order.status, at: changed),
+        if (logs.isNotEmpty)
+          ...logs
+        else if (order.status != SalesOrderStatus.draft)
+          SalesOrderEvent(status: order.status, at: changed),
       ],
       taxable: _num(row['amount_untaxed']),
       vatAmount: _num(row['amount_tax']),

@@ -44,7 +44,7 @@ class _SalesOrdersPageState extends State<SalesOrdersPage> {
       buildWhen: (previous, current) => previous.orders.length != current.orders.length,
       builder: (context, state) => Scaffold(
         backgroundColor: AppColors.bg,
-        appBar: PrimaryAppBarWidget(title: l.salesOrdersTitle, subtitle: l.salesOrdersCount(state.orders.length)),
+        appBar: PrimaryAppBarWidget(title: l.salesOrdersTitle, subtitle: l.salesOrdersCount(state.total)),
         // Closes to its icon while the list scrolls down, opens again on the way back up.
         body: ScrollCollapsingFab(
           icon: Icons.add_shopping_cart_rounded,
@@ -210,7 +210,7 @@ class _SalesOrdersViewState extends State<SalesOrdersView> {
                   if (shown.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(bottom: UISpace.space2),
-                      child: Caption(l.salesOrdersFound(shown.length), color: AppColors.fgMuted),
+                      child: Caption(l.salesOrdersFound(state.total), color: AppColors.fgMuted),
                     ),
                 ],
               ),
@@ -256,11 +256,30 @@ class _SalesOrdersViewState extends State<SalesOrdersView> {
                     physics: const AlwaysScrollableScrollPhysics(),
                     keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                     padding: listPadding,
-                    // The orders, then "No more orders".
+                    // The orders, then the next page loading (asked for as the end comes into
+                    // view), its retry, or "No more orders".
                     itemCount: shown.length + 1,
                     separatorBuilder: (_, i) => SizedBox(height: i < shown.length - 1 ? _rowGap : 0),
                     itemBuilder: (context, i) {
                       if (i == shown.length) {
+                        if (state.loadMoreFailure != null) {
+                          return Center(
+                            child: SmartButton.ghost(
+                              label: l.loadMoreFailed,
+                              icon: Icons.refresh_rounded,
+                              onPressed: cubit.loadMore,
+                            ),
+                          );
+                        }
+                        if (state.hasMore) {
+                          if (!state.loadingMore) WidgetsBinding.instance.addPostFrameCallback((_) => cubit.loadMore());
+                          return const Padding(
+                            padding: EdgeInsets.all(UISpace.space4),
+                            child: Center(
+                              child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5)),
+                            ),
+                          );
+                        }
                         return Padding(
                           padding: const EdgeInsets.symmetric(vertical: UISpace.paddingL),
                           child: Center(child: Caption(l.salesNoMoreOrders, color: AppColors.fgFaint)),

@@ -59,6 +59,8 @@ enum OrderFieldKey {
   piReference,
   functionalUnit,
   customerType,
+  salesType,
+  warehouse,
 }
 
 /// A line's fields the app knows how to fill.
@@ -170,12 +172,12 @@ class SaleOrderSchema {
     ),
     OrderFieldKey.vat: (
       ['Is VAT Applicable', 'VAT Applicable', 'Is Vat Applicable', 'VAT Type'],
-      ['is_vat_applicable', 'vat_applicable', 'vat_type', 'x_is_vat_applicable'],
+      ['vat_mode', 'is_vat_applicable', 'vat_applicable', 'vat_type', 'x_is_vat_applicable'],
       _flag,
     ),
     OrderFieldKey.bond: (
       ['Is Bonded Applicable', 'Bonded Applicable', 'Is Bonded', 'Bonded Type'],
-      ['is_bonded_applicable', 'bonded_applicable', 'bonded_type', 'is_bonded', 'x_is_bonded_applicable'],
+      ['bonded_mode', 'is_bonded_applicable', 'bonded_applicable', 'bonded_type', 'is_bonded', 'x_is_bonded_applicable'],
       _flag,
     ),
     OrderFieldKey.demo: (['Demo SO', 'Demo', 'Is Demo'], ['demo_so', 'is_demo', 'is_demo_so', 'x_demo_so'], {'boolean'}),
@@ -183,18 +185,18 @@ class SaleOrderSchema {
     OrderFieldKey.region: (['Region Type', 'Region'], ['region_type', 'x_region_type'], _flag),
     OrderFieldKey.poReference: (
       ['PO/Reference', 'PO Reference', 'Customer Reference'],
-      ['po_reference', 'x_po_reference', 'client_order_ref'],
+      ['po_ref', 'po_reference', 'x_po_reference', 'client_order_ref'],
       {'char'},
     ),
     OrderFieldKey.poDate: (['PO Date'], ['po_date', 'x_po_date'], {'date', 'datetime'}),
     OrderFieldKey.approvalDate: (
-      ['Approval Date', 'Approved Date', 'Approved On'],
-      ['approval_date', 'approved_date', 'date_approve', 'x_approval_date'],
+      ['Approval Date', 'Approved Date', 'Approved On', 'Hos Approval Date'],
+      ['hos_approval_date', 'approval_date', 'approved_date', 'date_approve', 'x_approval_date'],
       {'date', 'datetime'},
     ),
     OrderFieldKey.daStatus: (
       ['DA Status', 'Delivery Authorization Status', 'DA State'],
-      ['da_status', 'da_state', 'delivery_authorization_status', 'x_da_status'],
+      ['da_state', 'da_status', 'delivery_authorization_status', 'x_da_status'],
       {'selection'},
     ),
     OrderFieldKey.piReference: (
@@ -203,10 +205,12 @@ class SaleOrderSchema {
       {'char', 'many2one'},
     ),
     OrderFieldKey.functionalUnit: (['Functional Unit'], ['branch_id', 'functional_unit', 'functional_unit_id'], {'many2one'}),
+    OrderFieldKey.salesType: (['Sales Type'], ['credit_sales_or_lc', 'sales_type'], {'selection'}),
+    OrderFieldKey.warehouse: (['Warehouse'], ['warehouse_id'], {'many2one'}),
     OrderFieldKey.customerType: (['Customer Type'], ['customer_type', 'customer_type_id'], _choice),
     OrderFieldKey.acceptanceNote: (
-      ['Acceptance', 'Acceptance Note', 'Acceptance Message', 'Acceptance Causes'],
-      ['acceptance_message', 'acceptance_note', 'acceptance_reason', 'x_acceptance_message'],
+      ['Approval Causes', 'Acceptance', 'Acceptance Note', 'Acceptance Message', 'Acceptance Causes'],
+      ['comment', 'acceptance_message', 'acceptance_note', 'acceptance_reason', 'x_acceptance_message'],
       {'text', 'html', 'char'},
     ),
   };

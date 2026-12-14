@@ -5,13 +5,11 @@ import 'package:gbserp/features/notifications/domain/repositories/notification_r
 import 'package:gbserp/features/sales_order/domain/entities/sales_order_entities.dart';
 import 'package:gbserp/features/sales_order/domain/repositories/sales_order_repository.dart';
 
-/// Sample notifications until the API sends them: made from the user's own sales orders (approved,
-/// cancelled, waiting on the zone, cleared for delivery, needing acceptance), so tapping one opens
-/// a real order. Read marks live in memory; anything older than three days starts read.
-///
-/// TODO(api): NotificationRepositoryImpl over the server's notification list and read marks.
-class NotificationRepositoryMock implements NotificationRepository {
-  NotificationRepositoryMock({required SalesOrderRepository salesOrders}) : _salesOrders = salesOrders;
+/// The user's notifications, made from their own sales orders on the server over the last 30 days
+/// (approved, cancelled, waiting on the zone, cleared for delivery, needing acceptance), so tapping
+/// one opens the order. Read marks live in memory; anything older than three days starts read.
+class NotificationRepositoryImpl implements NotificationRepository {
+  NotificationRepositoryImpl({required SalesOrderRepository salesOrders}) : _salesOrders = salesOrders;
 
   final SalesOrderRepository _salesOrders;
   final Set<String> _read = {};
@@ -19,7 +17,7 @@ class NotificationRepositoryMock implements NotificationRepository {
 
   @override
   Future<Either<Failure, List<AppNotification>>> getNotifications() async {
-    final result = await _salesOrders.getOrders();
+    final result = await _salesOrders.getSalesSince(DateTime.now().subtract(const Duration(days: 30)));
     return result.map((orders) {
       final oldEnough = DateTime.now().subtract(const Duration(days: 3));
       AppNotification make(SalesOrder o, NotificationKind kind, DateTime at, {int count = 0}) {

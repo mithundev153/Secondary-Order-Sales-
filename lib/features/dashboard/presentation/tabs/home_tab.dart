@@ -8,14 +8,16 @@ import 'package:gbserp/core/theme/app_colors.dart';
 import 'package:gbserp/core/utils/ui_spacing.dart';
 import 'package:gbserp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:gbserp/features/auth/presentation/bloc/auth_state.dart';
+import 'package:gbserp/features/dashboard/presentation/cubit/dashboard_sales_cubit.dart';
 import 'package:gbserp/features/dashboard/presentation/widgets/home/home_top_bar.dart';
 import 'package:gbserp/features/dashboard/presentation/widgets/home/sales_dashboard_widgets.dart';
 import 'package:gbserp/features/notifications/presentation/cubit/notifications_cubit.dart';
 import 'package:gbserp/features/sales_order/presentation/cubit/sales_orders_cubit.dart';
 
 /// Tab 1 — Dashboard: the greeting (the avatar opens the side menu), this month's sales, the last
-/// seven days, this month's top customers, and the six-month trend. Pull to refresh syncs and
-/// reloads the orders.
+/// seven days, this month's top customers, and the six-month trend — from the server's orders of
+/// the last six months ([DashboardSalesCubit]). Pull to refresh syncs and reloads them; when the
+/// Orders list reloads (a new order, back online) so does the dashboard.
 class HomeTab extends StatelessWidget {
   const HomeTab({super.key});
 
@@ -28,9 +30,14 @@ class HomeTab extends StatelessWidget {
     final offline = context.watch<ConnectivityCubit>().state is ConnectivityOffline;
     final ordersCubit = context.read<SalesOrdersCubit>();
 
-    return BlocBuilder<SalesOrdersCubit, SalesOrdersState>(
-      builder: (context, orders) {
-        final stats = SalesDashboardStats(orders.orders);
+    return BlocListener<SalesOrdersCubit, SalesOrdersState>(
+      // The Orders list finished reloading (saved order, refresh): the figures follow.
+      listenWhen: (previous, current) =>
+          previous.loading && !current.loading && current.failure == null && !current.hasFilters && current.search.isEmpty,
+      listener: (context, _) => context.read<DashboardSalesCubit>().load(),
+      child: BlocBuilder<DashboardSalesCubit, DashboardSalesState>(
+      builder: (context, sales) {
+        final stats = SalesDashboardStats(sales.orders);
 
         // The top bar (and the offline note) stay put; from the first card down, the page scrolls.
         return Column(
@@ -61,6 +68,7 @@ class HomeTab extends StatelessWidget {
                 onRefresh: () => Future.wait([
                   context.read<SyncCubit>().syncNow(),
                   ordersCubit.load(),
+                  context.read<DashboardSalesCubit>().load(),
                   context.read<NotificationsCubit>().load(),
                 ]),
                 child: ListView(
@@ -68,7 +76,7 @@ class HomeTab extends StatelessWidget {
                   // A little room on top, so the first card's shadow is not cut off.
                   padding: const EdgeInsets.fromLTRB(UISpace.paddingM, UISpace.space2, UISpace.paddingM, UISpace.space8),
                   children: [
-                    SalesMonthHero(stats: stats, loading: orders.loading),
+                    SalesMonthHero(stats: stats, loading: sales.loading),
                     const SizedBox(height: UISpace.space5),
                     SalesWeekCard(days: stats.week),
                     const SizedBox(height: UISpace.space5),
@@ -82,6 +90,7 @@ class HomeTab extends StatelessWidget {
           ],
         );
       },
+      ),
     );
   }
 }
