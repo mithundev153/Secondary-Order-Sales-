@@ -15,6 +15,8 @@ abstract final class ErrorText {
     'errorOnConnectionTimeout' || 'errorOnSendTimeout' || 'errorOnReceiveTimeout' => l.errorTimeout,
     'dioUnauthorized' => unauthorized ?? l.errorSessionExpired,
     sessionExpired => l.errorSessionExpired,
+    'wrongCredentials' => l.errorWrongCredentials,
+    'wrongCurrentPassword' => l.passwordCurrentWrong,
     'errorOfflineNoData' => l.errorOfflineNoData,
     'syncBlocked' => l.syncErrorBlocked,
     'syncMissingServerId' => l.syncErrorMissingId,

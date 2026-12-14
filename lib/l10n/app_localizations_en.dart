@@ -1203,7 +1203,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordForgotTitle => 'Forgot password';
 
   @override
-  String get passwordForgotBody => 'Enter your employee ID. We\'ll send a code to the phone or email on your account.';
+  String get passwordForgotBody =>
+      'Enter your login. We\'ll send a reset link (or a code) to the email or phone on your account.';
 
   @override
   String get passwordSendCode => 'Send code';
@@ -1297,4 +1298,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get passwordChanged => 'Password changed';
+
+  @override
+  String get passwordCurrentWrong => 'The current password is wrong';
+
+  @override
+  String get passwordResetLinkTitle => 'Check your email';
+
+  @override
+  String passwordResetLinkBody(Object destination) {
+    return 'We emailed a link to $destination. Open it to set a new password, then sign in here.';
+  }
+
+  @override
+  String get passwordResetLinkBodyGeneric => 'We emailed you a link. Open it to set a new password, then sign in here.';
 }

@@ -97,7 +97,7 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
                     child: switch (state.step) {
                       ForgotPasswordStep.enterId => _idStep(l, state),
                       ForgotPasswordStep.enterCode => _codeStep(l, state),
-                      ForgotPasswordStep.done => _doneStep(l),
+                      ForgotPasswordStep.done => _doneStep(l, state),
                     },
                   ),
                 ),
@@ -205,7 +205,17 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
     );
   }
 
-  Widget _doneStep(AppLocalizations l) {
+  Widget _doneStep(AppLocalizations l, ForgotPasswordState state) {
+    // Odoo resets by an emailed link: say where it went instead of "password reset".
+    final challenge = state.challenge;
+    final byEmail = challenge != null && challenge.codeLength == 0;
+    final title = byEmail ? l.passwordResetLinkTitle : l.passwordResetDoneTitle;
+    final body = !byEmail
+        ? l.passwordResetDoneBody
+        : challenge.sentTo.isEmpty
+        ? l.passwordResetLinkBodyGeneric
+        : l.passwordResetLinkBody(challenge.sentTo);
+
     return Column(
       key: const ValueKey('done'),
       children: [
@@ -213,12 +223,12 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
           width: 64,
           height: 64,
           decoration: BoxDecoration(color: SmartTone.success.soft, shape: BoxShape.circle),
-          child: Icon(Icons.check_rounded, color: SmartTone.success.ink, size: 34),
+          child: Icon(byEmail ? Icons.mark_email_read_outlined : Icons.check_rounded, color: SmartTone.success.ink, size: 34),
         ),
         const SizedBox(height: UISpace.space4),
-        TitleLarge(l.passwordResetDoneTitle, align: TextAlign.center),
+        TitleLarge(title, align: TextAlign.center),
         const SizedBox(height: UISpace.space2),
-        BodySmall(l.passwordResetDoneBody, color: AppColors.fgMuted, align: TextAlign.center),
+        BodySmall(body, color: AppColors.fgMuted, align: TextAlign.center),
         const SizedBox(height: UISpace.space5),
         SmartButton.primary(label: l.passwordBackToSignIn, onPressed: () => Navigator.of(context).pop()),
       ],

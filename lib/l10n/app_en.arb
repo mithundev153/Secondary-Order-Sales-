@@ -779,5 +779,11 @@
   "passwordCurrentRequired": "Enter your current password",
   "passwordSameAsCurrent": "The new password must be different",
   "passwordChangeButton": "Change password",
-  "passwordChanged": "Password changed"
+  "passwordChanged": "Password changed",
+  "passwordCurrentWrong": "The current password is wrong",
+  "passwordResetLinkTitle": "Check your email",
+  "passwordResetLinkBody": "We emailed a link to {destination}. Open it to set a new password, then sign in here.",
+  "@passwordResetLinkBody": {"placeholders": {"destination": {"type": "Object"}}},
+  "passwordResetLinkBodyGeneric": "We emailed you a link. Open it to set a new password, then sign in here.",
+  "passwordForgotBody": "Enter your login. We'll send a reset link (or a code) to the email or phone on your account."
 }

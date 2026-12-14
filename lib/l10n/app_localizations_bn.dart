@@ -1203,7 +1203,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get passwordForgotTitle => 'পাসওয়ার্ড ভুলে গেছেন';
 
   @override
-  String get passwordForgotBody => 'আপনার কর্মী আইডি দিন। অ্যাকাউন্টের ফোন বা ইমেইলে একটি কোড পাঠানো হবে।';
+  String get passwordForgotBody => 'আপনার লগইন দিন। অ্যাকাউন্টের ইমেইল বা ফোনে রিসেট লিংক (বা কোড) পাঠানো হবে।';
 
   @override
   String get passwordSendCode => 'কোড পাঠান';
@@ -1297,4 +1297,19 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get passwordChanged => 'পাসওয়ার্ড বদলানো হয়েছে';
+
+  @override
+  String get passwordCurrentWrong => 'বর্তমান পাসওয়ার্ড ভুল';
+
+  @override
+  String get passwordResetLinkTitle => 'ইমেইল দেখুন';
+
+  @override
+  String passwordResetLinkBody(Object destination) {
+    return '$destination-এ একটি লিংক পাঠানো হয়েছে। লিংক খুলে নতুন পাসওয়ার্ড দিন, তারপর এখানে সাইন ইন করুন।';
+  }
+
+  @override
+  String get passwordResetLinkBodyGeneric =>
+      'আপনার ইমেইলে একটি লিংক পাঠানো হয়েছে। লিংক খুলে নতুন পাসওয়ার্ড দিন, তারপর এখানে সাইন ইন করুন।';
 }

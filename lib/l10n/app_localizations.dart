@@ -2243,7 +2243,7 @@ abstract class AppLocalizations {
   /// No description provided for @passwordForgotBody.
   ///
   /// In en, this message translates to:
-  /// **'Enter your employee ID. We\'ll send a code to the phone or email on your account.'**
+  /// **'Enter your login. We\'ll send a reset link (or a code) to the email or phone on your account.'**
   String get passwordForgotBody;
 
   /// No description provided for @passwordSendCode.
@@ -2413,6 +2413,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Password changed'**
   String get passwordChanged;
+
+  /// No description provided for @passwordCurrentWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'The current password is wrong'**
+  String get passwordCurrentWrong;
+
+  /// No description provided for @passwordResetLinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email'**
+  String get passwordResetLinkTitle;
+
+  /// No description provided for @passwordResetLinkBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We emailed a link to {destination}. Open it to set a new password, then sign in here.'**
+  String passwordResetLinkBody(Object destination);
+
+  /// No description provided for @passwordResetLinkBodyGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'We emailed you a link. Open it to set a new password, then sign in here.'**
+  String get passwordResetLinkBodyGeneric;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -16,6 +16,7 @@ import 'package:gbserp/core/network/api_client.dart';
 import 'package:gbserp/core/network/device_header_interceptor.dart';
 import 'package:gbserp/core/network/environment.dart';
 import 'package:gbserp/core/network/network_status.dart';
+import 'package:gbserp/core/odoo/odoo_client.dart';
 import 'package:gbserp/core/offline/cache/cache_store.dart';
 import 'package:gbserp/core/offline/database/app_database.dart';
 import 'package:gbserp/core/offline/offline_account.dart';
@@ -27,6 +28,7 @@ import 'package:gbserp/core/offline/sync/sync_sender.dart';
 import 'package:gbserp/core/socket/socket_client.dart';
 import 'package:gbserp/core/socket/socket_cubit.dart';
 import 'package:gbserp/core/socket/socket_session.dart';
+import 'package:gbserp/features/auth/data/datasources/auth_odoo_data_source.dart';
 import 'package:gbserp/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:gbserp/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:gbserp/features/auth/domain/repositories/auth_repository.dart';
@@ -35,9 +37,9 @@ import 'package:gbserp/features/auth/domain/usecases/logout_usecase.dart';
 import 'package:gbserp/features/auth/domain/usecases/password_usecases.dart';
 import 'package:gbserp/features/auth/domain/usecases/sign_in_usecase.dart';
 import 'package:gbserp/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:gbserp/features/auth/presentation/bloc/auth_event.dart';
 import 'package:gbserp/features/auth/presentation/cubit/change_password_cubit.dart';
 import 'package:gbserp/features/auth/presentation/cubit/forgot_password_cubit.dart';
+import 'package:gbserp/features/auth/presentation/bloc/auth_event.dart';
 import 'package:gbserp/features/dashboard/data/datasources/dashboard_remote_data_source.dart';
 import 'package:gbserp/features/dashboard/data/repositories/dashboard_repository_impl.dart';
 import 'package:gbserp/features/dashboard/domain/repositories/dashboard_repository.dart';
@@ -87,12 +89,7 @@ Future<void> init(Box box) async {
     ),
     instanceName: 'publicIpDio',
   );
-  sl.registerLazySingleton(
-    () => PublicIpService(
-      dio: sl<Dio>(instanceName: 'publicIpDio'),
-      connectivity: sl(),
-    ),
-  );
+  sl.registerLazySingleton(() => PublicIpService(dio: sl<Dio>(instanceName: 'publicIpDio'), connectivity: sl()));
 
   /// Device Header Interceptor
   sl.registerLazySingleton<DeviceHeaderInterceptor>(
@@ -164,7 +161,16 @@ Future<void> init(Box box) async {
   sl.registerLazySingleton(() => LocaleCubit());
 
   ///! Features - Auth
-  sl.registerLazySingleton<AuthRemoteDataSource>(() => AuthRemoteDataSourceImpl(apiClient: sl()));
+  // Sign-in is Odoo's own login (/web/session/authenticate): the user's Odoo login and password.
+  // The API key (ODOO_API_KEY) is only for data: the user's phone, the reset email, later orders.
+  // AuthRemoteDataSourceImpl (the app's /api/v1/auth API) stays for a backend that has it.
+  sl.registerLazySingleton<OdooClient>(OdooClient.new);
+  sl.registerLazySingleton<AuthRemoteDataSource>(
+    () => AuthOdooDataSource(
+      odoo: sl(),
+      currentLogin: () async => (await sl<AuthRepository>().signedInUser())?.login,
+    ),
+  );
   sl.registerLazySingleton<AuthRepository>(
     () => AuthRepositoryImpl(
       remoteDataSource: sl(),
@@ -182,7 +188,9 @@ Future<void> init(Box box) async {
   sl.registerLazySingleton(() => ChangePasswordUseCase(sl()));
   sl.registerFactory(() => ForgotPasswordCubit(requestReset: sl(), reset: sl()));
   sl.registerFactory(() => ChangePasswordCubit(sl()));
-  sl.registerLazySingleton(() => AuthBloc(signInUseCase: sl(), getSignedInUserUseCase: sl(), logoutUseCase: sl()));
+  sl.registerLazySingleton(
+    () => AuthBloc(signInUseCase: sl(), getSignedInUserUseCase: sl(), logoutUseCase: sl()),
+  );
 
   ///! Features - Dashboard (its summary reads offline-first: the example to copy)
   sl.registerLazySingleton<DashboardRemoteDataSource>(() => DashboardRemoteDataSourceImpl(apiClient: sl()));
@@ -190,12 +198,11 @@ Future<void> init(Box box) async {
   sl.registerLazySingleton(() => GetDashboardSummaryUseCase(sl()));
   sl.registerFactory(() => DashboardSummaryCubit(sl()));
 
+
   ///! Features - Sales order (UI on sample data for now)
   // TODO(api): SalesOrderRepositoryImpl(remoteDataSource: sl(), offline: sl()) once the API is wired.
   sl.registerLazySingleton<SalesOrderRepository>(() => SalesOrderRepositoryMock(networkStatus: sl()));
-  sl.registerFactoryParam<SalesOrderFormCubit, Customer?, void>(
-    (customer, _) => SalesOrderFormCubit(sl(), customer: customer),
-  );
+  sl.registerFactoryParam<SalesOrderFormCubit, Customer?, void>((customer, _) => SalesOrderFormCubit(sl(), customer: customer));
   sl.registerFactory(() => SalesOrdersCubit(sl()));
   sl.registerFactory(() => SalesOrderDetailCubit(sl()));
 
