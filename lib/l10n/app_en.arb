@@ -845,5 +845,11 @@
   "offlineStepNotifications": "Notifications",
   "offlineStepProfile": "Profile",
   "offlineStepCount": "{count} saved",
-  "@offlineStepCount": {"placeholders": {"count": {"type": "int"}}}
+  "@offlineStepCount": {"placeholders": {"count": {"type": "int"}}},
+  "notifyDraftTitle": "Order saved in Odoo",
+  "notifyDraftBody": "{number} for {customer} is a draft. Open it to submit for approval.",
+  "@notifyDraftBody": {"placeholders": {"number": {"type": "Object"}, "customer": {"type": "Object"}}},
+  "notifySubmittedTitle": "Sent for approval",
+  "notifySubmittedBody": "{number} for {customer} is waiting for sales approval.",
+  "@notifySubmittedBody": {"placeholders": {"number": {"type": "Object"}, "customer": {"type": "Object"}}}
 }

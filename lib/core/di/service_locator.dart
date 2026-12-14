@@ -267,8 +267,13 @@ Future<void> init(Box box) async {
   sl.registerFactory(() => SalesOrderDetailCubit(sl()));
 
   ///! Features - Notifications (made from the sales orders for now)
-  // TODO(api): NotificationRepositoryImpl over the server's notifications once the API is wired.
-  sl.registerLazySingleton<NotificationRepository>(() => NotificationRepositoryImpl(salesOrders: sl()));
+  // Notifications from the user's Odoo orders; read marks kept on the phone per user.
+  sl.registerLazySingleton<NotificationRepository>(
+    () => NotificationRepositoryImpl(
+      salesOrders: sl(),
+      currentUserId: () async => (await sl<AuthRepository>().signedInUser())?.id,
+    ),
+  );
   sl.registerFactory(() => NotificationsCubit(sl()));
 
   // @generator:di (tool/new_feature.dart registers new features above this line)

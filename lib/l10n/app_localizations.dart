@@ -2773,6 +2773,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} saved'**
   String offlineStepCount(int count);
+
+  /// No description provided for @notifyDraftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Order saved in Odoo'**
+  String get notifyDraftTitle;
+
+  /// No description provided for @notifyDraftBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} for {customer} is a draft. Open it to submit for approval.'**
+  String notifyDraftBody(Object number, Object customer);
+
+  /// No description provided for @notifySubmittedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent for approval'**
+  String get notifySubmittedTitle;
+
+  /// No description provided for @notifySubmittedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} for {customer} is waiting for sales approval.'**
+  String notifySubmittedBody(Object number, Object customer);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

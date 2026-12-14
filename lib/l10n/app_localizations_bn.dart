@@ -1491,4 +1491,20 @@ class AppLocalizationsBn extends AppLocalizations {
   String offlineStepCount(int count) {
     return '$countটি সেভ';
   }
+
+  @override
+  String get notifyDraftTitle => 'অর্ডার Odoo-তে সেভ হয়েছে';
+
+  @override
+  String notifyDraftBody(Object number, Object customer) {
+    return '$customer-এর $number ড্রাফট আছে। অনুমোদনের জন্য পাঠাতে খুলুন।';
+  }
+
+  @override
+  String get notifySubmittedTitle => 'অনুমোদনের জন্য পাঠানো হয়েছে';
+
+  @override
+  String notifySubmittedBody(Object number, Object customer) {
+    return '$customer-এর $number সেলস অনুমোদনের অপেক্ষায়।';
+  }
 }

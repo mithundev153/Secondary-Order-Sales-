@@ -35,7 +35,11 @@ class HomeTab extends StatelessWidget {
       // The Orders list finished reloading (saved order, refresh): the figures follow.
       listenWhen: (previous, current) =>
           previous.loading && !current.loading && current.failure == null && !current.hasFilters && current.search.isEmpty,
-      listener: (context, _) => context.read<DashboardSalesCubit>().load(),
+      listener: (context, _) {
+        context.read<DashboardSalesCubit>().load();
+        // A new or synced order, a status change: the bell follows.
+        context.read<NotificationsCubit>().load();
+      },
       child: BlocBuilder<DashboardSalesCubit, DashboardSalesState>(
       builder: (context, sales) {
         final stats = SalesDashboardStats(sales.orders);

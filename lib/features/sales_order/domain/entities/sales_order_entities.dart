@@ -397,6 +397,10 @@ class SalesOrder extends Equatable {
 
   /// When it was approved; null before.
   final DateTime? approvedAt;
+
+  /// When it was made, and last changed, on the server (null for one still on the phone).
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
   final DeliveryAuthStatus deliveryAuth;
   final SalesInvoiceStatus invoiceStatus;
 
@@ -417,6 +421,8 @@ class SalesOrder extends Equatable {
     this.savedOnPhone = false,
     this.currency = 'BDT',
     this.approvedAt,
+    this.createdAt,
+    this.updatedAt,
     this.deliveryAuth = DeliveryAuthStatus.none,
     this.invoiceStatus = SalesInvoiceStatus.nothingToInvoice,
   });
@@ -438,6 +444,8 @@ class SalesOrder extends Equatable {
     savedOnPhone: savedOnPhone ?? this.savedOnPhone,
     currency: currency,
     approvedAt: approvedAt ?? this.approvedAt,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
     deliveryAuth: deliveryAuth,
     invoiceStatus: invoiceStatus,
   );
@@ -453,6 +461,8 @@ class SalesOrder extends Equatable {
     savedOnPhone,
     currency,
     approvedAt,
+    createdAt,
+    updatedAt,
     deliveryAuth,
     invoiceStatus,
   ];

@@ -1493,4 +1493,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String offlineStepCount(int count) {
     return '$count saved';
   }
+
+  @override
+  String get notifyDraftTitle => 'Order saved in Odoo';
+
+  @override
+  String notifyDraftBody(Object number, Object customer) {
+    return '$number for $customer is a draft. Open it to submit for approval.';
+  }
+
+  @override
+  String get notifySubmittedTitle => 'Sent for approval';
+
+  @override
+  String notifySubmittedBody(Object number, Object customer) {
+    return '$number for $customer is waiting for sales approval.';
+  }
 }

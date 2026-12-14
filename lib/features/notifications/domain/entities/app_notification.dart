@@ -3,6 +3,12 @@ import 'package:equatable/equatable.dart';
 /// What a notification is about. The words are built on the phone from the kind and the order, so
 /// they follow the app's language.
 enum NotificationKind {
+  /// The order is on the server as a draft (made on the web, in the app, or sent from the phone).
+  orderDraft,
+
+  /// Sent for sales approval and waiting.
+  orderSubmitted,
+
   /// The order passed approval.
   orderApproved,
 

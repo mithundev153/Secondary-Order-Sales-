@@ -1109,6 +1109,8 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
       causeCount: causes ?? _causes(schema, row).length,
       currency: _currency(row, typeField),
       approvedAt: _date(row[schema.order(OrderFieldKey.approvalDate)?.name ?? '']),
+      createdAt: _date(row['create_date']),
+      updatedAt: _date(row['write_date']),
       deliveryAuth: _deliveryAuth(schema, row),
       invoiceStatus: switch (row['invoice_status']) {
         'invoiced' => SalesInvoiceStatus.invoiced,
@@ -1156,6 +1158,8 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
   /// The list's fields: what a row shows.
   List<String> _listFields(SaleOrderSchema schema) => schema.existingOrder([
     'name',
+    'create_date',
+    'write_date',
     'partner_id',
     'date_order',
     'state',

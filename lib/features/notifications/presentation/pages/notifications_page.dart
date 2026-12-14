@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:gbserp/core/error/error_text.dart';
 import 'package:gbserp/core/presentation/smart/smart.dart';
 import 'package:gbserp/core/routes/app_routes.dart';
@@ -8,7 +9,6 @@ import 'package:gbserp/core/utils/ui_spacing.dart';
 import 'package:gbserp/features/notifications/domain/entities/app_notification.dart';
 import 'package:gbserp/features/notifications/presentation/cubit/notifications_cubit.dart';
 import 'package:gbserp/l10n/app_localizations.dart';
-import 'package:intl/intl.dart';
 
 /// Every notification, newest first: an All / Unread switch on top, then Today and Earlier, each
 /// notification its own card. An unread one is white with a brand edge and a dot; a read one sits
@@ -30,19 +30,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
     return BlocBuilder<NotificationsCubit, NotificationsState>(
       builder: (context, state) {
-        final shown = [
-          for (final n in state.items)
-            if (!_unreadOnly || !n.read) n,
-        ];
+        final shown = [for (final n in state.items) if (!_unreadOnly || !n.read) n];
         final today = DateUtils.dateOnly(DateTime.now());
-        final todays = [
-          for (final n in shown)
-            if (!n.at.isBefore(today)) n,
-        ];
-        final earlier = [
-          for (final n in shown)
-            if (n.at.isBefore(today)) n,
-        ];
+        final todays = [for (final n in shown) if (!n.at.isBefore(today)) n];
+        final earlier = [for (final n in shown) if (n.at.isBefore(today)) n];
 
         return Scaffold(
           backgroundColor: AppColors.bg,
@@ -149,6 +140,8 @@ class _NotificationCard extends StatelessWidget {
   const _NotificationCard({required this.notification});
 
   static (IconData, SmartTone) _look(NotificationKind kind) => switch (kind) {
+    NotificationKind.orderDraft => (Icons.edit_note_rounded, SmartTone.neutral),
+    NotificationKind.orderSubmitted => (Icons.send_rounded, SmartTone.info),
     NotificationKind.orderApproved => (Icons.check_circle_outline_rounded, SmartTone.success),
     NotificationKind.orderCancelled => (Icons.cancel_outlined, SmartTone.danger),
     NotificationKind.zonalApproval => (Icons.account_tree_outlined, SmartTone.info),
@@ -157,6 +150,8 @@ class _NotificationCard extends StatelessWidget {
   };
 
   static (String, String) _text(AppLocalizations l, AppNotification n) => switch (n.kind) {
+    NotificationKind.orderDraft => (l.notifyDraftTitle, l.notifyDraftBody(n.orderNumber, n.customerName)),
+    NotificationKind.orderSubmitted => (l.notifySubmittedTitle, l.notifySubmittedBody(n.orderNumber, n.customerName)),
     NotificationKind.orderApproved => (l.notifyApprovedTitle, l.notifyApprovedBody(n.orderNumber, n.customerName)),
     NotificationKind.orderCancelled => (l.notifyCancelledTitle, l.notifyCancelledBody(n.orderNumber, n.customerName)),
     NotificationKind.zonalApproval => (l.notifyZonalTitle, l.notifyZonalBody(n.orderNumber, n.customerName)),

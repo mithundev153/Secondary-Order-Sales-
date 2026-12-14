@@ -448,5 +448,9 @@
   "offlineStepDashboard": "ড্যাশবোর্ড",
   "offlineStepNotifications": "নোটিফিকেশন",
   "offlineStepProfile": "প্রোফাইল",
-  "offlineStepCount": "{count}টি সেভ"
+  "offlineStepCount": "{count}টি সেভ",
+  "notifyDraftTitle": "অর্ডার Odoo-তে সেভ হয়েছে",
+  "notifyDraftBody": "{customer}-এর {number} ড্রাফট আছে। অনুমোদনের জন্য পাঠাতে খুলুন।",
+  "notifySubmittedTitle": "অনুমোদনের জন্য পাঠানো হয়েছে",
+  "notifySubmittedBody": "{customer}-এর {number} সেলস অনুমোদনের অপেক্ষায়।"
 }
