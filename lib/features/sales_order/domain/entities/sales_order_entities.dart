@@ -346,6 +346,16 @@ class CreditLimitExceeded extends AcceptanceCause {
   List<Object?> get props => [balanceAfter, creditLimit];
 }
 
+/// The server's own words on why the order waits for acceptance (one line of its note).
+class ServerAcceptanceNote extends AcceptanceCause {
+  final String text;
+
+  const ServerAcceptanceNote(this.text);
+
+  @override
+  List<Object?> get props => [text];
+}
+
 /// Draft (saved, not sent) → Sales Approval (waiting for a manager) → Approved; or Cancelled.
 /// "USD" when the order type's name says so ("L/C(USD-Local)"), else "BDT".
 String currencyOfType(String typeName) => typeName.toUpperCase().contains('USD') ? 'USD' : 'BDT';

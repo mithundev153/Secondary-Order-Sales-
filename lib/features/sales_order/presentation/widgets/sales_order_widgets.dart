@@ -72,6 +72,7 @@ String causeText(AppLocalizations l, AcceptanceCause cause, {String currency = '
     money(balanceAfter),
     money(creditLimit),
   ),
+  ServerAcceptanceNote(:final text) => text,
 };
 
 /// "Acceptance needs for 2 cause(s) which are: …" — the web's red note, as a card: why the order

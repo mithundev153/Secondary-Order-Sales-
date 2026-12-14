@@ -1,0 +1,917 @@
+import 'dart:developer' as developer;
+
+import 'package:dartz/dartz.dart';
+import 'package:gbserp/core/error/failures.dart';
+import 'package:gbserp/core/odoo/odoo_client.dart';
+import 'package:gbserp/features/sales_order/data/odoo/sale_order_schema.dart';
+import 'package:gbserp/features/sales_order/domain/entities/sales_order_entities.dart';
+import 'package:gbserp/features/sales_order/domain/repositories/sales_order_repository.dart';
+
+/// Sales orders on the Odoo server, through the External JSON-2 API ([OdooClient]).
+///
+/// * Customers are `res.partner` companies (with their invoice / delivery addresses), products are
+///   saleable `product.product`s, and the form's choices are read from the records the order's
+///   fields point at.
+/// * The custom fields (sales channel, type, VAT / bonded, operating unit, commission…) are found
+///   by [SaleOrderSchema]; what this server doesn't have is left out.
+/// * A new order is created as a draft with the signed-in user as salesperson. "Submit for
+///   approval" calls the order form's own approval button (found in its view), or `action_confirm`.
+class SalesOrderRepositoryOdoo implements SalesOrderRepository {
+  SalesOrderRepositoryOdoo({required OdooClient client, required Future<int?> Function() currentUserId})
+    : _odoo = client,
+      _uid = currentUserId;
+
+  final OdooClient _odoo;
+  final Future<int?> Function() _uid;
+
+  SaleOrderSchema? _schema;
+  final Map<String, Map<String, Map<String, dynamic>>> _fieldsByModel = {};
+  SalesOrderOptions? _options;
+
+  /// For a selection-backed choice: the option id the app shows → the value Odoo stores.
+  final Map<OrderFieldKey, Map<int, String>> _selectionValues = {};
+
+  String? _submitMethod;
+
+  // --- Plumbing -------------------------------------------------------------------------------
+
+  Future<Either<Failure, T>> _guard<T>(String what, Future<T> Function() body) async {
+    try {
+      return Right(await body());
+    } on OdooException catch (e) {
+      developer.log('Odoo $what failed: $e', name: 'odoo');
+      return Left(e.toFailure());
+    } catch (e, stack) {
+      developer.log('Odoo $what failed', error: e, stackTrace: stack, name: 'odoo');
+      return Left(ServerFailure('$e'));
+    }
+  }
+
+  Future<SaleOrderSchema> _loadSchema() async {
+    final known = _schema;
+    if (known != null) return known;
+    final schema = SaleOrderSchema(order: await _fields('sale.order'), line: await _fields('sale.order.line'));
+    developer.log('sale.order fields found: ${schema.describe()}', name: 'odoo');
+    return _schema = schema;
+  }
+
+  Future<Map<String, Map<String, dynamic>>> _fields(String model) async =>
+      _fieldsByModel[model] ??= await _odoo.fieldsGet(model);
+
+  Future<List<String>> _existing(String model, Iterable<String> wanted) async {
+    final fields = await _fields(model);
+    return [for (final f in wanted) if (fields.containsKey(f)) f];
+  }
+
+  static int? _id(dynamic v) => switch (v) {
+    final int id => id,
+    [final int id, ...] => id,
+    _ => null,
+  };
+
+  static String _name(dynamic v) => switch (v) {
+    [_, final name, ...] => '$name',
+    _ => '',
+  };
+
+  static String _str(dynamic v) => v is String ? v : '';
+
+  static double _num(dynamic v) => v is num ? v.toDouble() : 0.0;
+
+  /// Odoo sends datetimes in UTC as "2026-12-08 07:20:00" and dates as "2026-12-08".
+  static DateTime? _date(dynamic v) {
+    if (v is! String || v.isEmpty) return null;
+    final iso = v.contains(' ') ? '${v.replaceFirst(' ', 'T')}Z' : v;
+    final parsed = DateTime.tryParse(iso);
+    return v.contains(' ') ? parsed?.toLocal() : parsed;
+  }
+
+  static String _day(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  /// "[AXC-0007] AARON DENIM LTD." → ("AXC-0007", "AARON DENIM LTD.")
+  static (String, String) _codeAndName(String display) {
+    final match = RegExp(r'^\[(.+?)\]\s*(.*)$').firstMatch(display);
+    return match == null ? ('', display) : (match.group(1)!, match.group(2)!);
+  }
+
+  static String _plain(dynamic html) => _str(html)
+      .replaceAll(RegExp(r'<br\s*/?>|</p>|</li>|</div>', caseSensitive: false), '\n')
+      .replaceAll(RegExp(r'<[^>]+>'), '')
+      .replaceAll('&amp;', '&')
+      .replaceAll('&nbsp;', ' ')
+      .replaceAll('&lt;', '<')
+      .replaceAll('&gt;', '>')
+      .trim();
+
+  // --- Choices --------------------------------------------------------------------------------
+
+  /// The records a many2one points at, or a selection's values, as options.
+  Future<List<OrderOption>> _choices(OrderFieldKey key) async {
+    final field = (await _loadSchema()).order(key);
+    if (field == null) return const [];
+    if (field.isSelection) {
+      _selectionValues[key] = {for (final (i, (value, _)) in field.selection.indexed) i + 1: value};
+      return [for (final (i, (_, label)) in field.selection.indexed) OrderOption(id: i + 1, name: label)];
+    }
+    final relation = field.relation;
+    if (!field.isMany2one || relation == null) return const [];
+    return _records(relation);
+  }
+
+  Future<List<OrderOption>> _records(String model, {List<dynamic> domain = const []}) async {
+    final rows = await _odoo.searchRead(model, domain: domain, fields: const ['display_name'], limit: 200, order: 'id');
+    return [for (final r in rows) OrderOption(id: r['id'] as int, name: _str(r['display_name']))];
+  }
+
+  /// A choice as the value to write: the record id, or the selection's stored value.
+  Object? _writeValue(OrderFieldKey key, OrderOption? option) {
+    if (option == null) return null;
+    final selection = _selectionValues[key];
+    return selection == null ? option.id : selection[option.id];
+  }
+
+  /// The selection value (or boolean) for a two-way choice, recognising "Non …" as the negative.
+  static Object? _twoWay(OdooField field, {required bool positive, required String word}) {
+    if (field.isBoolean) return positive;
+    for (final (value, label) in field.selection) {
+      final text = '$value $label'.toLowerCase();
+      final negative = text.contains('non') || text.contains('not ');
+      if (text.contains(word) && negative != positive) return value;
+    }
+    return null;
+  }
+
+  static bool? _readTwoWay(OdooField field, dynamic value) {
+    if (field.isBoolean) return value == true;
+    if (value is! String) return null;
+    final label = field.selection.where((s) => s.$1 == value).map((s) => s.$2).firstOrNull ?? value;
+    final text = '$value $label'.toLowerCase();
+    return !(text.contains('non') || text.contains('not '));
+  }
+
+  @override
+  Future<Either<Failure, SalesOrderOptions>> getOptions() => _guard('options', () async {
+    final known = _options;
+    if (known != null) return known;
+
+    final types = await _choices(OrderFieldKey.type);
+    final schema = await _loadSchema();
+    final paymentTerms = schema.hasOrder('payment_term_id')
+        ? await _records(schema.orderFields['payment_term_id']!.relation ?? 'account.payment.term')
+        : const <OrderOption>[];
+
+    return _options = SalesOrderOptions(
+      salesChannels: await _choices(OrderFieldKey.salesChannel),
+      types: [for (final t in types) OrderType(id: t.id, name: t.name, isCredit: t.name.toLowerCase().contains('credit'))],
+      pricelists: await _pricelists(),
+      deliveryModes: await _choices(OrderFieldKey.deliveryMode),
+      operatingUnits: await _choices(OrderFieldKey.operatingUnit),
+      paymentTerms: paymentTerms,
+    );
+  });
+
+  /// The pricelists with their fixed prices per product (items on a template apply to all its
+  /// variants). A product a pricelist has no fixed price for has "no existing price".
+  Future<List<Pricelist>> _pricelists() async {
+    final rows = await _odoo.searchRead('product.pricelist', fields: const ['display_name', 'currency_id'], limit: 100);
+    final prices = <int, Map<int, double>>{for (final r in rows) r['id'] as int: {}};
+    try {
+      final items = await _odoo.searchRead(
+        'product.pricelist.item',
+        domain: [
+          ['pricelist_id', 'in', prices.keys.toList()],
+          ['compute_price', '=', 'fixed'],
+        ],
+        fields: await _existing('product.pricelist.item', const [
+          'pricelist_id',
+          'applied_on',
+          'product_id',
+          'product_tmpl_id',
+          'fixed_price',
+        ]),
+      );
+      final templates = {for (final i in items) ?_id(i['product_tmpl_id'])};
+      final variantsOf = <int, List<int>>{};
+      if (templates.isNotEmpty) {
+        final variants = await _odoo.searchRead(
+          'product.product',
+          domain: [
+            ['product_tmpl_id', 'in', templates.toList()],
+          ],
+          fields: const ['product_tmpl_id'],
+        );
+        for (final v in variants) {
+          (variantsOf[_id(v['product_tmpl_id'])!] ??= []).add(v['id'] as int);
+        }
+      }
+      for (final item in items) {
+        final pricelist = prices[_id(item['pricelist_id'])];
+        if (pricelist == null) continue;
+        final price = _num(item['fixed_price']);
+        if (_id(item['product_id']) case final product?) {
+          pricelist[product] = price;
+        } else if (_id(item['product_tmpl_id']) case final template?) {
+          for (final variant in variantsOf[template] ?? const <int>[]) {
+            pricelist.putIfAbsent(variant, () => price);
+          }
+        }
+      }
+    } on OdooException catch (e) {
+      developer.log('Pricelist items not readable: $e', name: 'odoo');
+    }
+    return [
+      for (final r in rows)
+        Pricelist(
+          id: r['id'] as int,
+          name: _str(r['display_name']),
+          currency: _name(r['currency_id']).isEmpty ? 'BDT' : _name(r['currency_id']),
+          prices: prices[r['id']]!,
+        ),
+    ];
+  }
+
+  // --- Customers and products -----------------------------------------------------------------
+
+  @override
+  Future<Either<Failure, List<Customer>>> getCustomers({String search = ''}) => _guard('customers', () async {
+    final partnerFields = await _fields('res.partner');
+    final customerTypeField = partnerFields.entries
+        .where((e) => '${e.value['string']}'.toLowerCase().replaceAll(' ', '') == 'customertype')
+        .map((e) => e.key)
+        .firstOrNull;
+    final query = search.trim();
+
+    final rows = await _odoo.searchRead(
+      'res.partner',
+      domain: [
+        ['parent_id', '=', false],
+        if (partnerFields.containsKey('customer_rank')) ['customer_rank', '>', 0],
+        if (query.isNotEmpty) ...[
+          '|',
+          ['name', 'ilike', query],
+          ['ref', 'ilike', query],
+        ],
+      ],
+      fields: await _existing('res.partner', [
+        'name',
+        'ref',
+        'phone',
+        'mobile',
+        'credit',
+        'credit_limit',
+        'property_product_pricelist',
+        'property_payment_term_id',
+        'team_id',
+        'street',
+        'city',
+        ?customerTypeField,
+      ]),
+      limit: 60,
+      order: 'name',
+    );
+    if (rows.isEmpty) return const <Customer>[];
+
+    final children = await _odoo.searchRead(
+      'res.partner',
+      domain: [
+        ['parent_id', 'in', rows.map((r) => r['id']).toList()],
+        ['type', 'in', ['invoice', 'delivery']],
+      ],
+      fields: const ['parent_id', 'type', 'name', 'street', 'city'],
+    );
+
+    String where(Map<String, dynamic> r) => [_str(r['street']), _str(r['city'])].where((s) => s.isNotEmpty).join(', ');
+
+    return [
+      for (final r in rows)
+        Customer(
+          id: r['id'] as int,
+          code: _str(r['ref']),
+          name: _str(r['name']),
+          customerType: switch (customerTypeField == null ? null : r[customerTypeField]) {
+            final List<dynamic> m2o => _name(m2o),
+            final String value => value,
+            _ => 'Customer',
+          },
+          balance: _num(r['credit']),
+          creditLimit: _num(r['credit_limit']),
+          phone: _str(r['phone']).isNotEmpty ? _str(r['phone']) : _str(r['mobile']),
+          addresses: [
+            CustomerAddress(id: r['id'] as int, label: _str(r['name']), address: where(r)),
+            for (final c in children)
+              if (_id(c['parent_id']) == r['id'])
+                CustomerAddress(
+                  id: c['id'] as int,
+                  label: _str(c['name']).isNotEmpty ? _str(c['name']) : _str(c['type']),
+                  address: where(c),
+                ),
+          ],
+          salesChannelId: _id(r['team_id']) ?? 0,
+          pricelistId: _id(r['property_product_pricelist']) ?? 0,
+          paymentTermId: _id(r['property_payment_term_id']) ?? 0,
+        ),
+    ];
+  });
+
+  @override
+  Future<Either<Failure, List<Product>>> getProducts({String search = ''}) => _guard('products', () async {
+    final query = search.trim();
+    final rows = await _odoo.searchRead(
+      'product.product',
+      domain: [
+        ['sale_ok', '=', true],
+        if (query.isNotEmpty) ...[
+          '|',
+          ['name', 'ilike', query],
+          ['default_code', 'ilike', query],
+        ],
+      ],
+      fields: await _existing('product.product', const ['name', 'default_code', 'uom_id', 'description_sale']),
+      limit: 80,
+      order: 'default_code, name',
+    );
+
+    // Packings: product.packaging per product, or the line field's own records for everyone.
+    final packings = <int, List<PackingUnit>>{};
+    final packingField = (await _loadSchema()).line(LineFieldKey.packing);
+    final relation = packingField?.relation;
+    if (relation != null && rows.isNotEmpty) {
+      try {
+        if (relation == 'product.packaging') {
+          final packs = await _odoo.searchRead(
+            relation,
+            domain: [
+              ['product_id', 'in', rows.map((r) => r['id']).toList()],
+            ],
+            fields: const ['name', 'qty', 'product_id'],
+          );
+          for (final p in packs) {
+            (packings[_id(p['product_id'])!] ??= []).add(
+              PackingUnit(id: p['id'] as int, name: _str(p['name']), size: _num(p['qty'])),
+            );
+          }
+        } else {
+          final all = await _records(relation);
+          for (final r in rows) {
+            packings[r['id'] as int] = [for (final o in all) PackingUnit(id: o.id, name: o.name, size: 0)];
+          }
+        }
+      } on OdooException catch (e) {
+        developer.log('Packings not readable: $e', name: 'odoo');
+      }
+    }
+
+    return [
+      for (final r in rows)
+        Product(
+          id: r['id'] as int,
+          code: _str(r['default_code']),
+          name: _str(r['name']),
+          description: _str(r['description_sale']).isNotEmpty ? _str(r['description_sale']) : _str(r['name']),
+          uom: _name(r['uom_id']),
+          packings: packings[r['id']] ?? const [],
+        ),
+    ];
+  });
+
+  // --- Saving ---------------------------------------------------------------------------------
+
+  @override
+  Future<Either<Failure, SalesOrder>> save({
+    required OrderHeader header,
+    required List<OrderLineDraft> lines,
+    required bool submit,
+  }) => _guard('save', () async {
+    final kept = lines.where((line) => line.qty > 0).toList();
+    if (kept.isEmpty) throw const OdooException(status: 422, message: 'Add at least one product');
+
+    final schema = await _loadSchema();
+    final uid = await _uid();
+    final values = <String, dynamic>{
+      'partner_id': header.customer.id,
+      if (header.invoiceAddress case final a? when schema.hasOrder('partner_invoice_id')) 'partner_invoice_id': a.id,
+      if (header.deliveryAddress case final a? when schema.hasOrder('partner_shipping_id')) 'partner_shipping_id': a.id,
+      if (header.pricelist case final p?) 'pricelist_id': p.id,
+      if (header.paymentTerm case final t? when schema.hasOrder('payment_term_id')) 'payment_term_id': t.id,
+      if (schema.hasOrder('validity_date')) 'validity_date': _day(header.expiration),
+      if (uid != null && uid > 0 && schema.hasOrder('user_id')) 'user_id': uid,
+      if (header.note.isNotEmpty && schema.hasOrder('note')) 'note': header.note,
+      ..._customOrderValues(schema, header),
+      'order_line': [
+        for (final line in kept)
+          [
+            0,
+            0,
+            {
+              'product_id': line.product.id,
+              'product_uom_qty': line.qty,
+              'price_unit': line.unitPrice,
+              ..._customLineValues(schema, line),
+            },
+          ],
+      ],
+    };
+
+    await _fillFromChannel(schema, values);
+    await _logMissing(schema, values);
+    final id = await _odoo.create('sale.order', values);
+    if (submit) await _submit(id);
+    return (await _orderDetail(id)).order;
+  });
+
+  Map<String, dynamic> _customOrderValues(SaleOrderSchema schema, OrderHeader h) {
+    final values = <String, dynamic>{};
+    void put(OrderFieldKey key, Object? value) {
+      final field = schema.order(key);
+      if (field != null && value != null) values[field.name] = value;
+    }
+
+    put(OrderFieldKey.salesChannel, _writeValue(OrderFieldKey.salesChannel, h.salesChannel));
+    if (h.type case final type?) {
+      put(OrderFieldKey.type, _writeValue(OrderFieldKey.type, OrderOption(id: type.id, name: type.name)));
+    }
+    put(OrderFieldKey.deliveryMode, _writeValue(OrderFieldKey.deliveryMode, h.deliveryMode));
+    put(OrderFieldKey.operatingUnit, _writeValue(OrderFieldKey.operatingUnit, h.operatingUnit));
+    if (schema.order(OrderFieldKey.vat) case final f? when h.vat != null) {
+      put(OrderFieldKey.vat, _twoWay(f, positive: h.vat == VatType.vat, word: 'vat'));
+    }
+    if (schema.order(OrderFieldKey.bond) case final f? when h.bond != null) {
+      put(OrderFieldKey.bond, _twoWay(f, positive: h.bond == BondType.bonded, word: 'bond'));
+    }
+    if (schema.order(OrderFieldKey.region) case final f? when f.isSelection) {
+      final word = h.region == RegionType.local ? 'local' : 'foreign';
+      put(OrderFieldKey.region, f.selection.where((s) => '${s.$1} ${s.$2}'.toLowerCase().contains(word)).firstOrNull?.$1);
+    }
+    put(OrderFieldKey.demo, schema.order(OrderFieldKey.demo) == null ? null : h.demo);
+    if (h.poReference.isNotEmpty) put(OrderFieldKey.poReference, h.poReference);
+    if (h.poDate case final date?) put(OrderFieldKey.poDate, _day(date));
+    return values;
+  }
+
+  Map<String, dynamic> _customLineValues(SaleOrderSchema schema, OrderLineDraft line) {
+    final values = <String, dynamic>{};
+    void put(LineFieldKey key, Object? value) {
+      final field = schema.line(key);
+      if (field != null && value != null) values[field.name] = value;
+    }
+
+    if (line.packing case final packing?) put(LineFieldKey.packing, packing.id);
+    if (line.commissionPercent > 0) put(LineFieldKey.commissionPercent, line.commissionPercent);
+    if (line.commissionUnit > 0) put(LineFieldKey.commissionUnit, line.commissionUnit);
+    if (line.discAmount > 0) put(LineFieldKey.discAmount, line.discAmount);
+    if (line.finalDisc > 0) put(LineFieldKey.finalDisc, line.finalDisc);
+    return values;
+  }
+
+  /// Odoo finds an order's sales process by functional unit + customer type + region type, and
+  /// refuses the order when they don't match a configured `sale.order.channel`. The channel the
+  /// user picked holds exactly that combination, so the order takes those values from it (and its
+  /// operating unit when the user chose none).
+  Future<void> _fillFromChannel(SaleOrderSchema schema, Map<String, dynamic> values) async {
+    final channelField = schema.order(OrderFieldKey.salesChannel);
+    final channelId = channelField == null ? null : _id(values[channelField.name]);
+    final relation = channelField?.relation;
+    if (channelId == null || relation == null) return;
+
+    final wanted = await _existing(relation, const ['functional_unit', 'customer_type', 'region_type', 'operating_unit_id']);
+    if (wanted.isEmpty) return;
+    final rows = await _odoo.read(relation, [channelId], fields: wanted);
+    if (rows.isEmpty) return;
+    final channel = rows.first;
+
+    if (schema.order(OrderFieldKey.functionalUnit) case final f? when _id(channel['functional_unit']) != null) {
+      values[f.name] = _id(channel['functional_unit']);
+    }
+    if (schema.order(OrderFieldKey.region) case final f? when f.isSelection && _str(channel['region_type']).isNotEmpty) {
+      final region = _str(channel['region_type']);
+      if (f.selection.any((s) => s.$1 == region)) values[f.name] = region;
+    }
+    if (schema.order(OrderFieldKey.operatingUnit) case final f? when _id(channel['operating_unit_id']) != null) {
+      values.putIfAbsent(f.name, () => _id(channel['operating_unit_id']));
+    }
+    if (schema.order(OrderFieldKey.customerType) case final f? when _id(channel['customer_type']) != null) {
+      if (f.isMany2one) {
+        values[f.name] = _id(channel['customer_type']);
+      } else if (f.isSelection) {
+        final name = _norm(_name(channel['customer_type']));
+        final hit = f.selection.where((s) => _norm(s.$1) == name || _norm(s.$2) == name).firstOrNull;
+        if (hit != null) values[f.name] = hit.$1;
+      }
+    }
+    developer.log('From sales channel $channelId: ${{for (final k in ['branch_id', 'region_type', 'customer_type', 'operating_unit_id']) k: values[k]}}', name: 'odoo');
+  }
+
+  static String _norm(String s) => s.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+
+  /// Logs the required fields the order still lacks, so a refusal is easy to trace.
+  Future<void> _logMissing(SaleOrderSchema schema, Map<String, dynamic> values) async {
+    try {
+      final names = schema.orderFields.values.where((f) => f.required).map((f) => f.name).toList();
+      final defaults = await _odoo.call('sale.order', 'default_get', params: {'fields': names});
+      final missing = schema.missingRequired(values, defaults is Map ? Map<String, dynamic>.from(defaults) : const {});
+      if (missing.isNotEmpty) {
+        developer.log('sale.order still needs: ${missing.map((f) => '${f.label} (${f.name})').join(', ')}', name: 'odoo');
+      }
+    } on OdooException catch (e) {
+      developer.log('default_get failed: $e', name: 'odoo');
+    }
+  }
+
+  /// Sends a draft for approval with the form's own button: one whose label speaks of approval or
+  /// submitting (found in the order's form view), else `action_confirm`. When the button opens a
+  /// wizard instead (confirmation, credit limit crossed…), the wizard is filled from the action's
+  /// context and its own confirm button is pressed.
+  Future<void> _submit(int id) async {
+    final method = _submitMethod ??= await _findSubmitMethod('sale.order', fallback: 'action_confirm');
+    final result = await _odoo.call('sale.order', method, ids: [id]);
+    await _runWizard(result, depth: 0);
+  }
+
+  Future<void> _runWizard(dynamic action, {required int depth}) async {
+    if (depth > 2 || action is! Map || action['type'] != 'ir.actions.act_window') return;
+    final model = '${action['res_model'] ?? ''}';
+    if (model.isEmpty || model == 'sale.order') return;
+    final context = action['context'] is Map ? Map<String, dynamic>.from(action['context'] as Map) : <String, dynamic>{};
+    developer.log('Submit opened wizard $model', name: 'odoo');
+
+    final existing = _id(action['res_id']);
+    final wizardId = existing != null && existing > 0
+        ? existing
+        : (await _odoo.call(model, 'create', params: {
+            'vals_list': [<String, dynamic>{}],
+          }, context: context) as List).first as int;
+    final button = await _findSubmitMethod(model, fallback: '');
+    if (button.isEmpty) {
+      throw OdooException(status: 422, message: 'Odoo asks for a confirmation ($model). Open the order on the web to finish.');
+    }
+    final next = await _odoo.call(model, button, ids: [wizardId], context: context);
+    await _runWizard(next, depth: depth + 1);
+  }
+
+  /// [model]'s form buttons that call a method, as (method, label, css class).
+  Future<List<(String, String, String)>> _formButtons(String model) async {
+    final result = await _odoo.call(model, 'get_views', params: {
+      'views': [
+        [false, 'form'],
+      ],
+    });
+    final arch = '${(result as Map)['views']?['form']?['arch'] ?? ''}';
+    return [
+      for (final tag in RegExp(r'<button\b[^>]*>').allMatches(arch).map((m) => m.group(0)!))
+        if (RegExp(r'type="object"').hasMatch(tag))
+          (
+            RegExp(r'name="([^"]+)"').firstMatch(tag)?.group(1) ?? '',
+            (RegExp(r'string="([^"]+)"').firstMatch(tag)?.group(1) ?? '').toLowerCase(),
+            RegExp(r'class="([^"]+)"').firstMatch(tag)?.group(1) ?? '',
+          ),
+    ];
+  }
+
+  Future<String> _findSubmitMethod(String model, {required String fallback}) async {
+    try {
+      final buttons = await _formButtons(model);
+      bool unwanted((String, String, String) b) =>
+          b.$1.isEmpty || RegExp(r'cancel|reject|refuse|back|reset|discard|close').hasMatch('${b.$1} ${b.$2}');
+      final patterns = [
+        RegExp(r'submit|send.*approv'),
+        RegExp(r'approv'),
+        if (model != 'sale.order') RegExp(r'confirm|proceed|continue|yes|ok|apply|save'),
+      ];
+      for (final pattern in patterns) {
+        final hit = buttons.where((b) => !unwanted(b) && pattern.hasMatch(b.$2)).firstOrNull;
+        if (hit != null) {
+          developer.log('Submit → $model.${hit.$1} ("${hit.$2}")', name: 'odoo');
+          return hit.$1;
+        }
+      }
+      if (model != 'sale.order') {
+        final primary = buttons.where((b) => !unwanted(b) && b.$3.contains('btn-primary')).firstOrNull;
+        if (primary != null) return primary.$1;
+      }
+    } on OdooException catch (e) {
+      developer.log('Form view of $model not readable: $e', name: 'odoo');
+    }
+    return fallback;
+  }
+
+  // --- Orders ---------------------------------------------------------------------------------
+
+  SalesOrderStatus _status(SaleOrderSchema schema, dynamic state) {
+    final value = _str(state).toLowerCase();
+    final label = (schema.states.where((s) => s.$1 == state).map((s) => s.$2).firstOrNull ?? value).toLowerCase();
+    if (value.contains('cancel') || label.contains('cancel')) return SalesOrderStatus.cancelled;
+    if (label.contains('zonal') || value.contains('zonal')) return SalesOrderStatus.zonalApproval;
+    if (label.contains('approv') && !label.contains('approved')) return SalesOrderStatus.salesApproval;
+    if (value == 'draft' || value == 'sent' || label.contains('draft') || label.contains('quotation')) {
+      return SalesOrderStatus.draft;
+    }
+    return SalesOrderStatus.approved;
+  }
+
+  List<AcceptanceCause> _causes(SaleOrderSchema schema, Map<String, dynamic> row) {
+    final field = schema.order(OrderFieldKey.acceptanceNote);
+    if (field == null) return const [];
+    return [
+      for (final line in _plain(row[field.name]).split('\n').map((s) => s.trim()))
+        if (line.isNotEmpty && !line.toLowerCase().startsWith('acceptance needs')) ServerAcceptanceNote(line),
+    ];
+  }
+
+  SalesOrder _orderFrom(SaleOrderSchema schema, Map<String, dynamic> row, {int? causes}) {
+    final (code, name) = _codeAndName(_name(row['partner_id']));
+    final typeField = schema.order(OrderFieldKey.type);
+    return SalesOrder(
+      id: row['id'] as int,
+      number: _str(row['name']),
+      customerCode: code,
+      customerName: name,
+      date: _date(row['date_order']) ?? DateTime.now(),
+      status: _status(schema, row['state']),
+      typeName: typeField == null ? '' : _optionName(typeField, row[typeField.name]),
+      lineCount: row['order_line'] is List ? (row['order_line'] as List).length : 0,
+      total: _num(row['amount_total']),
+      causeCount: causes ?? _causes(schema, row).length,
+      currency: _currency(row, typeField),
+      approvedAt: _date(row[schema.order(OrderFieldKey.approvalDate)?.name ?? '']),
+      deliveryAuth: _deliveryAuth(schema, row),
+      invoiceStatus: switch (row['invoice_status']) {
+        'invoiced' => SalesInvoiceStatus.invoiced,
+        'to invoice' || 'upselling' => SalesInvoiceStatus.toInvoice,
+        _ => SalesInvoiceStatus.nothingToInvoice,
+      },
+    );
+  }
+
+  /// The order's currency: its own `currency_id` (USD / BDT), else what the type's name says.
+  String _currency(Map<String, dynamic> row, OdooField? typeField) {
+    final currency = _name(row['currency_id']).toUpperCase();
+    if (currency.isNotEmpty) return currency.contains('USD') ? 'USD' : 'BDT';
+    return currencyOfType(typeField == null ? '' : _optionName(typeField, row[typeField.name]));
+  }
+
+  /// "DA Status" (a custom selection): submitted, approved, or nothing yet.
+  static DeliveryAuthStatus _deliveryAuth(SaleOrderSchema schema, Map<String, dynamic> row) {
+    final field = schema.order(OrderFieldKey.daStatus);
+    if (field == null) return DeliveryAuthStatus.none;
+    final value = row[field.name];
+    if (value == null || value == false) return DeliveryAuthStatus.none;
+    final text = '$value ${_optionName(field, value)}'.toLowerCase();
+    if (text.contains('approv')) return DeliveryAuthStatus.approved;
+    if (text.contains('submit') || text.contains('request') || text.contains('pending')) return DeliveryAuthStatus.submitted;
+    return DeliveryAuthStatus.none;
+  }
+
+  static String _optionName(OdooField field, dynamic value) {
+    if (field.isMany2one) return _name(value);
+    if (field.isSelection) return field.selection.where((s) => s.$1 == value).map((s) => s.$2).firstOrNull ?? '';
+    return '';
+  }
+
+  OrderOption? _optionFrom(OdooField? field, dynamic value) {
+    if (field == null || value == null || value == false) return null;
+    if (field.isMany2one) return _id(value) == null ? null : OrderOption(id: _id(value)!, name: _name(value));
+    if (field.isSelection) {
+      final index = field.selection.indexWhere((s) => s.$1 == value);
+      return index < 0 ? null : OrderOption(id: index + 1, name: field.selection[index].$2);
+    }
+    return null;
+  }
+
+  @override
+  Future<Either<Failure, List<SalesOrder>>> getOrders() => _guard('orders', () async {
+    final schema = await _loadSchema();
+    final uid = await _uid();
+    final rows = await _odoo.searchRead(
+      'sale.order',
+      domain: [
+        if (uid != null && uid > 0) ['user_id', '=', uid],
+      ],
+      fields: schema.existingOrder([
+        'name',
+        'partner_id',
+        'date_order',
+        'state',
+        'amount_total',
+        'order_line',
+        'currency_id',
+        'invoice_status',
+        ?schema.order(OrderFieldKey.type)?.name,
+        ?schema.order(OrderFieldKey.acceptanceNote)?.name,
+        ?schema.order(OrderFieldKey.approvalDate)?.name,
+        ?schema.order(OrderFieldKey.daStatus)?.name,
+      ]),
+      limit: 100,
+      order: 'date_order desc',
+    );
+    return [for (final row in rows) _orderFrom(schema, row)];
+  });
+
+  @override
+  Future<Either<Failure, SalesOrderDetail>> getOrder(int id) => _guard('order', () => _orderDetail(id));
+
+  Future<SalesOrderDetail> _orderDetail(int id) async {
+    final schema = await _loadSchema();
+    final custom = [for (final key in OrderFieldKey.values) ?schema.order(key)?.name];
+    final rows = await _odoo.read(
+      'sale.order',
+      [id],
+      fields: schema.existingOrder([
+        'name',
+        'partner_id',
+        'partner_invoice_id',
+        'partner_shipping_id',
+        'date_order',
+        'create_date',
+        'write_date',
+        'validity_date',
+        'state',
+        'pricelist_id',
+        'payment_term_id',
+        'note',
+        'amount_untaxed',
+        'amount_tax',
+        'amount_total',
+        'order_line',
+        'invoice_count',
+        'message_attachment_count',
+        'currency_id',
+        'invoice_status',
+        ...custom,
+      ]),
+    );
+    if (rows.isEmpty) throw const OdooException(status: 404);
+    final row = rows.first;
+
+    final lineFields = [for (final key in LineFieldKey.values) ?schema.line(key)?.name];
+    final lineRows = await _odoo.searchRead(
+      'sale.order.line',
+      domain: [
+        ['order_id', '=', id],
+      ],
+      fields: schema.existingLine([
+        'product_id',
+        'name',
+        'product_uom_qty',
+        'qty_delivered',
+        'qty_invoiced',
+        'price_unit',
+        'price_subtotal',
+        'display_type',
+        ...lineFields,
+      ]),
+      order: 'sequence, id',
+    );
+
+    final partnerId = _id(row['partner_id']);
+    final partner = partnerId == null
+        ? const <String, dynamic>{}
+        : (await _odoo.read(
+            'res.partner',
+            [partnerId],
+            fields: await _existing('res.partner', const ['name', 'ref', 'phone', 'mobile', 'credit', 'credit_limit']),
+          )).firstOrNull ?? const <String, dynamic>{};
+
+    final pricelistId = _id(row['pricelist_id']);
+    final knownPrices = _options?.pricelists.where((p) => p.id == pricelistId).firstOrNull;
+    String field(OrderFieldKey key) => schema.order(key)?.name ?? '';
+    String lineField(LineFieldKey key) => schema.line(key)?.name ?? '';
+
+    final lines = [
+      for (final item in lineRows)
+        if (item['display_type'] == null || item['display_type'] == false)
+          () {
+            final (code, name) = _codeAndName(_name(item['product_id']));
+            final productId = _id(item['product_id']);
+            return SalesOrderLine(
+              productCode: code,
+              productName: name,
+              description: _str(item['name']),
+              qty: _num(item['product_uom_qty']),
+              delivered: _num(item['qty_delivered']),
+              invoiced: _num(item['qty_invoiced']),
+              uom: _name(item[lineField(LineFieldKey.uom)]),
+              packing: _name(item[lineField(LineFieldKey.packing)]),
+              unitPrice: _num(item['price_unit']),
+              // Without the pricelist loaded, the line's own price stands as its list price.
+              listPrice: knownPrices == null
+                  ? _num(item['price_unit'])
+                  : (productId == null ? null : knownPrices.priceOf(productId)),
+              commissionPercent: _num(item[lineField(LineFieldKey.commissionPercent)]),
+              commissionUnit: _num(item[lineField(LineFieldKey.commissionUnit)]),
+              discAmount: _num(item[lineField(LineFieldKey.discAmount)]),
+              finalDisc: _num(item[lineField(LineFieldKey.finalDisc)]),
+            );
+          }(),
+    ];
+
+    final causes = _causes(schema, row);
+    final listed = _orderFrom(schema, row, causes: causes.length);
+    final order = SalesOrder(
+      id: listed.id,
+      number: listed.number,
+      customerCode: listed.customerCode,
+      customerName: listed.customerName,
+      date: listed.date,
+      status: listed.status,
+      typeName: listed.typeName,
+      lineCount: lines.length,
+      totalQty: lines.fold(0.0, (sum, line) => sum + line.qty),
+      deliveredQty: lines.fold(0.0, (sum, line) => sum + line.delivered),
+      invoicedQty: lines.fold(0.0, (sum, line) => sum + line.invoiced),
+      total: listed.total,
+      causeCount: listed.causeCount,
+      currency: listed.currency,
+      approvedAt: listed.approvedAt,
+      deliveryAuth: listed.deliveryAuth,
+      invoiceStatus: listed.invoiceStatus,
+    );
+    final (code, name) = _codeAndName(_name(row['partner_id']));
+    final vatField = schema.order(OrderFieldKey.vat);
+    final bondField = schema.order(OrderFieldKey.bond);
+    final regionField = schema.order(OrderFieldKey.region);
+    final vat = vatField == null ? null : _readTwoWay(vatField, row[vatField.name]);
+    final bond = bondField == null ? null : _readTwoWay(bondField, row[bondField.name]);
+    final region = regionField == null
+        ? RegionType.local
+        : (_optionName(regionField, row[regionField.name]).toLowerCase().contains('foreign')
+              ? RegionType.foreign
+              : RegionType.local);
+    final typeOption = _optionFrom(schema.order(OrderFieldKey.type), row[field(OrderFieldKey.type)]);
+
+    final header = OrderHeader(
+      customer: Customer(
+        id: partnerId ?? 0,
+        code: _str(partner['ref']).isNotEmpty ? _str(partner['ref']) : code,
+        name: _str(partner['name']).isNotEmpty ? _str(partner['name']) : name,
+        balance: _num(partner['credit']),
+        creditLimit: _num(partner['credit_limit']),
+        phone: _str(partner['phone']).isNotEmpty ? _str(partner['phone']) : _str(partner['mobile']),
+        salesChannelId: 0,
+        pricelistId: pricelistId ?? 0,
+        paymentTermId: _id(row['payment_term_id']) ?? 0,
+      ),
+      salesChannel: _optionFrom(schema.order(OrderFieldKey.salesChannel), row[field(OrderFieldKey.salesChannel)]),
+      type: typeOption == null
+          ? null
+          : OrderType(id: typeOption.id, name: typeOption.name, isCredit: typeOption.name.toLowerCase().contains('credit')),
+      pricelist: pricelistId == null ? null : Pricelist(id: pricelistId, name: _name(row['pricelist_id'])),
+      invoiceAddress: _id(row['partner_invoice_id']) == null
+          ? null
+          : CustomerAddress(id: _id(row['partner_invoice_id'])!, label: '', address: _name(row['partner_invoice_id'])),
+      deliveryAddress: _id(row['partner_shipping_id']) == null
+          ? null
+          : CustomerAddress(id: _id(row['partner_shipping_id'])!, label: '', address: _name(row['partner_shipping_id'])),
+      deliveryMode: _optionFrom(schema.order(OrderFieldKey.deliveryMode), row[field(OrderFieldKey.deliveryMode)]),
+      operatingUnit: _optionFrom(schema.order(OrderFieldKey.operatingUnit), row[field(OrderFieldKey.operatingUnit)]),
+      paymentTerm: _id(row['payment_term_id']) == null
+          ? null
+          : OrderOption(id: _id(row['payment_term_id'])!, name: _name(row['payment_term_id'])),
+      region: region,
+      vat: vat == null ? null : (vat ? VatType.vat : VatType.nonVat),
+      bond: bond == null ? null : (bond ? BondType.bonded : BondType.nonBonded),
+      demo: row[field(OrderFieldKey.demo)] == true,
+      expiration: _date(row['validity_date']) ?? order.date.add(const Duration(days: 30)),
+      poReference: _str(row[field(OrderFieldKey.poReference)]),
+      poDate: _date(row[field(OrderFieldKey.poDate)]),
+      note: _plain(row['note']),
+    );
+
+    final created = _date(row['create_date']) ?? order.date;
+    final changed = _date(row['write_date']) ?? created;
+    return SalesOrderDetail(
+      order: order,
+      header: header,
+      quotationDate: created,
+      lines: lines,
+      causes: causes,
+      events: [
+        SalesOrderEvent(status: SalesOrderStatus.draft, at: created),
+        if (order.status != SalesOrderStatus.draft) SalesOrderEvent(status: order.status, at: changed),
+      ],
+      taxable: _num(row['amount_untaxed']),
+      vatAmount: _num(row['amount_tax']),
+      total: _num(row['amount_total']),
+      commission: lines.fold(0.0, (sum, line) => sum + line.gross * line.commissionPercent / 100 + line.qty * line.commissionUnit),
+      documentCount: (row['message_attachment_count'] as num?)?.toInt() ?? 0,
+      invoiceCount: (row['invoice_count'] as num?)?.toInt() ?? 0,
+      piReference: switch (schema.order(OrderFieldKey.piReference)) {
+        final OdooField f when f.isMany2one => _name(row[f.name]),
+        final OdooField f => _str(row[f.name]),
+        null => '',
+      },
+    );
+  }
+
+  @override
+  Future<Either<Failure, SalesOrderDetail>> submitDraft(int id) => _guard('submit', () async {
+    await _submit(id);
+    return _orderDetail(id);
+  });
+
+  @override
+  Future<Either<Failure, SalesOrderDetail>> cancelOrder(int id, {String reason = ''}) => _guard('cancel', () async {
+    await _odoo.call('sale.order', 'action_cancel', ids: [id]);
+    return _orderDetail(id);
+  });
+}

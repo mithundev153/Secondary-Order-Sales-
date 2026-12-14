@@ -47,9 +47,10 @@ class SalesOrderFormState extends Equatable {
   /// What still has to be filled in before the order can be saved; empty when it is ready.
   List<SalesOrderFormMissing> get missing => [
     if (header.customer.isNone) SalesOrderFormMissing.customer,
-    if (header.salesChannel == null) SalesOrderFormMissing.salesChannel,
-    if (header.type == null) SalesOrderFormMissing.type,
-    if (header.pricelist == null) SalesOrderFormMissing.pricelist,
+    // A choice is required only when the server offers some (a field it lacks can't block saving).
+    if (header.salesChannel == null && options.salesChannels.isNotEmpty) SalesOrderFormMissing.salesChannel,
+    if (header.type == null && options.types.isNotEmpty) SalesOrderFormMissing.type,
+    if (header.pricelist == null && options.pricelists.isNotEmpty) SalesOrderFormMissing.pricelist,
     if (header.vat == null) SalesOrderFormMissing.vat,
     if (header.bond == null) SalesOrderFormMissing.bond,
     if (!lines.any((line) => line.qty > 0)) SalesOrderFormMissing.lines,

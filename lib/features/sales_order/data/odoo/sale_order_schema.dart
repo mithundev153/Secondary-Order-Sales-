@@ -14,11 +14,13 @@ class OdooField {
   final String label;
   final String type;
   final String? relation;
+  final bool required;
+  final bool readonly;
 
   /// For a selection field: its (value, label) pairs.
   final List<(String, String)> selection;
 
-  const OdooField({required this.name, required this.label, required this.type, this.relation, this.selection = const []});
+  const OdooField({required this.name, required this.label, required this.type, this.relation, this.required = false, this.readonly = false, this.selection = const []});
 
   bool get isMany2one => type == 'many2one';
   bool get isSelection => type == 'selection';
@@ -29,6 +31,8 @@ class OdooField {
     label: '${info['string'] ?? ''}',
     type: '${info['type'] ?? ''}',
     relation: info['relation'] as String?,
+    required: info['required'] == true,
+    readonly: info['readonly'] == true,
     selection: [
       if (info['selection'] case final List<dynamic> pairs)
         for (final pair in pairs)
@@ -50,6 +54,11 @@ enum OrderFieldKey {
   poReference,
   poDate,
   acceptanceNote,
+  approvalDate,
+  daStatus,
+  piReference,
+  functionalUnit,
+  customerType,
 }
 
 /// A line's fields the app knows how to fill.
@@ -61,7 +70,8 @@ class SaleOrderSchema {
       lineFields = {for (final e in line.entries) e.key: OdooField.from(e.key, e.value)} {
     for (final key in OrderFieldKey.values) {
       final (labels, names, types) = _orderHints[key]!;
-      if (_find(orderFields, labels, names, types) case final field?) _order[key] = field;
+      final byModel = _byRelation(orderFields, _orderRelations[key] ?? const []);
+      if (byModel ?? _find(orderFields, labels, names, types) case final field?) _order[key] = field;
     }
     for (final key in LineFieldKey.values) {
       final (labels, names, types) = _lineHints[key]!;
@@ -95,6 +105,31 @@ class SaleOrderSchema {
     for (final e in _order.entries) '${e.key.name} → ${e.value.name}',
     for (final e in _line.entries) 'line.${e.key.name} → ${e.value.name}',
   ].join(', ');
+
+  /// Required order fields (not read-only) that [values] and [defaults] leave empty: what Odoo
+  /// will refuse the order for.
+  List<OdooField> missingRequired(Map<String, dynamic> values, Map<String, dynamic> defaults) => [
+    for (final f in orderFields.values)
+      if (f.required && !f.readonly && !values.containsKey(f.name) && !_set(defaults[f.name])) f,
+  ];
+
+  static bool _set(dynamic v) => v != null && v != false && v != '';
+
+  /// The many2one pointing at one of [models] — exact, whatever the field is called.
+  static OdooField? _byRelation(Map<String, OdooField> fields, List<String> models) {
+    for (final model in models) {
+      final hits = fields.values.where((f) => f.isMany2one && f.relation == model).toList();
+      if (hits.isNotEmpty) return hits.firstWhere((f) => !f.readonly, orElse: () => hits.first);
+    }
+    return null;
+  }
+
+  /// The server's own models behind some choices (seen on its /doc page).
+  static const Map<OrderFieldKey, List<String>> _orderRelations = {
+    OrderFieldKey.salesChannel: ['sale.order.channel'],
+    OrderFieldKey.type: ['sale.order.type'],
+    OrderFieldKey.functionalUnit: ['res.branch'],
+  };
 
   static String _norm(String s) => s.toLowerCase().replaceAll(RegExp(r'[^a-z0-9%]'), '');
 
@@ -152,6 +187,23 @@ class SaleOrderSchema {
       {'char'},
     ),
     OrderFieldKey.poDate: (['PO Date'], ['po_date', 'x_po_date'], {'date', 'datetime'}),
+    OrderFieldKey.approvalDate: (
+      ['Approval Date', 'Approved Date', 'Approved On'],
+      ['approval_date', 'approved_date', 'date_approve', 'x_approval_date'],
+      {'date', 'datetime'},
+    ),
+    OrderFieldKey.daStatus: (
+      ['DA Status', 'Delivery Authorization Status', 'DA State'],
+      ['da_status', 'da_state', 'delivery_authorization_status', 'x_da_status'],
+      {'selection'},
+    ),
+    OrderFieldKey.piReference: (
+      ['PI Ref. No.', 'PI Ref No', 'PI Reference', 'PI No'],
+      ['pi_ref_no', 'pi_ref', 'pi_reference', 'pi_id', 'x_pi_ref'],
+      {'char', 'many2one'},
+    ),
+    OrderFieldKey.functionalUnit: (['Functional Unit'], ['branch_id', 'functional_unit', 'functional_unit_id'], {'many2one'}),
+    OrderFieldKey.customerType: (['Customer Type'], ['customer_type', 'customer_type_id'], _choice),
     OrderFieldKey.acceptanceNote: (
       ['Acceptance', 'Acceptance Note', 'Acceptance Message', 'Acceptance Causes'],
       ['acceptance_message', 'acceptance_note', 'acceptance_reason', 'x_acceptance_message'],

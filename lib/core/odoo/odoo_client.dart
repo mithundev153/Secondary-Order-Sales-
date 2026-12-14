@@ -107,18 +107,26 @@ class OdooClient {
 
   /// Creates one record; returns its id.
   Future<int> create(String model, Map<String, dynamic> values) async {
-    final result = await call(model, 'create', params: {
-      'vals_list': [values],
-    });
+    final result = await call(
+      model,
+      'create',
+      params: {
+        'vals_list': [values],
+      },
+    );
     return result is List ? result.first as int : result as int;
   }
 
   /// The model's fields: technical name → its description (`string`, `type`, `relation`,
   /// `selection`, `required`, `readonly`).
   Future<Map<String, Map<String, dynamic>>> fieldsGet(String model) async {
-    final result = await call(model, 'fields_get', params: {
-      'attributes': ['string', 'type', 'relation', 'selection', 'required', 'readonly'],
-    });
+    final result = await call(
+      model,
+      'fields_get',
+      params: {
+        'attributes': ['string', 'type', 'relation', 'selection', 'required', 'readonly'],
+      },
+    );
     return {
       for (final entry in (result as Map).entries) entry.key as String: Map<String, dynamic>.from(entry.value as Map),
     };
