@@ -1312,4 +1312,88 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get passwordResetLinkBodyGeneric => 'We emailed you a link. Open it to set a new password, then sign in here.';
+
+  @override
+  String get profileWorkTitle => 'Work';
+
+  @override
+  String get profileEmail => 'Email';
+
+  @override
+  String get profileMobile => 'Mobile';
+
+  @override
+  String get profileCompany => 'Company';
+
+  @override
+  String get profileSalesTeam => 'Sales team';
+
+  @override
+  String get profileFunctionalUnits => 'Functional units';
+
+  @override
+  String get profileOperatingUnits => 'Operating units';
+
+  @override
+  String get profileJobTitle => 'Job title';
+
+  @override
+  String get profileEditTitle => 'Edit profile';
+
+  @override
+  String get profileEditHint => 'Email and phone numbers';
+
+  @override
+  String get profileEditBody => 'These are saved to your Odoo account. Your name and role are set by the admin.';
+
+  @override
+  String get profileSave => 'Save';
+
+  @override
+  String get profileSaved => 'Profile saved';
+
+  @override
+  String get profileEmailInvalid => 'Enter a valid email';
+
+  @override
+  String get profilePhoneInvalid => 'Enter a valid phone number';
+
+  @override
+  String get profileLoadFailed => 'Couldn\'t load your profile';
+
+  @override
+  String get profileTapToRetry => 'Tap to try again';
+
+  @override
+  String get roleSalesperson => 'Salesperson';
+
+  @override
+  String get roleTeamLead => 'Sales Team Lead';
+
+  @override
+  String get roleSalesManager => 'Sales Manager';
+
+  @override
+  String get roleZonalManager => 'Zonal Manager';
+
+  @override
+  String get roleDivisionalManager => 'Divisional Manager';
+
+  @override
+  String get profileMobileInvalid => 'A mobile is 11 digits starting with 01, e.g. 01712345678 (+880 in front is fine)';
+
+  @override
+  String get profilePhoneOrMobile => 'Phone / Mobile';
+
+  @override
+  String get profilePhoneHelper => 'Office or land phone with area code, e.g. 02-9123456';
+
+  @override
+  String get profilePhoneOnlyHelper => 'Your mobile (01712345678) or a land phone with area code (02-9123456)';
+
+  @override
+  String get profileMobileHelper => 'Bangladesh mobile: 01 + 9 digits. Saved as +8801712345678';
+
+  @override
+  String get profileNotSaved => 'Odoo didn\'t keep the change. Ask the admin to check your contact in Odoo.';
 }

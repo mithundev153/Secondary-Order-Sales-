@@ -17,6 +17,7 @@ abstract final class ErrorText {
     sessionExpired => l.errorSessionExpired,
     'wrongCredentials' => l.errorWrongCredentials,
     'wrongCurrentPassword' => l.passwordCurrentWrong,
+    'profileNotSaved' => l.profileNotSaved,
     'errorOfflineNoData' => l.errorOfflineNoData,
     'syncBlocked' => l.syncErrorBlocked,
     'syncMissingServerId' => l.syncErrorMissingId,

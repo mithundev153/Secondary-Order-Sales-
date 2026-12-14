@@ -12,11 +12,16 @@ import 'package:gbserp/features/auth/domain/entities/auth_user.dart';
 import 'package:gbserp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:gbserp/features/auth/presentation/bloc/auth_state.dart';
 import 'package:gbserp/features/dashboard/presentation/dashboard_actions.dart';
+import 'package:gbserp/features/profile/domain/entities/user_profile.dart';
+import 'package:gbserp/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:gbserp/features/profile/presentation/pages/edit_profile_page.dart';
 import 'package:gbserp/l10n/app_localizations.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
-/// Tab 3 — Profile: who is signed in (fixed at the top), then — scrolling — account details,
-/// settings (language, sync), the app version, and log out.
+/// Tab 3 — Profile: who is signed in (fixed at the top), then — scrolling — their Odoo account
+/// (photo, email, phones, role, company, team, functional and operating units; email and phones
+/// editable), settings (language, password, sync), the app version, and log out. Pull to refresh
+/// reloads the profile from the server.
 class ProfileTab extends StatefulWidget {
   const ProfileTab({super.key});
 
@@ -46,6 +51,9 @@ class _ProfileTabState extends State<ProfileTab> {
     final offline = context.watch<ConnectivityCubit>().state is ConnectivityOffline;
     final sync = context.watch<SyncCubit>().state;
     final english = context.watch<LocaleCubit>().state.languageCode == 'en';
+    final profileState = context.watch<ProfileCubit>().state;
+    final profile = profileState.profile;
+    String dash(String value) => value.trim().isEmpty ? '—' : value;
 
     Widget section(String title) => Padding(
       padding: const EdgeInsets.only(top: UISpace.space6, bottom: UISpace.space3),
@@ -68,11 +76,14 @@ class _ProfileTabState extends State<ProfileTab> {
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [_ProfileHeader(user: user, offline: offline)],
+            children: [_ProfileHeader(user: user, profile: profile, offline: offline)],
           ),
         ),
         Expanded(
-          child: ListView(
+          child: RefreshIndicator(
+            onRefresh: () => context.read<ProfileCubit>().load(),
+            child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(UISpace.paddingM, 0, UISpace.paddingM, UISpace.space8),
             children: [
               section(l.profileAccountTitle),
@@ -80,25 +91,101 @@ class _ProfileTabState extends State<ProfileTab> {
                 padding: EdgeInsets.zero,
                 child: Column(
                   children: [
+                    if (profile == null && profileState.failure != null)
+                      SmartListTile(
+                        icon: Icons.cloud_off_rounded,
+                        tone: SmartTone.danger,
+                        title: l.profileLoadFailed,
+                        subtitle: l.profileTapToRetry,
+                        onTap: () => context.read<ProfileCubit>().load(),
+                        divider: true,
+                      ),
                     if (user.login.isNotEmpty)
                       SmartListTile(
                         icon: Icons.alternate_email_rounded,
                         title: l.dashboardAccountLogin,
-                        subtitle: user.login,
+                        subtitle: profile?.login.isNotEmpty == true ? profile!.login : user.login,
                         divider: true,
                       ),
                     SmartListTile(
-                      icon: Icons.phone_iphone_rounded,
-                      tone: SmartTone.success,
-                      title: l.dashboardAccountPhone,
-                      subtitle: user.phone.isEmpty ? '—' : user.phone,
+                      icon: Icons.email_outlined,
+                      tone: SmartTone.info,
+                      title: l.profileEmail,
+                      subtitle: dash(profile?.email ?? ''),
                       divider: true,
                     ),
+                    SmartListTile(
+                      icon: Icons.phone_outlined,
+                      tone: SmartTone.success,
+                      title: l.dashboardAccountPhone,
+                      subtitle: dash(profile?.phone ?? user.phone),
+                      divider: true,
+                    ),
+                    if (profile?.hasMobile ?? true)
+                      SmartListTile(
+                        icon: Icons.phone_iphone_rounded,
+                        tone: SmartTone.success,
+                        title: l.profileMobile,
+                        subtitle: dash(profile?.mobile ?? ''),
+                        divider: true,
+                      ),
+                    SmartListTile(
+                      icon: Icons.edit_outlined,
+                      tone: SmartTone.brand,
+                      title: l.profileEditTitle,
+                      subtitle: l.profileEditHint,
+                      onTap: profile == null ? null : () => EditProfilePage.open(context, context.read<ProfileCubit>()),
+                    ),
+                  ],
+                ),
+              ),
+
+              section(l.profileWorkTitle),
+              SmartCard(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  children: [
                     SmartListTile(
                       icon: Icons.badge_outlined,
                       tone: SmartTone.info,
                       title: l.dashboardAccountRole,
-                      subtitle: user.roleLabel,
+                      subtitle: profile == null ? user.roleLabel : _roleLabel(l, profile.role),
+                      divider: true,
+                    ),
+                    if (profile != null && profile.jobTitle.isNotEmpty)
+                      SmartListTile(
+                        icon: Icons.work_outline_rounded,
+                        tone: SmartTone.info,
+                        title: l.profileJobTitle,
+                        subtitle: profile.jobTitle,
+                        divider: true,
+                      ),
+                    SmartListTile(
+                      icon: Icons.apartment_rounded,
+                      tone: SmartTone.neutral,
+                      title: l.profileCompany,
+                      subtitle: dash(profile?.company ?? ''),
+                      divider: true,
+                    ),
+                    SmartListTile(
+                      icon: Icons.groups_2_outlined,
+                      tone: SmartTone.warning,
+                      title: l.profileSalesTeam,
+                      subtitle: dash(profile?.salesTeam ?? ''),
+                      divider: true,
+                    ),
+                    SmartListTile(
+                      icon: Icons.category_outlined,
+                      tone: SmartTone.brand,
+                      title: l.profileFunctionalUnits,
+                      subtitle: dash((profile?.functionalUnits ?? const []).join(', ')),
+                      divider: true,
+                    ),
+                    SmartListTile(
+                      icon: Icons.store_mall_directory_outlined,
+                      tone: SmartTone.brand,
+                      title: l.profileOperatingUnits,
+                      subtitle: dash((profile?.operatingUnits ?? const []).join(', ')),
                       divider: true,
                     ),
                     SmartListTile(
@@ -187,19 +274,30 @@ class _ProfileTabState extends State<ProfileTab> {
                 style: text.bodySmall?.copyWith(color: AppColors.fgMuted),
               ),
             ],
+            ),
           ),
         ),
       ],
     );
   }
+
+  static String _roleLabel(AppLocalizations l, ProfileRole role) => switch (role) {
+    ProfileRole.salesperson => l.roleSalesperson,
+    ProfileRole.teamLead => l.roleTeamLead,
+    ProfileRole.salesManager => l.roleSalesManager,
+    ProfileRole.zonalManager => l.roleZonalManager,
+    ProfileRole.divisionalManager => l.roleDivisionalManager,
+  };
 }
 
-/// Avatar, name and role on the brand gradient, with an online / offline dot.
+/// Photo (or initials), name and role on the brand gradient, with an online / offline dot. The
+/// Odoo profile's name, photo and role once loaded; the sign-in's until then.
 class _ProfileHeader extends StatelessWidget {
   final AuthUser user;
+  final UserProfile? profile;
   final bool offline;
 
-  const _ProfileHeader({required this.user, required this.offline});
+  const _ProfileHeader({required this.user, required this.profile, required this.offline});
 
   static const _radius = BorderRadius.all(Radius.circular(28));
 
@@ -207,7 +305,10 @@ class _ProfileHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final text = Theme.of(context).textTheme;
-    final initials = user.name
+    final name = profile?.name.isNotEmpty == true ? profile!.name : user.name;
+    final role = profile == null ? user.roleLabel : _ProfileTabState._roleLabel(l, profile!.role);
+    final shape = DashboardAvatarShape.forRole(user.userRole);
+    final initials = name
         .trim()
         .split(RegExp(r'\s+'))
         .where((w) => w.isNotEmpty)
@@ -244,11 +345,17 @@ class _ProfileHeader extends StatelessWidget {
                   Stack(
                     clipBehavior: Clip.none,
                     children: [
-                      DashboardAvatar(
-                        initials: initials.isEmpty ? '?' : initials,
-                        size: 72,
-                        shape: DashboardAvatarShape.forRole(user.userRole),
-                      ),
+                      if (profile?.photo case final photo?)
+                        Container(
+                          width: 72,
+                          height: 72,
+                          decoration: ShapeDecoration(
+                            shape: shape.border(const BorderSide(color: Colors.white, width: 3)),
+                            image: DecorationImage(image: MemoryImage(photo), fit: BoxFit.cover),
+                          ),
+                        )
+                      else
+                        DashboardAvatar(initials: initials.isEmpty ? '?' : initials, size: 72, shape: shape),
                       Positioned(
                         right: -2,
                         bottom: -2,
@@ -270,7 +377,7 @@ class _ProfileHeader extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          user.name,
+                          name,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: text.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: Colors.white),
@@ -283,7 +390,7 @@ class _ProfileHeader extends StatelessWidget {
                             borderRadius: UIRadius.pill,
                           ),
                           child: Text(
-                            user.roleLabel,
+                            role,
                             style: text.labelMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
                           ),
                         ),

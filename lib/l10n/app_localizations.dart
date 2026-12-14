@@ -2437,6 +2437,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We emailed you a link. Open it to set a new password, then sign in here.'**
   String get passwordResetLinkBodyGeneric;
+
+  /// No description provided for @profileWorkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get profileWorkTitle;
+
+  /// No description provided for @profileEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get profileEmail;
+
+  /// No description provided for @profileMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile'**
+  String get profileMobile;
+
+  /// No description provided for @profileCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Company'**
+  String get profileCompany;
+
+  /// No description provided for @profileSalesTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales team'**
+  String get profileSalesTeam;
+
+  /// No description provided for @profileFunctionalUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Functional units'**
+  String get profileFunctionalUnits;
+
+  /// No description provided for @profileOperatingUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Operating units'**
+  String get profileOperatingUnits;
+
+  /// No description provided for @profileJobTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Job title'**
+  String get profileJobTitle;
+
+  /// No description provided for @profileEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get profileEditTitle;
+
+  /// No description provided for @profileEditHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Email and phone numbers'**
+  String get profileEditHint;
+
+  /// No description provided for @profileEditBody.
+  ///
+  /// In en, this message translates to:
+  /// **'These are saved to your Odoo account. Your name and role are set by the admin.'**
+  String get profileEditBody;
+
+  /// No description provided for @profileSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get profileSave;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile saved'**
+  String get profileSaved;
+
+  /// No description provided for @profileEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email'**
+  String get profileEmailInvalid;
+
+  /// No description provided for @profilePhoneInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid phone number'**
+  String get profilePhoneInvalid;
+
+  /// No description provided for @profileLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your profile'**
+  String get profileLoadFailed;
+
+  /// No description provided for @profileTapToRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to try again'**
+  String get profileTapToRetry;
+
+  /// No description provided for @roleSalesperson.
+  ///
+  /// In en, this message translates to:
+  /// **'Salesperson'**
+  String get roleSalesperson;
+
+  /// No description provided for @roleTeamLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Team Lead'**
+  String get roleTeamLead;
+
+  /// No description provided for @roleSalesManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Manager'**
+  String get roleSalesManager;
+
+  /// No description provided for @roleZonalManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Zonal Manager'**
+  String get roleZonalManager;
+
+  /// No description provided for @roleDivisionalManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Divisional Manager'**
+  String get roleDivisionalManager;
+
+  /// No description provided for @profileMobileInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'A mobile is 11 digits starting with 01, e.g. 01712345678 (+880 in front is fine)'**
+  String get profileMobileInvalid;
+
+  /// No description provided for @profilePhoneOrMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone / Mobile'**
+  String get profilePhoneOrMobile;
+
+  /// No description provided for @profilePhoneHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Office or land phone with area code, e.g. 02-9123456'**
+  String get profilePhoneHelper;
+
+  /// No description provided for @profilePhoneOnlyHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Your mobile (01712345678) or a land phone with area code (02-9123456)'**
+  String get profilePhoneOnlyHelper;
+
+  /// No description provided for @profileMobileHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Bangladesh mobile: 01 + 9 digits. Saved as +8801712345678'**
+  String get profileMobileHelper;
+
+  /// No description provided for @profileNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Odoo didn\'t keep the change. Ask the admin to check your contact in Odoo.'**
+  String get profileNotSaved;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

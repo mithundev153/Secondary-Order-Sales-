@@ -1312,4 +1312,88 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get passwordResetLinkBodyGeneric =>
       'আপনার ইমেইলে একটি লিংক পাঠানো হয়েছে। লিংক খুলে নতুন পাসওয়ার্ড দিন, তারপর এখানে সাইন ইন করুন।';
+
+  @override
+  String get profileWorkTitle => 'কাজ';
+
+  @override
+  String get profileEmail => 'ইমেইল';
+
+  @override
+  String get profileMobile => 'মোবাইল';
+
+  @override
+  String get profileCompany => 'কোম্পানি';
+
+  @override
+  String get profileSalesTeam => 'সেলস টিম';
+
+  @override
+  String get profileFunctionalUnits => 'ফাংশনাল ইউনিট';
+
+  @override
+  String get profileOperatingUnits => 'অপারেটিং ইউনিট';
+
+  @override
+  String get profileJobTitle => 'পদবি';
+
+  @override
+  String get profileEditTitle => 'প্রোফাইল এডিট';
+
+  @override
+  String get profileEditHint => 'ইমেইল ও ফোন নম্বর';
+
+  @override
+  String get profileEditBody => 'এগুলো আপনার Odoo অ্যাকাউন্টে সেভ হবে। নাম ও রোল অ্যাডমিন ঠিক করেন।';
+
+  @override
+  String get profileSave => 'সেভ করুন';
+
+  @override
+  String get profileSaved => 'প্রোফাইল সেভ হয়েছে';
+
+  @override
+  String get profileEmailInvalid => 'সঠিক ইমেইল দিন';
+
+  @override
+  String get profilePhoneInvalid => 'সঠিক ফোন নম্বর দিন';
+
+  @override
+  String get profileLoadFailed => 'প্রোফাইল লোড করা যায়নি';
+
+  @override
+  String get profileTapToRetry => 'আবার চেষ্টা করতে ট্যাপ করুন';
+
+  @override
+  String get roleSalesperson => 'সেলসপারসন';
+
+  @override
+  String get roleTeamLead => 'সেলস টিম লিড';
+
+  @override
+  String get roleSalesManager => 'সেলস ম্যানেজার';
+
+  @override
+  String get roleZonalManager => 'জোনাল ম্যানেজার';
+
+  @override
+  String get roleDivisionalManager => 'ডিভিশনাল ম্যানেজার';
+
+  @override
+  String get profileMobileInvalid => 'মোবাইল নম্বর 01 দিয়ে শুরু, ১১ সংখ্যার, যেমন 01712345678 (শুরুতে +880 চলবে)';
+
+  @override
+  String get profilePhoneOrMobile => 'ফোন / মোবাইল';
+
+  @override
+  String get profilePhoneHelper => 'অফিস বা ল্যান্ড ফোন, এরিয়া কোডসহ, যেমন 02-9123456';
+
+  @override
+  String get profilePhoneOnlyHelper => 'আপনার মোবাইল (01712345678) বা এরিয়া কোডসহ ল্যান্ড ফোন (02-9123456)';
+
+  @override
+  String get profileMobileHelper => 'বাংলাদেশি মোবাইল: 01 + ৯টি সংখ্যা। সেভ হবে +8801712345678 হিসেবে';
+
+  @override
+  String get profileNotSaved => 'Odoo পরিবর্তনটি রাখেনি। Odoo-তে আপনার কন্ট্যাক্ট দেখতে অ্যাডমিনকে বলুন।';
 }

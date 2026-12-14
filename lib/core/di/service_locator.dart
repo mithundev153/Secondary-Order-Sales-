@@ -37,9 +37,9 @@ import 'package:gbserp/features/auth/domain/usecases/logout_usecase.dart';
 import 'package:gbserp/features/auth/domain/usecases/password_usecases.dart';
 import 'package:gbserp/features/auth/domain/usecases/sign_in_usecase.dart';
 import 'package:gbserp/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:gbserp/features/auth/presentation/bloc/auth_event.dart';
 import 'package:gbserp/features/auth/presentation/cubit/change_password_cubit.dart';
 import 'package:gbserp/features/auth/presentation/cubit/forgot_password_cubit.dart';
-import 'package:gbserp/features/auth/presentation/bloc/auth_event.dart';
 import 'package:gbserp/features/dashboard/data/datasources/dashboard_remote_data_source.dart';
 import 'package:gbserp/features/dashboard/data/repositories/dashboard_repository_impl.dart';
 import 'package:gbserp/features/dashboard/domain/repositories/dashboard_repository.dart';
@@ -49,6 +49,9 @@ import 'package:gbserp/features/dashboard/presentation/cubit/dashboard_summary_c
 import 'package:gbserp/features/notifications/data/repositories/notification_repository_impl.dart';
 import 'package:gbserp/features/notifications/domain/repositories/notification_repository.dart';
 import 'package:gbserp/features/notifications/presentation/cubit/notifications_cubit.dart';
+import 'package:gbserp/features/profile/data/repositories/profile_repository_odoo.dart';
+import 'package:gbserp/features/profile/domain/repositories/profile_repository.dart';
+import 'package:gbserp/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:gbserp/features/sales_order/data/repositories/sales_order_repository_odoo.dart';
 import 'package:gbserp/features/sales_order/domain/entities/sales_order_entities.dart';
 import 'package:gbserp/features/sales_order/domain/repositories/sales_order_repository.dart';
@@ -90,7 +93,12 @@ Future<void> init(Box box) async {
     ),
     instanceName: 'publicIpDio',
   );
-  sl.registerLazySingleton(() => PublicIpService(dio: sl<Dio>(instanceName: 'publicIpDio'), connectivity: sl()));
+  sl.registerLazySingleton(
+    () => PublicIpService(
+      dio: sl<Dio>(instanceName: 'publicIpDio'),
+      connectivity: sl(),
+    ),
+  );
 
   /// Device Header Interceptor
   sl.registerLazySingleton<DeviceHeaderInterceptor>(
@@ -167,10 +175,7 @@ Future<void> init(Box box) async {
   // AuthRemoteDataSourceImpl (the app's /api/v1/auth API) stays for a backend that has it.
   sl.registerLazySingleton<OdooClient>(OdooClient.new);
   sl.registerLazySingleton<AuthRemoteDataSource>(
-    () => AuthOdooDataSource(
-      odoo: sl(),
-      currentLogin: () async => (await sl<AuthRepository>().signedInUser())?.login,
-    ),
+    () => AuthOdooDataSource(odoo: sl(), currentLogin: () async => (await sl<AuthRepository>().signedInUser())?.login),
   );
   sl.registerLazySingleton<AuthRepository>(
     () => AuthRepositoryImpl(
@@ -189,16 +194,13 @@ Future<void> init(Box box) async {
   sl.registerLazySingleton(() => ChangePasswordUseCase(sl()));
   sl.registerFactory(() => ForgotPasswordCubit(requestReset: sl(), reset: sl()));
   sl.registerFactory(() => ChangePasswordCubit(sl()));
-  sl.registerLazySingleton(
-    () => AuthBloc(signInUseCase: sl(), getSignedInUserUseCase: sl(), logoutUseCase: sl()),
-  );
+  sl.registerLazySingleton(() => AuthBloc(signInUseCase: sl(), getSignedInUserUseCase: sl(), logoutUseCase: sl()));
 
   ///! Features - Dashboard (its summary reads offline-first: the example to copy)
   sl.registerLazySingleton<DashboardRemoteDataSource>(() => DashboardRemoteDataSourceImpl(apiClient: sl()));
   sl.registerLazySingleton<DashboardRepository>(() => DashboardRepositoryImpl(remoteDataSource: sl(), offline: sl()));
   sl.registerLazySingleton(() => GetDashboardSummaryUseCase(sl()));
   sl.registerFactory(() => DashboardSummaryCubit(sl()));
-
 
   ///! Features - Sales order (UI on sample data for now)
   // Sales orders on Odoo (JSON-2) when the build has an API key (odoo.json), sample data otherwise.
@@ -209,9 +211,18 @@ Future<void> init(Box box) async {
       currentUserId: () async => (await sl<AuthRepository>().signedInUser())?.id,
     ),
   );
-  sl.registerFactoryParam<SalesOrderFormCubit, Customer?, void>((customer, _) => SalesOrderFormCubit(sl(), customer: customer));
+  sl.registerFactoryParam<SalesOrderFormCubit, Customer?, void>(
+    (customer, _) => SalesOrderFormCubit(sl(), customer: customer),
+  );
   sl.registerFactory(() => SalesOrdersCubit(sl()));
   sl.registerFactory(() => DashboardSalesCubit(sl()));
+
+  // Profile: the signed-in user's Odoo record.
+  sl.registerLazySingleton<ProfileRepository>(
+    () =>
+        ProfileRepositoryOdoo(client: sl(), currentUserId: () async => (await sl<AuthRepository>().signedInUser())?.id),
+  );
+  sl.registerFactory(() => ProfileCubit(sl()));
   sl.registerFactory(() => SalesOrderDetailCubit(sl()));
 
   ///! Features - Notifications (made from the sales orders for now)
