@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gbserp/core/common/connectivity/connectivity_cubit.dart';
 import 'package:gbserp/core/common/connectivity/connectivity_state.dart';
+import 'package:gbserp/core/offline/presentation/widgets/offline_download_banner.dart';
 import 'package:gbserp/core/offline/presentation/widgets/offline_status_banner.dart';
 import 'package:gbserp/core/offline/sync/sync_cubit.dart';
 import 'package:gbserp/core/theme/app_colors.dart';
@@ -59,6 +60,8 @@ class HomeTab extends StatelessWidget {
                     onAvatarTap: () => Scaffold.of(context).openDrawer(),
                   ),
                   const OfflineStatusBanner(padding: EdgeInsets.only(top: UISpace.space4)),
+                  // First time online (and every 12 hours): everything for offline, with progress.
+                  const OfflineDownloadBanner(padding: EdgeInsets.only(top: UISpace.space3)),
                 ],
               ),
             ),

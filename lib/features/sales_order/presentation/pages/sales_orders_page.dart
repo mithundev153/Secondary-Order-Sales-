@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gbserp/core/common/domain/entities/list_query_options.dart';
 import 'package:gbserp/core/di/service_locator.dart';
 import 'package:gbserp/core/error/error_text.dart';
+import 'package:gbserp/core/offline/presentation/widgets/offline_status_banner.dart';
 import 'package:gbserp/core/presentation/smart/smart.dart';
 import 'package:gbserp/core/routes/app_routes.dart';
 import 'package:gbserp/core/theme/app_colors.dart';
@@ -201,6 +202,8 @@ class _SalesOrdersViewState extends State<SalesOrdersView> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ?widget.header,
+                  // Offline, or orders waiting / refused on the phone: one line, tap for the Sync page.
+                  const OfflineStatusBanner(padding: EdgeInsets.only(bottom: UISpace.space3)),
                   SearchFieldWidget<void>(
                     controller: _search,
                     hintText: l.salesOrdersSearchHint,

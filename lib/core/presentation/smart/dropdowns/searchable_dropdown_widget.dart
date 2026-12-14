@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:gbserp/core/error/error_text.dart';
+import 'package:gbserp/core/error/failures.dart';
 import 'package:gbserp/core/presentation/smart/text_fields/search_field_widget.dart';
 import 'package:gbserp/core/presentation/smart/texts/bodys.dart';
 import 'package:gbserp/core/presentation/smart/texts/headline.dart';
@@ -167,6 +169,9 @@ class _SearchSheetState<T> extends State<_SearchSheet<T>> {
   bool _loading = true;
   bool _failed = false;
 
+  /// Why the last search failed, shown above the retry.
+  Object? _error;
+
   /// Answers to an older query are dropped.
   int _request = 0;
 
@@ -196,11 +201,12 @@ class _SearchSheetState<T> extends State<_SearchSheet<T>> {
         _items = items;
         _loading = false;
       });
-    } catch (_) {
+    } catch (error) {
       if (!mounted || request != _request) return;
       setState(() {
         _loading = false;
         _failed = true;
+        _error = error;
       });
     }
   }
@@ -261,10 +267,27 @@ class _SearchSheetState<T> extends State<_SearchSheet<T>> {
                   child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
                 ),
                 _ when _failed => Center(
-                  child: TextButton.icon(
-                    onPressed: () => _load(_query.text),
-                    icon: const Icon(Icons.refresh_rounded),
-                    label: Text(AppLocalizations.of(context)!.retry),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: UISpace.paddingM),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        BodySmall(
+                          switch (_error) {
+                            final Failure failure => ErrorText.ofFailure(AppLocalizations.of(context)!, failure),
+                            final Object error => '$error',
+                            null => '',
+                          },
+                          color: AppColors.fgMuted,
+                          align: TextAlign.center,
+                        ),
+                        TextButton.icon(
+                          onPressed: () => _load(_query.text),
+                          icon: const Icon(Icons.refresh_rounded),
+                          label: Text(AppLocalizations.of(context)!.retry),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 [] => Center(child: BodySmall(widget.emptyText, color: AppColors.fgMuted, align: TextAlign.center)),

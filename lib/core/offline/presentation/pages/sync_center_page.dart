@@ -6,6 +6,7 @@ import 'package:gbserp/core/common/connectivity/connectivity_state.dart';
 import 'package:gbserp/core/di/service_locator.dart';
 import 'package:gbserp/core/error/error_text.dart';
 import 'package:gbserp/core/offline/database/app_database.dart';
+import 'package:gbserp/core/offline/presentation/widgets/offline_download_banner.dart';
 import 'package:gbserp/core/offline/presentation/widgets/offline_status_banner.dart';
 import 'package:gbserp/core/offline/sync/sync_cubit.dart';
 import 'package:gbserp/core/offline/sync/sync_queue.dart';
@@ -116,7 +117,7 @@ class _SyncCenterPageState extends State<SyncCenterPage> {
                         label: offline ? l.syncWaitingForNetwork : l.syncNow,
                         icon: offline ? Icons.wifi_off_rounded : Icons.sync_rounded,
                         loading: sync.syncing,
-                        onPressed: offline || sync.isClear ? null : () => context.read<SyncCubit>().syncNow(),
+                        onPressed: offline || sync.isClear ? null : () => syncNowWithToast(context),
                       ),
                       if (sync.failed > 0) ...[
                         const SizedBox(height: UISpace.space3),
@@ -129,6 +130,8 @@ class _SyncCenterPageState extends State<SyncCenterPage> {
                     ],
                   ),
                 ),
+                const SizedBox(height: UISpace.space4),
+                const OfflineDataCard(),
                 const SizedBox(height: UISpace.space6),
                 if (tasks.isEmpty && snapshot.hasData)
                   SmartEmptyState(icon: Icons.cloud_done_outlined, title: l.syncEmptyTitle, message: l.syncEmptyBody)
@@ -155,10 +158,62 @@ class _SyncCenterPageState extends State<SyncCenterPage> {
                     ),
                   ),
                 ],
+                const SizedBox(height: UISpace.space6),
+                const _HowItWorks(),
               ],
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+/// Three steps in plain words: what happens offline, how it gets to the server, what to do when it
+/// can't.
+class _HowItWorks extends StatelessWidget {
+  const _HowItWorks();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+
+    Widget step(SmartTone tone, IconData icon, String title, String body) => Padding(
+      padding: const EdgeInsets.only(bottom: UISpace.space4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: UISpace.space10,
+            height: UISpace.space10,
+            decoration: BoxDecoration(color: tone.soft, shape: BoxShape.circle),
+            child: Icon(icon, size: 20, color: tone.ink),
+          ),
+          const SizedBox(width: UISpace.space3),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TitleSmall(title),
+                const SizedBox(height: UISpace.space1),
+                BodySmall(body, color: AppColors.fgMuted),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return SmartCard(
+      icon: Icons.lightbulb_outline_rounded,
+      iconTone: SmartTone.info,
+      title: l.syncHowTitle,
+      child: Column(
+        children: [
+          step(SmartTone.warning, Icons.cloud_off_rounded, l.syncHowOfflineTitle, l.syncHowOfflineBody),
+          step(SmartTone.info, Icons.cloud_upload_rounded, l.syncHowOnlineTitle, l.syncHowOnlineBody),
+          step(SmartTone.danger, Icons.sync_problem_rounded, l.syncHowFailedTitle, l.syncHowFailedBody),
+        ],
       ),
     );
   }
@@ -198,7 +253,12 @@ class _TaskTile extends StatelessWidget {
     );
   }
 
-  static String titleOf(AppLocalizations l, SyncTask task) => task.label ?? '${_pretty(task.entity)} · ${_verb(l, task.method)}';
+  static String titleOf(AppLocalizations l, SyncTask task) => switch (task) {
+    // An order made offline: "New order · Falcon Textiles".
+    SyncTask(entity: 'sale.order', :final label?) => l.syncOrderFor(label),
+    SyncTask(:final label?) => label,
+    _ => '${_pretty(task.entity)} · ${_verb(l, task.method)}',
+  };
 
   static IconData iconOf(String method) => switch (method) {
     'POST' => Icons.add_circle_outline_rounded,
@@ -329,5 +389,26 @@ class _Figure extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// "Sync now": what was set aside as failed goes back in line too, everything is sent at once, and
+/// a toast says how it went — all sent, still waiting (server out of reach), or refused. Takes the
+/// [context] it is called from, so it works from any widget.
+Future<void> syncNowWithToast(BuildContext context) async {
+  final l = AppLocalizations.of(context)!;
+  final sync = context.read<SyncCubit>();
+  if (sync.state.failed > 0) await sync.retryAllFailed();
+  await sync.syncNow();
+  // The counts arrive from the database a moment after the run.
+  await Future<void>.delayed(const Duration(milliseconds: 300));
+  if (!context.mounted) return;
+  final after = sync.state;
+  if (after.isClear) {
+    SmartToast.success(context, l.syncHintClear);
+  } else if (after.failed > 0) {
+    SmartToast.error(context, l.syncHintFailed(after.failed));
+  } else {
+    SmartToast.info(context, l.syncHintPending(after.pending));
   }
 }

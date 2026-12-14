@@ -21,6 +21,13 @@ abstract class SalesOrderRepository {
     required bool submit,
   });
 
+  /// For offline work: brings the customers onto the phone (the user's own, else everyone's, up to
+  /// a limit). Answers how many.
+  Future<Either<Failure, int>> downloadCustomers();
+
+  /// For offline work: brings the saleable products onto the phone. Answers how many.
+  Future<Either<Failure, int>> downloadProducts();
+
   /// One page of the signed-in salesperson's orders, newest first, filtered on the server.
   Future<Either<Failure, SalesOrderPage>> getOrders({
     SalesOrderQuery query = const SalesOrderQuery(),

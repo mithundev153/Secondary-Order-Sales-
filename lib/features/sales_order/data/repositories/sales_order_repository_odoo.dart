@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:developer' as developer;
 
@@ -5,6 +6,7 @@ import 'package:dartz/dartz.dart';
 import 'package:gbserp/core/error/failures.dart';
 import 'package:gbserp/core/network/network_status.dart';
 import 'package:gbserp/core/odoo/odoo_client.dart';
+import 'package:gbserp/core/offline/cache/cache_store.dart';
 import 'package:gbserp/core/offline/sync/local_id.dart';
 import 'package:gbserp/core/offline/sync/sync_engine.dart';
 import 'package:gbserp/core/offline/sync/sync_queue.dart';
@@ -32,17 +34,24 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
     SyncQueue? queue,
     SyncEngine? engine,
     NetworkStatus? networkStatus,
+    CacheStore? cache,
   }) : _odoo = client,
        _uid = currentUserId,
        _queue = queue,
        _engine = engine,
-       _network = networkStatus;
+       _network = networkStatus,
+       _cache = cache;
 
   final OdooClient _odoo;
   final Future<int?> Function() _uid;
   final SyncQueue? _queue;
   final SyncEngine? _engine;
   final NetworkStatus? _network;
+  final CacheStore? _cache;
+
+  /// Every customer seen online (their record and addresses), kept on the phone for offline search.
+  static const _customerBook = 'odoo:book:customers';
+  static const _customerBookMax = 5000;
 
   /// The sync queue's entity and endpoint for an order made offline.
   static const syncEntity = 'sale.order';
@@ -257,39 +266,130 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
 
   // --- Customers and products -----------------------------------------------------------------
 
+  /// How many products the offline catalogue keeps.
+  static const _catalogueSize = 1000;
+
+  @override
+  Future<Either<Failure, int>> downloadCustomers() async {
+    final first = await _customersFrom('');
+    final mine = await _customersFrom('', mine: true);
+    // A user with no customers of their own (a manager, admin): everyone's, up to the limit.
+    final all = mine.fold((_) => 0, (list) => list.length) == 0 ? await _customersFrom('', everyone: true) : mine;
+    await _bookWrites;
+    return all.fold<Either<Failure, int>>(
+      (failure) => first.fold((f) => Left(f), (list) => Right(list.length)),
+      (list) => Right(list.length),
+    );
+  }
+
+  @override
+  Future<Either<Failure, int>> downloadProducts() async =>
+      (await _productsFrom('', limit: _catalogueSize)).map((list) => list.length);
+
   /// Offline, a search the phone hasn't seen yet looks through the customers / products it saved
   /// for the empty search instead.
+  /// Offline (or the server out of reach), customers come from the phone's customer book: every
+  /// customer seen online, searched by name or code.
   @override
   Future<Either<Failure, List<Customer>>> getCustomers({String search = ''}) async {
     final result = await _customersFrom(search);
-    final q = search.trim().toLowerCase();
-    if (q.isEmpty || result.isRight() || result.fold((f) => f is! NetworkFailure, (_) => true)) return result;
-    final saved = await _customersFrom('');
-    return saved.map((all) => [for (final c in all) if ('${c.name} ${c.code}'.toLowerCase().contains(q)) c]);
+    if (result.isRight() || result.fold((f) => f is! NetworkFailure, (_) => true)) return result;
+    try {
+      final offline = await _customersOffline(search);
+      developer.log('Customers offline: ${offline.length} from the phone for "$search"', name: 'odoo');
+      return offline.isEmpty && search.trim().isEmpty ? result : Right(offline);
+    } catch (e) {
+      developer.log('Customer book not readable: $e', name: 'odoo');
+      return result;
+    }
   }
 
-  @override
-  Future<Either<Failure, List<Product>>> getProducts({String search = ''}) async {
-    final result = await _productsFrom(search);
+  Future<List<Customer>> _customersOffline(String search) async {
+    final book = await _cache?.read(_customerBook);
+    final entries = book?.data;
+    if (entries is! Map) return const [];
     final q = search.trim().toLowerCase();
-    if (q.isEmpty || result.isRight() || result.fold((f) => f is! NetworkFailure, (_) => true)) return result;
-    final saved = await _productsFrom('');
-    return saved.map((all) => [for (final p in all) if ('${p.name} ${p.code}'.toLowerCase().contains(q)) p]);
+    final rows = <Map<String, dynamic>>[];
+    final children = <Map<String, dynamic>>[];
+    for (final entry in entries.values) {
+      if (entry is! Map || entry['row'] is! Map) continue;
+      final row = Map<String, dynamic>.from(entry['row'] as Map);
+      if (q.isNotEmpty && !'${row['name'] ?? ''} ${row['ref'] ?? ''}'.toLowerCase().contains(q)) continue;
+      rows.add(row);
+      for (final c in (entry['children'] as List? ?? const [])) {
+        if (c is Map) children.add(Map<String, dynamic>.from(c));
+      }
+    }
+    rows.sort((a, b) => '${a['name']}'.toLowerCase().compareTo('${b['name']}'.toLowerCase()));
+    return _customersOf(await _customerTypeField(), rows.take(100).toList(), children);
   }
 
-  Future<Either<Failure, List<Customer>>> _customersFrom(String search) => _guard('customers', () async {
+  /// Book writes, one after another (each reads the book, adds to it and writes it back).
+  Future<void> _bookWrites = Future.value();
+
+  /// Adds [rows] (and their addresses) to the customer book.
+  Future<void> _remember(List<Map<String, dynamic>> rows, List<Map<String, dynamic>> children) =>
+      _bookWrites = _bookWrites.then((_) => _addToBook(rows, children));
+
+  Future<void> _addToBook(List<Map<String, dynamic>> rows, List<Map<String, dynamic>> children) async {
+    final cache = _cache;
+    if (cache == null || rows.isEmpty) return;
+    try {
+      final saved = (await cache.read(_customerBook))?.data;
+      final book = <String, dynamic>{if (saved is Map) for (final e in saved.entries) '${e.key}': e.value};
+      for (final r in rows) {
+        book['${r['id']}'] = {
+          'row': r,
+          'children': [for (final c in children) if (_id(c['parent_id']) == r['id']) c],
+        };
+      }
+      while (book.length > _customerBookMax) {
+        book.remove(book.keys.first);
+      }
+      await cache.write(_customerBook, book);
+      developer.log('Customer book: ${book.length} customers on the phone', name: 'odoo');
+    } catch (e) {
+      developer.log('Customer book not saved: $e', name: 'odoo');
+    }
+  }
+
+  /// res.partner's "Customer Type" field, when it has one.
+  Future<String?> _customerTypeField() async {
     final partnerFields = await _fields('res.partner');
-    final customerTypeField = partnerFields.entries
+    return partnerFields.entries
         .where((e) => '${e.value['string']}'.toLowerCase().replaceAll(' ', '') == 'customertype')
         .map((e) => e.key)
         .firstOrNull;
+  }
+
+  /// Offline, products come from the catalogue saved by [downloadProducts] (else the first page
+  /// seen online), searched by name or code.
+  @override
+  Future<Either<Failure, List<Product>>> getProducts({String search = ''}) async {
+    final result = await _productsFrom(search);
+    if (result.isRight() || result.fold((f) => f is! NetworkFailure, (_) => true)) return result;
+    final q = search.trim().toLowerCase();
+    var saved = await _productsFrom('', limit: _catalogueSize);
+    if (saved.isLeft()) saved = await _productsFrom('');
+    if (saved.isLeft()) return result;
+    return saved.map((all) => [for (final p in all) if (q.isEmpty || '${p.name} ${p.code}'.toLowerCase().contains(q)) p]);
+  }
+
+  /// Customers from the server: [search] by name or code; [mine] for every customer whose
+  /// salesperson is the signed-in user (to fill the customer book). Each answer goes in the book.
+  Future<Either<Failure, List<Customer>>> _customersFrom(String search, {bool mine = false, bool everyone = false}) =>
+      _guard('customers', () async {
+    final partnerFields = await _fields('res.partner');
+    final customerTypeField = await _customerTypeField();
     final query = search.trim();
+    final uid = mine ? await _uid() : null;
 
     final rows = await _odoo.searchRead(
       'res.partner',
       domain: [
         ['parent_id', '=', false],
         if (partnerFields.containsKey('customer_rank')) ['customer_rank', '>', 0],
+        if (uid != null && uid > 0) ['user_id', '=', uid],
         if (query.isNotEmpty) ...[
           '|',
           ['name', 'ilike', query],
@@ -310,7 +410,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
         'city',
         ?customerTypeField,
       ]),
-      limit: 60,
+      limit: mine || everyone ? 2000 : 60,
       order: 'name',
     );
     if (rows.isEmpty) return const <Customer>[];
@@ -323,7 +423,15 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
       ],
       fields: const ['parent_id', 'type', 'name', 'street', 'city'],
     );
+    unawaited(_remember(rows, children));
+    return _customersOf(customerTypeField, rows, children);
+  });
 
+  List<Customer> _customersOf(
+    String? customerTypeField,
+    List<Map<String, dynamic>> rows,
+    List<Map<String, dynamic>> children,
+  ) {
     String where(Map<String, dynamic> r) => [_str(r['street']), _str(r['city'])].where((s) => s.isNotEmpty).join(', ');
 
     return [
@@ -355,9 +463,9 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
           paymentTermId: _id(r['property_payment_term_id']) ?? 0,
         ),
     ];
-  });
+  }
 
-  Future<Either<Failure, List<Product>>> _productsFrom(String search) => _guard('products', () async {
+  Future<Either<Failure, List<Product>>> _productsFrom(String search, {int limit = 80}) => _guard('products', () async {
     final query = search.trim();
     final rows = await _odoo.searchRead(
       'product.product',
@@ -370,7 +478,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
         ],
       ],
       fields: await _existing('product.product', const ['name', 'default_code', 'uom_id', 'description_sale']),
-      limit: 80,
+      limit: limit,
       order: 'default_code, name',
     );
 

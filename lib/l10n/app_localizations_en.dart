@@ -1396,4 +1396,101 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileNotSaved => 'Odoo didn\'t keep the change. Ask the admin to check your contact in Odoo.';
+
+  @override
+  String get salesOfflineFormTitle => 'You\'re offline — you can still order';
+
+  @override
+  String get salesOfflineFormBody =>
+      'This order is saved on this phone and goes to Odoo by itself when you\'re back online. Until then it shows in Orders as \"Saved on phone\".';
+
+  @override
+  String get syncHowTitle => 'How offline orders work';
+
+  @override
+  String get syncHowOfflineTitle => 'No internet? Keep selling';
+
+  @override
+  String get syncHowOfflineBody =>
+      'New orders are saved on this phone. In Orders they show at the top as \"Saved on phone\".';
+
+  @override
+  String get syncHowOnlineTitle => 'Back online, they go by themselves';
+
+  @override
+  String get syncHowOnlineBody =>
+      'Orders are sent when the internet comes back, when you open the app, and every 15 minutes. Tap Sync now to send them at once.';
+
+  @override
+  String get syncHowFailedTitle => 'Couldn\'t sync? Tap the order';
+
+  @override
+  String get syncHowFailedBody =>
+      'You\'ll see Odoo\'s reason. Fix it (or ask your manager), then tap Try again — or Discard it.';
+
+  @override
+  String syncOrderFor(String customer) {
+    return 'New order · $customer';
+  }
+
+  @override
+  String get offlineDataTitle => 'Offline data';
+
+  @override
+  String get offlineDataBody =>
+      'What the app keeps on this phone to work without internet. It updates by itself when you\'re online.';
+
+  @override
+  String get offlineDataNever => 'Not downloaded yet';
+
+  @override
+  String offlineDataLast(String date, String time) {
+    return 'Downloaded $date, $time';
+  }
+
+  @override
+  String get offlineDataDownload => 'Download now';
+
+  @override
+  String get offlineDataDownloading => 'Downloading…';
+
+  @override
+  String get offlineDataPreparing => 'Getting ready for offline';
+
+  @override
+  String offlineDataProgress(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get offlineDataReady => 'Ready to work offline';
+
+  @override
+  String get offlineDataFailed => 'Some data couldn\'t download. It will try again when you\'re online.';
+
+  @override
+  String get offlineStepChoices => 'Order form choices';
+
+  @override
+  String get offlineStepCustomers => 'Customers';
+
+  @override
+  String get offlineStepProducts => 'Products';
+
+  @override
+  String get offlineStepOrders => 'Your orders';
+
+  @override
+  String get offlineStepDashboard => 'Dashboard';
+
+  @override
+  String get offlineStepNotifications => 'Notifications';
+
+  @override
+  String get offlineStepProfile => 'Profile';
+
+  @override
+  String offlineStepCount(int count) {
+    return '$count saved';
+  }
 }

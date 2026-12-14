@@ -35,7 +35,9 @@ class DashboardSalesCubit extends Cubit<DashboardSalesState> {
 
     result.fold(
       (failure) => emit(DashboardSalesState(orders: state.orders, failure: failure)),
-      (orders) => emit(DashboardSalesState(orders: orders)),
+      (orders) {
+        emit(DashboardSalesState(orders: orders));
+      },
     );
   }
 }

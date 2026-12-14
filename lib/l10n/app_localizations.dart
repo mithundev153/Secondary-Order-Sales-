@@ -2605,6 +2605,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Odoo didn\'t keep the change. Ask the admin to check your contact in Odoo.'**
   String get profileNotSaved;
+
+  /// No description provided for @salesOfflineFormTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline — you can still order'**
+  String get salesOfflineFormTitle;
+
+  /// No description provided for @salesOfflineFormBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This order is saved on this phone and goes to Odoo by itself when you\'re back online. Until then it shows in Orders as \"Saved on phone\".'**
+  String get salesOfflineFormBody;
+
+  /// No description provided for @syncHowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How offline orders work'**
+  String get syncHowTitle;
+
+  /// No description provided for @syncHowOfflineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet? Keep selling'**
+  String get syncHowOfflineTitle;
+
+  /// No description provided for @syncHowOfflineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'New orders are saved on this phone. In Orders they show at the top as \"Saved on phone\".'**
+  String get syncHowOfflineBody;
+
+  /// No description provided for @syncHowOnlineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Back online, they go by themselves'**
+  String get syncHowOnlineTitle;
+
+  /// No description provided for @syncHowOnlineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders are sent when the internet comes back, when you open the app, and every 15 minutes. Tap Sync now to send them at once.'**
+  String get syncHowOnlineBody;
+
+  /// No description provided for @syncHowFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sync? Tap the order'**
+  String get syncHowFailedTitle;
+
+  /// No description provided for @syncHowFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll see Odoo\'s reason. Fix it (or ask your manager), then tap Try again — or Discard it.'**
+  String get syncHowFailedBody;
+
+  /// No description provided for @syncOrderFor.
+  ///
+  /// In en, this message translates to:
+  /// **'New order · {customer}'**
+  String syncOrderFor(String customer);
+
+  /// No description provided for @offlineDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline data'**
+  String get offlineDataTitle;
+
+  /// No description provided for @offlineDataBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What the app keeps on this phone to work without internet. It updates by itself when you\'re online.'**
+  String get offlineDataBody;
+
+  /// No description provided for @offlineDataNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Not downloaded yet'**
+  String get offlineDataNever;
+
+  /// No description provided for @offlineDataLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded {date}, {time}'**
+  String offlineDataLast(String date, String time);
+
+  /// No description provided for @offlineDataDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download now'**
+  String get offlineDataDownload;
+
+  /// No description provided for @offlineDataDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading…'**
+  String get offlineDataDownloading;
+
+  /// No description provided for @offlineDataPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting ready for offline'**
+  String get offlineDataPreparing;
+
+  /// No description provided for @offlineDataProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String offlineDataProgress(int done, int total);
+
+  /// No description provided for @offlineDataReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to work offline'**
+  String get offlineDataReady;
+
+  /// No description provided for @offlineDataFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Some data couldn\'t download. It will try again when you\'re online.'**
+  String get offlineDataFailed;
+
+  /// No description provided for @offlineStepChoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Order form choices'**
+  String get offlineStepChoices;
+
+  /// No description provided for @offlineStepCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get offlineStepCustomers;
+
+  /// No description provided for @offlineStepProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get offlineStepProducts;
+
+  /// No description provided for @offlineStepOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Your orders'**
+  String get offlineStepOrders;
+
+  /// No description provided for @offlineStepDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get offlineStepDashboard;
+
+  /// No description provided for @offlineStepNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get offlineStepNotifications;
+
+  /// No description provided for @offlineStepProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get offlineStepProfile;
+
+  /// No description provided for @offlineStepCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} saved'**
+  String offlineStepCount(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

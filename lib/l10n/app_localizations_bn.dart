@@ -1396,4 +1396,99 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get profileNotSaved => 'Odoo পরিবর্তনটি রাখেনি। Odoo-তে আপনার কন্ট্যাক্ট দেখতে অ্যাডমিনকে বলুন।';
+
+  @override
+  String get salesOfflineFormTitle => 'আপনি অফলাইনে — তবুও অর্ডার করতে পারবেন';
+
+  @override
+  String get salesOfflineFormBody =>
+      'এই অর্ডারটি ফোনে সেভ থাকবে, অনলাইনে ফিরলে নিজে থেকেই Odoo-তে চলে যাবে। ততক্ষণ Orders-এ \"ফোনে সেভ\" হিসেবে দেখাবে।';
+
+  @override
+  String get syncHowTitle => 'অফলাইন অর্ডার কীভাবে কাজ করে';
+
+  @override
+  String get syncHowOfflineTitle => 'ইন্টারনেট নেই? বিক্রি চালিয়ে যান';
+
+  @override
+  String get syncHowOfflineBody => 'নতুন অর্ডার এই ফোনে সেভ থাকে। Orders-এ সবার উপরে \"ফোনে সেভ\" হিসেবে দেখায়।';
+
+  @override
+  String get syncHowOnlineTitle => 'অনলাইনে ফিরলে নিজেই চলে যায়';
+
+  @override
+  String get syncHowOnlineBody =>
+      'ইন্টারনেট ফিরলে, অ্যাপ খুললে আর প্রতি ১৫ মিনিটে অর্ডার পাঠানো হয়। এখনই পাঠাতে Sync now চাপুন।';
+
+  @override
+  String get syncHowFailedTitle => 'সিঙ্ক হয়নি? অর্ডারটিতে ট্যাপ করুন';
+
+  @override
+  String get syncHowFailedBody =>
+      'Odoo কেন নেয়নি তা দেখাবে। ঠিক করে (বা ম্যানেজারকে জানিয়ে) আবার চেষ্টা করুন — অথবা বাদ দিন।';
+
+  @override
+  String syncOrderFor(String customer) {
+    return 'নতুন অর্ডার · $customer';
+  }
+
+  @override
+  String get offlineDataTitle => 'অফলাইন ডেটা';
+
+  @override
+  String get offlineDataBody => 'ইন্টারনেট ছাড়া কাজের জন্য অ্যাপ যা এই ফোনে রাখে। অনলাইনে থাকলে নিজেই আপডেট হয়।';
+
+  @override
+  String get offlineDataNever => 'এখনো ডাউনলোড হয়নি';
+
+  @override
+  String offlineDataLast(String date, String time) {
+    return 'ডাউনলোড হয়েছে $date, $time';
+  }
+
+  @override
+  String get offlineDataDownload => 'এখনই ডাউনলোড করুন';
+
+  @override
+  String get offlineDataDownloading => 'ডাউনলোড হচ্ছে…';
+
+  @override
+  String get offlineDataPreparing => 'অফলাইনের জন্য প্রস্তুত হচ্ছে';
+
+  @override
+  String offlineDataProgress(int done, int total) {
+    return '$totalটির মধ্যে $doneটি';
+  }
+
+  @override
+  String get offlineDataReady => 'অফলাইনে কাজের জন্য প্রস্তুত';
+
+  @override
+  String get offlineDataFailed => 'কিছু ডেটা ডাউনলোড হয়নি। অনলাইনে থাকলে আবার চেষ্টা করবে।';
+
+  @override
+  String get offlineStepChoices => 'অর্ডার ফর্মের অপশন';
+
+  @override
+  String get offlineStepCustomers => 'কাস্টমার';
+
+  @override
+  String get offlineStepProducts => 'প্রোডাক্ট';
+
+  @override
+  String get offlineStepOrders => 'আপনার অর্ডার';
+
+  @override
+  String get offlineStepDashboard => 'ড্যাশবোর্ড';
+
+  @override
+  String get offlineStepNotifications => 'নোটিফিকেশন';
+
+  @override
+  String get offlineStepProfile => 'প্রোফাইল';
+
+  @override
+  String offlineStepCount(int count) {
+    return '$countটি সেভ';
+  }
 }

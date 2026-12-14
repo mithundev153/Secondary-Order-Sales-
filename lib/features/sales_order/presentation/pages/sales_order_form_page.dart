@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gbserp/core/common/connectivity/connectivity_cubit.dart';
+import 'package:gbserp/core/common/connectivity/connectivity_state.dart';
 import 'package:gbserp/core/di/service_locator.dart';
 import 'package:gbserp/core/error/error_text.dart';
 import 'package:gbserp/core/presentation/smart/smart.dart';
@@ -16,8 +18,24 @@ import 'package:gbserp/features/sales_order/presentation/widgets/sales_line_widg
 import 'package:gbserp/features/sales_order/presentation/widgets/sales_order_widgets.dart';
 import 'package:gbserp/l10n/app_localizations.dart';
 
+/// A new sales order for one customer — the web's order form, one card at a time:
+///
+/// * **Customer** — name, code and type, balance against credit limit.
+/// * **Order info** — sales channel, type, pricelist, payment terms, region (Local / Foreign),
+///   VAT / Non VAT, Bonded / Non Bonded, demo SO.
+/// * **Delivery** — invoice and delivery address, delivery mode, operating unit, expiration,
+///   PO / reference and PO date.
+/// * **Order lines** — each product with quantity × price and its subtotal; "Add product" opens the
+///   catalogue, a tap on a line opens its fields (packing, commission, discounts).
+/// * **Totals** — taxable amount (VAT excluded), VAT, total amount due; and why the order will need
+///   acceptance, live, as the lines change.
+///
+/// "Review order" at the bottom.
 class SalesOrderFormPage extends StatefulWidget {
+  /// The customer to start on; null opens the form empty, the customer picked on it (as the web's
+  /// "New" does).
   final Customer? customer;
+
   const SalesOrderFormPage({super.key, this.customer});
 
   @override
@@ -61,6 +79,7 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
   }
 
   Future<void> _addProduct() async {
+    // Prices come from the customer's pricelist: the customer first.
     if (_cubit.state.header.customer.isNone) {
       SmartToast.info(context, AppLocalizations.of(context)!.salesPickCustomerFirst);
       return;
@@ -153,12 +172,7 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
               : SafeArea(
                   top: false,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      UISpace.paddingM,
-                      UISpace.space2,
-                      UISpace.paddingM,
-                      UISpace.paddingM,
-                    ),
+                    padding: const EdgeInsets.fromLTRB(UISpace.paddingM, UISpace.space2, UISpace.paddingM, UISpace.paddingM),
                     child: PrimaryButtonWidget(
                       width: double.infinity,
                       text: l.salesReviewButton(money(state.totals.total, state.header.type?.currency ?? 'BDT')),
@@ -201,6 +215,7 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(UISpace.paddingM, UISpace.space3, UISpace.paddingM, UISpace.space8),
       children: [
+        const _OfflineOrderNote(),
         // --- Customer
         DashboardSectionCard(
           title: l.salesCustomer,
@@ -224,11 +239,7 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
             if (!customer.isNone) ...[
               if (customer.phone.isNotEmpty || customer.contactPerson.isNotEmpty)
                 Caption(
-                  [
-                    customer.customerType,
-                    customer.contactPerson,
-                    customer.phone,
-                  ].where((s) => s.isNotEmpty).join(' · '),
+                  [customer.customerType, customer.contactPerson, customer.phone].where((s) => s.isNotEmpty).join(' · '),
                   color: AppColors.fgMuted,
                 ),
               CustomerCreditFigures(customer: customer),
@@ -360,10 +371,7 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
                 icon: Icons.event_outlined,
                 label: header.poDate == null ? l.salesPickDate : DateTimeHelper.toDate(date: header.poDate!),
                 isActive: header.poDate != null,
-                onTap: () => _pickDate(
-                  header.poDate ?? DateTime.now(),
-                  (d) => _cubit.update((h) => h.copyWith(poDate: () => d)),
-                ),
+                onTap: () => _pickDate(header.poDate ?? DateTime.now(), (d) => _cubit.update((h) => h.copyWith(poDate: () => d))),
                 onClear: header.poDate == null ? null : () => _cubit.update((h) => h.copyWith(poDate: () => null)),
               ),
             ),
@@ -380,9 +388,7 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
             if (state.lines.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: UISpace.space3),
-                child: Center(
-                  child: BodySmall(l.salesNoLines, color: AppColors.fgMuted, align: TextAlign.center),
-                ),
+                child: Center(child: BodySmall(l.salesNoLines, color: AppColors.fgMuted, align: TextAlign.center)),
               ),
             for (final line in state.lines)
               SalesLineTile(
@@ -409,16 +415,9 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
           rows: [
             DetailSummaryRow(label: l.salesTaxable, value: money(totals.taxable, currency)),
             if (header.vat == VatType.vat)
-              DetailSummaryRow(
-                label: l.salesVatAmount(qtyText(SalesOrderMath.vatRate)),
-                value: money(totals.vatAmount, currency),
-              ),
+              DetailSummaryRow(label: l.salesVatAmount(qtyText(SalesOrderMath.vatRate)), value: money(totals.vatAmount, currency)),
             if (totals.commission > 0)
-              DetailSummaryRow(
-                label: l.salesCommission,
-                note: l.salesCommissionNote,
-                value: money(totals.commission, currency),
-              ),
+              DetailSummaryRow(label: l.salesCommission, note: l.salesCommissionNote, value: money(totals.commission, currency)),
           ],
           totalLabel: l.salesTotalDue,
           total: money(totals.total, currency),
@@ -432,6 +431,49 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
           DetailFooterNote(icon: AssetIcons.info, text: l.salesDemoNote, iconColor: AppColors.warning700),
         ],
       ],
+    );
+  }
+}
+
+/// Offline only: says up front that this order will be kept on the phone and sent by itself, and
+/// where to find it meanwhile.
+class _OfflineOrderNote extends StatelessWidget {
+  const _OfflineOrderNote();
+
+  @override
+  Widget build(BuildContext context) {
+    final offline = context.select<ConnectivityCubit, bool>((c) => c.state is ConnectivityOffline);
+    if (!offline) return const SizedBox.shrink();
+    final l = AppLocalizations.of(context)!;
+    const tone = SmartTone.warning;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: UISpace.space3),
+      child: Container(
+        padding: const EdgeInsets.all(UISpace.space3),
+        decoration: BoxDecoration(
+          color: tone.soft,
+          borderRadius: UIRadius.lg,
+          border: Border.all(color: tone.strong.withValues(alpha: 0.25)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.cloud_off_rounded, color: tone.ink),
+            const SizedBox(width: UISpace.space3),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  TitleSmall(l.salesOfflineFormTitle, color: tone.ink),
+                  const SizedBox(height: UISpace.space1),
+                  BodySmall(l.salesOfflineFormBody, color: AppColors.fgMuted),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
