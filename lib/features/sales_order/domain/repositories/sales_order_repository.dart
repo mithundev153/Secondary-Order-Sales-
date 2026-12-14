@@ -44,6 +44,10 @@ abstract class SalesOrderRepository {
   Future<Either<Failure, SalesOrderDetail>> submitDraft(int id);
 
   /// Only a draft, or one waiting for approval, can be cancelled.
+  /// The order as a PDF, saved on the phone; answers the file's path. Offline, the copy saved by
+  /// an earlier download.
+  Future<Either<Failure, String>> downloadOrderPdf(int id, String number);
+
   Future<Either<Failure, SalesOrderDetail>> cancelOrder(int id, {String reason = ''});
 }
 

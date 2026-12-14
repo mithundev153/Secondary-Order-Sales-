@@ -1509,4 +1509,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String notifySubmittedBody(Object number, Object customer) {
     return '$number for $customer is waiting for sales approval.';
   }
+
+  @override
+  String get salesDownloadPdf => 'Download PDF';
+
+  @override
+  String get salesPdfSaved => 'PDF saved on this phone';
+
+  @override
+  String salesPdfSavedAt(String path) {
+    return 'PDF saved. No app on this phone opens PDFs — it\'s at $path';
+  }
 }

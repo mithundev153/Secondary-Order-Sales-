@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:developer' as developer;
+import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:gbserp/core/error/failures.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:gbserp/core/network/network_status.dart';
 import 'package:gbserp/core/odoo/odoo_client.dart';
 import 'package:gbserp/core/offline/cache/cache_store.dart';
@@ -886,25 +888,43 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
     await _runWizard(result, depth: 0);
   }
 
-  Future<void> _runWizard(dynamic action, {required int depth}) async {
+  /// [cancelling]: the wizard confirms a cancellation (its "Cancel …" button is the one to press,
+  /// and a reason field, when it has one, gets [reason]).
+  Future<void> _runWizard(dynamic action, {required int depth, bool cancelling = false, String reason = ''}) async {
     if (depth > 2 || action is! Map || action['type'] != 'ir.actions.act_window') return;
     final model = '${action['res_model'] ?? ''}';
     if (model.isEmpty || model == 'sale.order') return;
     final context = action['context'] is Map ? Map<String, dynamic>.from(action['context'] as Map) : <String, dynamic>{};
-    developer.log('Submit opened wizard $model', name: 'odoo');
+    developer.log('${cancelling ? 'Cancel' : 'Submit'} opened wizard $model', name: 'odoo');
+
+    // A reason / note field on the wizard gets the user's reason.
+    final values = <String, dynamic>{};
+    if (cancelling) {
+      try {
+        final fields = await _fields(model);
+        for (final name in const ['cancel_reason', 'reason', 'note', 'comment']) {
+          if (fields.containsKey(name)) {
+            values[name] = reason;
+            break;
+          }
+        }
+      } on OdooException {
+        // No fields to read: create it bare.
+      }
+    }
 
     final existing = _id(action['res_id']);
     final wizardId = existing != null && existing > 0
         ? existing
         : (await _odoo.call(model, 'create', params: {
-            'vals_list': [<String, dynamic>{}],
+            'vals_list': [values],
           }, context: context) as List).first as int;
-    final button = await _findSubmitMethod(model, fallback: '');
+    final button = await _findSubmitMethod(model, fallback: '', cancelling: cancelling);
     if (button.isEmpty) {
       throw OdooException(status: 422, message: 'Odoo asks for a confirmation ($model). Open the order on the web to finish.');
     }
     final next = await _odoo.call(model, button, ids: [wizardId], context: context);
-    await _runWizard(next, depth: depth + 1);
+    await _runWizard(next, depth: depth + 1, cancelling: cancelling, reason: reason);
   }
 
   /// [model]'s form buttons that call a method, as (method, label, css class).
@@ -959,15 +979,17 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
 
   Set<String>? _formMethods;
 
-  Future<String> _findSubmitMethod(String model, {required String fallback}) async {
+  Future<String> _findSubmitMethod(String model, {required String fallback, bool cancelling = false}) async {
     try {
       final buttons = await _formButtons(model);
-      bool unwanted((String, String, String) b) =>
-          b.$1.isEmpty || RegExp(r'cancel|reject|refuse|back|reset|discard|close').hasMatch('${b.$1} ${b.$2}');
+      // Confirming a cancellation, "Cancel order" is the button; otherwise it is the one to avoid.
+      final avoid = cancelling ? RegExp(r'reject|refuse|back|reset|discard|close') : RegExp(r'cancel|reject|refuse|back|reset|discard|close');
+      bool unwanted((String, String, String) b) => b.$1.isEmpty || avoid.hasMatch('${b.$1} ${b.$2}');
       final patterns = [
-        RegExp(r'submit|send.*approv'),
-        RegExp(r'approv'),
-        if (model != 'sale.order') RegExp(r'confirm|proceed|continue|yes|ok|apply|save'),
+        if (cancelling) RegExp(r'cancel|confirm|yes|ok|proceed|apply'),
+        if (!cancelling) RegExp(r'submit|send.*approv'),
+        if (!cancelling) RegExp(r'approv'),
+        if (model != 'sale.order' && !cancelling) RegExp(r'confirm|proceed|continue|yes|ok|apply|save'),
       ];
       for (final pattern in patterns) {
         final hit = buttons.where((b) => !unwanted(b) && pattern.hasMatch(b.$2)).firstOrNull;
@@ -1464,8 +1486,55 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
   });
 
   @override
+  /// The order's PDF through its portal link (`get_portal_url`, as Odoo's own "Download"): no
+  /// sign-in needed, the link carries the order's access token. Saved under the app's documents as
+  /// `order_pdfs/<number>.pdf`, so it opens offline later too.
+  @override
+  Future<Either<Failure, String>> downloadOrderPdf(int id, String number) => _guard('pdf', () async {
+    final folder = Directory('${(await getApplicationDocumentsDirectory()).path}/order_pdfs');
+    if (!folder.existsSync()) await folder.create(recursive: true);
+    final name = (number.trim().isEmpty || number == '—' ? 'order-$id' : number).replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
+    final file = File('${folder.path}/$name.pdf');
+    try {
+      final url = await _odoo.call('sale.order', 'get_portal_url', ids: [id], params: {
+        'report_type': 'pdf',
+        'download': true,
+      });
+      final bytes = await _odoo.download('$url');
+      await file.writeAsBytes(bytes, flush: true);
+      developer.log('PDF of sale.order $id saved: ${file.path} (${bytes.length} bytes)', name: 'odoo');
+      return file.path;
+    } on OdooException catch (e) {
+      // Offline: the copy from an earlier download.
+      if (OdooClient.isUnreachable(e) && file.existsSync()) return file.path;
+      rethrow;
+    }
+  });
+
+  /// Cancels with the server's own confirmation: this Odoo (`base_cancel_confirm`) only cancels an
+  /// order marked `cancel_confirm` with a `cancel_reason`; otherwise `action_cancel` just opens a
+  /// "confirm cancel" wizard. So the order is marked first, then cancelled; any wizard Odoo still
+  /// opens is filled in and confirmed. Then it checks the order really is cancelled.
   Future<Either<Failure, SalesOrderDetail>> cancelOrder(int id, {String reason = ''}) => _guard('cancel', () async {
-    await _odoo.call('sale.order', 'action_cancel', ids: [id]);
+    final schema = await _loadSchema();
+    final why = reason.trim().isEmpty ? 'Cancelled from the GBSERP app' : reason.trim();
+    if (schema.hasOrder('cancel_confirm')) {
+      await _odoo.call('sale.order', 'write', ids: [id], params: {
+        'vals': {'cancel_confirm': true, if (schema.hasOrder('cancel_reason')) 'cancel_reason': why},
+      });
+    }
+    final result = await _odoo.call('sale.order', 'action_cancel', ids: [id]);
+    developer.log('Cancel sale.order $id → ${result is Map ? result['res_model'] : result}', name: 'odoo');
+    await _runWizard(result, depth: 0, cancelling: true, reason: why);
+
+    final state = (await _odoo.read('sale.order', [id], fields: const ['state'])).firstOrNull?['state'];
+    if (state != 'cancel') {
+      throw OdooException(
+        status: 422,
+        message: 'Odoo did not cancel this order (it is "$state"). It may have deliveries or invoices — '
+            'cancel those first, or ask your manager.',
+      );
+    }
     return _orderDetail(id);
   });
 }

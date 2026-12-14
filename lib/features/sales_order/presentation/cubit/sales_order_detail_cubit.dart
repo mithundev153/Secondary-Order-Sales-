@@ -38,6 +38,13 @@ class SalesOrderDetailCubit extends Cubit<SalesOrderDetailState> {
   /// Returns why it failed, or null when the draft is now waiting for approval.
   Future<Failure?> submitDraft() => _act((id) => _repository.submitDraft(id));
 
+  /// The order's PDF saved on the phone: its path, or why not.
+  Future<Either<Failure, String>> downloadPdf() async {
+    final order = state.detail?.order;
+    if (order == null) return const Left(ServerFailure('dioNotFound'));
+    return _repository.downloadOrderPdf(order.id, order.number);
+  }
+
   /// Returns why it failed, or null when the order is now cancelled.
   Future<Failure?> cancel({String reason = ''}) => _act((id) => _repository.cancelOrder(id, reason: reason));
 

@@ -136,6 +136,50 @@ class OdooClient {
     throw OdooException(status: status, name: body is Map ? '${body['name'] ?? ''}' : '', message: message);
   }
 
+  /// Downloads a file from an Odoo web route (e.g. a portal PDF link from `get_portal_url`), as
+  /// bytes. The database is named on the request; redirects are followed by hand so the session
+  /// cookie Odoo sets on the way is sent back. Throws an [OdooException] when the answer is not a
+  /// file of [contentType] (an error or a login page).
+  Future<List<int>> download(String path, {String contentType = 'application/pdf'}) async {
+    var url = path;
+    if (_database.isNotEmpty && !url.contains('db=')) url += '${url.contains('?') ? '&' : '?'}db=$_database';
+    final cookies = <String, String>{};
+    for (var hop = 0; hop < 6; hop++) {
+      final Response<List<int>> response;
+      try {
+        response = await _dio.get<List<int>>(
+          url,
+          options: Options(
+            responseType: ResponseType.bytes,
+            followRedirects: false,
+            headers: {
+              if (_database.isNotEmpty) 'X-Odoo-Database': _database,
+              if (cookies.isNotEmpty) 'Cookie': cookies.entries.map((c) => '${c.key}=${c.value}').join('; '),
+              'User-Agent': 'GBSERP-mobile',
+            },
+          ),
+        );
+      } on DioException catch (e) {
+        throw OdooException.transport(e);
+      }
+      for (final header in response.headers['set-cookie'] ?? const <String>[]) {
+        final pair = header.split(';').first.split('=');
+        if (pair.length >= 2) cookies[pair.first.trim()] = pair.sublist(1).join('=').trim();
+      }
+      final status = response.statusCode ?? 0;
+      final location = response.headers.value('location');
+      if (status >= 300 && status < 400 && location != null) {
+        url = location;
+        continue;
+      }
+      final type = response.headers.value('content-type') ?? '';
+      if (status == 200 && type.contains(contentType)) return response.data ?? const [];
+      developer.log('Odoo download $path → $status $type', name: 'odoo');
+      throw OdooException(status: status == 200 ? 422 : status, message: 'Odoo did not send the file ($status)');
+    }
+    throw const OdooException(status: 508, message: 'Too many redirects');
+  }
+
   /// The saved answer for [key]; else [error] (offline with nothing saved yet).
   Future<dynamic> _fromCache(String key, OdooException error) async {
     final saved = await _cache?.read(key);

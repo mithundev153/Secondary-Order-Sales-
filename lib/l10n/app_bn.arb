@@ -452,5 +452,8 @@
   "notifyDraftTitle": "অর্ডার Odoo-তে সেভ হয়েছে",
   "notifyDraftBody": "{customer}-এর {number} ড্রাফট আছে। অনুমোদনের জন্য পাঠাতে খুলুন।",
   "notifySubmittedTitle": "অনুমোদনের জন্য পাঠানো হয়েছে",
-  "notifySubmittedBody": "{customer}-এর {number} সেলস অনুমোদনের অপেক্ষায়।"
+  "notifySubmittedBody": "{customer}-এর {number} সেলস অনুমোদনের অপেক্ষায়।",
+  "salesDownloadPdf": "PDF ডাউনলোড",
+  "salesPdfSaved": "PDF ফোনে সেভ হয়েছে",
+  "salesPdfSavedAt": "PDF সেভ হয়েছে, কিন্তু ফোনে PDF খোলার অ্যাপ নেই — ফাইলটি আছে {path}"
 }

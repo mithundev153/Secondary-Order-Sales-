@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:gbserp/core/common/domain/entities/document_report.dart';
 import 'package:gbserp/core/di/service_locator.dart';
 import 'package:gbserp/core/error/error_text.dart';
 import 'package:gbserp/core/error/failures.dart';
@@ -72,6 +73,20 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
     await _after(await _cubit.cancel(), l.salesCancelled);
   }
 
+  /// The order's printables in the common reports sheet (download on a tap, open in the phone's PDF
+  /// viewer, share or print from there). Approved orders have the sales order PDF.
+  void _openReports(SalesOrder order) {
+    final l = AppLocalizations.of(context)!;
+    DocumentReportsSheet.show(
+      context: context,
+      documentName: order.number,
+      reports: [
+        DocumentReportEntity(type: 'sale-order', name: l.salesDetailTitle, filename: '${order.number}.pdf'),
+      ],
+      download: (_) => _cubit.downloadPdf(),
+    );
+  }
+
   Future<void> _after(Failure? failure, String done) async {
     if (!mounted) return;
     final l = AppLocalizations.of(context)!;
@@ -126,6 +141,10 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
         maxContentWidth: layout.maxContentWidth,
         onBack: _back,
         painter: painter,
+        // Approved: its PDF, through the reports sheet.
+        actionIcon: order.status == SalesOrderStatus.approved ? AssetIcons.download : null,
+        actionLabel: order.status == SalesOrderStatus.approved ? l.salesDownloadPdf : null,
+        onAction: order.status == SalesOrderStatus.approved ? () => _openReports(order) : null,
       ),
       hero: (layout) => DetailHero(
         overlap: layout.overlap,

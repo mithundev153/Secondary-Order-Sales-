@@ -1507,4 +1507,15 @@ class AppLocalizationsBn extends AppLocalizations {
   String notifySubmittedBody(Object number, Object customer) {
     return '$customer-এর $number সেলস অনুমোদনের অপেক্ষায়।';
   }
+
+  @override
+  String get salesDownloadPdf => 'PDF ডাউনলোড';
+
+  @override
+  String get salesPdfSaved => 'PDF ফোনে সেভ হয়েছে';
+
+  @override
+  String salesPdfSavedAt(String path) {
+    return 'PDF সেভ হয়েছে, কিন্তু ফোনে PDF খোলার অ্যাপ নেই — ফাইলটি আছে $path';
+  }
 }

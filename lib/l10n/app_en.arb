@@ -851,5 +851,9 @@
   "@notifyDraftBody": {"placeholders": {"number": {"type": "Object"}, "customer": {"type": "Object"}}},
   "notifySubmittedTitle": "Sent for approval",
   "notifySubmittedBody": "{number} for {customer} is waiting for sales approval.",
-  "@notifySubmittedBody": {"placeholders": {"number": {"type": "Object"}, "customer": {"type": "Object"}}}
+  "@notifySubmittedBody": {"placeholders": {"number": {"type": "Object"}, "customer": {"type": "Object"}}},
+  "salesDownloadPdf": "Download PDF",
+  "salesPdfSaved": "PDF saved on this phone",
+  "salesPdfSavedAt": "PDF saved. No app on this phone opens PDFs — it's at {path}",
+  "@salesPdfSavedAt": {"placeholders": {"path": {"type": "String"}}}
 }

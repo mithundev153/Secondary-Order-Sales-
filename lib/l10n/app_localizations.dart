@@ -2797,6 +2797,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{number} for {customer} is waiting for sales approval.'**
   String notifySubmittedBody(Object number, Object customer);
+
+  /// No description provided for @salesDownloadPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Download PDF'**
+  String get salesDownloadPdf;
+
+  /// No description provided for @salesPdfSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF saved on this phone'**
+  String get salesPdfSaved;
+
+  /// No description provided for @salesPdfSavedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF saved. No app on this phone opens PDFs — it\'s at {path}'**
+  String salesPdfSavedAt(String path);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
