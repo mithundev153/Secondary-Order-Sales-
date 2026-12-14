@@ -1,13 +1,13 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:gbserp/core/presentation/smart/smart.dart';
 import 'package:gbserp/core/theme/app_colors.dart';
 import 'package:gbserp/core/utils/ui_spacing.dart';
 import 'package:gbserp/features/sales_order/domain/entities/sales_order_entities.dart';
 import 'package:gbserp/features/sales_order/presentation/widgets/sales_order_widgets.dart';
 import 'package:gbserp/l10n/app_localizations.dart';
+import 'package:intl/intl.dart';
 
 /// Money in a few characters for a small tile: ৳950, ৳12.5k, ৳3.2L.
 String compactMoney(double amount) {
@@ -46,7 +46,9 @@ class SalesDashboardStats {
     for (var i = 6; i >= 0; i--) {
       final start = today.subtract(Duration(days: i));
       final end = start.add(const Duration(days: 1));
-      final total = live.where((o) => !o.date.isBefore(start) && o.date.isBefore(end)).fold(0.0, (sum, o) => sum + o.total);
+      final total = live
+          .where((o) => !o.date.isBefore(start) && o.date.isBefore(end))
+          .fold(0.0, (sum, o) => sum + o.total);
       week.add((start, total));
     }
 
@@ -67,7 +69,9 @@ class SalesDashboardStats {
     for (var i = 5; i >= 0; i--) {
       final start = DateTime(_now.year, _now.month - i);
       final end = DateTime(_now.year, _now.month - i + 1);
-      final total = live.where((o) => !o.date.isBefore(start) && o.date.isBefore(end)).fold(0.0, (sum, o) => sum + o.total);
+      final total = live
+          .where((o) => !o.date.isBefore(start) && o.date.isBefore(end))
+          .fold(0.0, (sum, o) => sum + o.total);
       months.add((start, total));
     }
   }
@@ -164,13 +168,14 @@ class SalesMonthHero extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Expanded(
-                        child: Label(l.salesDashMonthValue(month), color: Colors.white70),
-                      ),
+                      Expanded(child: Label(l.salesDashMonthValue(month), color: Colors.white70)),
                       if (change != null)
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: UISpace.space2, vertical: UISpace.space0),
-                          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: UIRadius.pill),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.18),
+                            borderRadius: UIRadius.pill,
+                          ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -180,7 +185,10 @@ class SalesMonthHero extends StatelessWidget {
                                 color: Colors.white,
                               ),
                               const SizedBox(width: UISpace.space1),
-                              CaptionBold('${change >= 0 ? '+' : ''}${change.toStringAsFixed(1)}%', color: Colors.white),
+                              CaptionBold(
+                                '${change >= 0 ? '+' : ''}${change.toStringAsFixed(1)}%',
+                                color: Colors.white,
+                              ),
                             ],
                           ),
                         ),
@@ -252,29 +260,50 @@ class SalesWeekCard extends StatelessWidget {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: UISpace.space1),
+                  // The bar takes whatever height the labels leave, so a larger text size can't
+                  // push the column past the card (it used to overflow by a pixel).
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      if (value > 0) ...[
-                        FittedBox(fit: BoxFit.scaleDown, child: CaptionSmall(compactMoney(value), color: AppColors.fgMuted)),
-                        const SizedBox(height: UISpace.space1),
-                      ],
-                      TweenAnimationBuilder<double>(
-                        tween: Tween(begin: 0, end: top == 0 ? 0 : value / top),
-                        duration: Duration(milliseconds: 450 + i * 60),
-                        curve: Curves.easeOutCubic,
-                        builder: (context, t, _) => Container(
-                          height: max(4.0, 64 * t),
-                          decoration: BoxDecoration(
-                            color: i == days.length - 1 ? AppColors.primary : AppColors.brand100,
-                            borderRadius: const BorderRadius.vertical(top: Radius.circular(6), bottom: Radius.circular(2)),
-                          ),
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            if (value > 0) ...[
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: CaptionSmall(compactMoney(value), color: AppColors.fgMuted),
+                              ),
+                              const SizedBox(height: UISpace.space1),
+                            ],
+                            Flexible(
+                              child: TweenAnimationBuilder<double>(
+                                tween: Tween(begin: 0, end: top == 0 ? 0 : value / top),
+                                duration: Duration(milliseconds: 450 + i * 60),
+                                curve: Curves.easeOutCubic,
+                                builder: (context, t, _) => FractionallySizedBox(
+                                  heightFactor: t.clamp(0.05, 1.0),
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: i == days.length - 1 ? AppColors.primary : AppColors.brand100,
+                                      borderRadius: const BorderRadius.vertical(
+                                        top: Radius.circular(6),
+                                        bottom: Radius.circular(2),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       const SizedBox(height: UISpace.space1Half),
-                      i == days.length - 1
-                          ? CaptionBold(l.salesDashToday, color: AppColors.primary)
-                          : CaptionSmall(weekday.format(day), color: AppColors.fgMuted),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: i == days.length - 1
+                            ? CaptionBold(l.salesDashToday, color: AppColors.primary)
+                            : CaptionSmall(weekday.format(day), color: AppColors.fgMuted),
+                      ),
                     ],
                   ),
                 ),
@@ -408,8 +437,13 @@ class SalesTrendCard extends StatelessWidget {
                               i == months.length - 1 ? AppColors.primary : AppColors.brand300,
                               strength: 1.4,
                             ),
-                            borderRadius: const BorderRadius.vertical(top: Radius.circular(8), bottom: Radius.circular(3)),
-                            boxShadow: i == months.length - 1 ? Smart3D.glow(AppColors.primary, alpha: 0.25, blur: 10) : null,
+                            borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(8),
+                              bottom: Radius.circular(3),
+                            ),
+                            boxShadow: i == months.length - 1
+                                ? Smart3D.glow(AppColors.primary, alpha: 0.25, blur: 10)
+                                : null,
                           ),
                         ),
                       ),

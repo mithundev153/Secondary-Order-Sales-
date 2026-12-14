@@ -775,7 +775,8 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
             ),
       ]..sort((a, b) => a.at.compareTo(b.at));
       return events;
-    } on OdooException catch (e) {
+    } catch (e) {
+      // The history is a bonus: the order still opens without it.
       developer.log('Approval logs not readable: $e', name: 'odoo');
       return const [];
     }
@@ -893,6 +894,16 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
     ?schema.order(OrderFieldKey.daStatus)?.name,
   ]);
 
+  /// The signed-in user's orders: those they sell (Salesperson) or made from the app — Odoo may
+  /// give a new order the customer's own salesperson instead of its creator.
+  static List<dynamic> _mine(int? uid) => uid == null || uid <= 0
+      ? const []
+      : [
+          '|',
+          ['user_id', '=', uid],
+          ['create_uid', '=', uid],
+        ];
+
   /// "2026-12-14 06:00:00": a local time as Odoo stores it (UTC).
   static String _utc(DateTime local) {
     final u = local.toUtc();
@@ -910,7 +921,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
     final uid = await _uid();
     final search = query.search.trim();
     final domain = <dynamic>[
-      if (uid != null && uid > 0) ['user_id', '=', uid],
+      ..._mine(uid),
       // The app's status comes from Odoo's state (and its label): ask for the states that give it.
       if (query.status case final status?)
         ['state', 'in', [for (final (value, _) in schema.states) if (_status(schema, value) == status) value]],
@@ -944,7 +955,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
     final rows = await _odoo.searchRead(
       'sale.order',
       domain: [
-        if (uid != null && uid > 0) ['user_id', '=', uid],
+        ..._mine(uid),
         ['date_order', '>=', _utc(from)],
       ],
       fields: _listFields(schema),
