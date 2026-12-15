@@ -52,6 +52,9 @@ dependencies:
   open_file: ^3.5.10
   image_picker: ^1.2.4
   file_picker: 10.3.10
+  share_plus: 10.1.4
+  url_launcher: ^6.3.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -115,7 +118,7 @@ flutter_native_splash:
 
 # App icon (Secondary Sales). After changing it run:                                  # ←
 #   dart run flutter_launcher_icons                                                    # ←
-flutter_launcher_icons:                                                                # ←
+flutter_launcher_icons: # ←
   image_path: "assets/icon/app_icon.png"                                               # ←
   android: "launcher_icon"                                                             # ←
   ios: true                                                                            # ←

@@ -184,6 +184,10 @@ class Product extends Equatable {
   final String uom;
   final List<PackingUnit> packings;
 
+  /// What can still be sold from stock now (on hand less what other orders hold), in [uom]; null
+  /// when the product isn't stocked or Odoo didn't say.
+  final double? freeQty;
+
   const Product({
     required this.id,
     required this.code,
@@ -191,13 +195,14 @@ class Product extends Equatable {
     this.description = '',
     this.uom = 'kg',
     this.packings = const [],
+    this.freeQty,
   });
 
   /// "[01-027] Sequestering Agent …"
   String get display => '[$code] $name';
 
   @override
-  List<Object?> get props => [id, code, name, description, uom, packings];
+  List<Object?> get props => [id, code, name, description, uom, packings, freeQty];
 }
 
 /// One line being written on the phone: the product, how much, and at what price, with the agent's
@@ -522,6 +527,8 @@ class SalesOrder extends Equatable {
 
 /// A line of a saved order, with how much has gone out and been invoiced.
 class SalesOrderLine extends Equatable {
+  /// The product's server id (to order it again); null when unknown.
+  final int? productId;
   final String productCode;
   final String productName;
   final String description;
@@ -540,6 +547,7 @@ class SalesOrderLine extends Equatable {
   final double finalDisc;
 
   const SalesOrderLine({
+    this.productId,
     required this.productCode,
     required this.productName,
     this.description = '',
@@ -597,6 +605,21 @@ class SalesOrderDetail extends Equatable {
   /// The proforma invoice of an L/C order ("PI Ref. No."); empty when there is none.
   final String piReference;
 
+  /// How far the goods have gone, in the server's words ("Partially Delivered"); empty when it
+  /// doesn't say.
+  final String deliveryStatus;
+
+  /// How many delivery orders (transfers) the order has.
+  final int deliveryCount;
+
+  /// Billed so far, and still to bill; null when the server doesn't say.
+  final double? amountInvoiced;
+  final double? amountToInvoice;
+
+  /// From the order's posted invoices: paid so far, and still owed on them; null when it has none.
+  final double? amountPaid;
+  final double? amountDue;
+
   const SalesOrderDetail({
     required this.order,
     required this.header,
@@ -611,6 +634,12 @@ class SalesOrderDetail extends Equatable {
     this.documentCount = 0,
     this.invoiceCount = 0,
     this.piReference = '',
+    this.deliveryStatus = '',
+    this.deliveryCount = 0,
+    this.amountInvoiced,
+    this.amountToInvoice,
+    this.amountPaid,
+    this.amountDue,
   });
 
   SalesOrderEvent? eventOf(SalesOrderStatus status) {
@@ -644,4 +673,86 @@ class SalesOrderOptions extends Equatable {
 
   @override
   List<Object?> get props => [salesChannels, types, pricelists, deliveryModes, operatingUnits, paymentTerms];
+}
+
+/// One unpaid customer invoice.
+class DueInvoice extends Equatable {
+  final int id;
+  final String number;
+  final DateTime? date;
+  final DateTime? dueDate;
+  final double total;
+
+  /// Still to be paid.
+  final double due;
+  final String currency;
+
+  const DueInvoice({
+    required this.id,
+    required this.number,
+    this.date,
+    this.dueDate,
+    required this.total,
+    required this.due,
+    this.currency = 'BDT',
+  });
+
+  /// Days past the due date (0 when not due yet, or no due date).
+  int daysLate(DateTime today) {
+    final due = dueDate;
+    if (due == null) return 0;
+    final days = DateTime(today.year, today.month, today.day).difference(DateTime(due.year, due.month, due.day)).inDays;
+    return days > 0 ? days : 0;
+  }
+
+  @override
+  List<Object?> get props => [id, number, date, dueDate, total, due, currency];
+}
+
+/// What a customer owes: their unpaid invoices, by how late, and their last payment.
+class CustomerDues extends Equatable {
+  final List<DueInvoice> invoices;
+  final DateTime? lastPaymentDate;
+  final double? lastPaymentAmount;
+
+  const CustomerDues({this.invoices = const [], this.lastPaymentDate, this.lastPaymentAmount});
+
+  double get totalDue => invoices.fold(0.0, (sum, i) => sum + i.due);
+
+  /// Due amounts by days late: not due yet, 1–30, 31–60, 61–90, over 90.
+  List<double> buckets(DateTime today) {
+    final out = List<double>.filled(5, 0);
+    for (final i in invoices) {
+      final late = i.daysLate(today);
+      final at = late == 0 ? 0 : late <= 30 ? 1 : late <= 60 ? 2 : late <= 90 ? 3 : 4;
+      out[at] += i.due;
+    }
+    return out;
+  }
+
+  double overdue(DateTime today) => invoices.where((i) => i.daysLate(today) > 0).fold(0.0, (sum, i) => sum + i.due);
+
+  @override
+  List<Object?> get props => [invoices, lastPaymentDate, lastPaymentAmount];
+}
+
+/// A customer with when they last ordered and how often.
+class CustomerActivity extends Equatable {
+  final Customer customer;
+
+  /// Their latest order (not cancelled); null when they never ordered.
+  final DateTime? lastOrder;
+  final int orderCount;
+
+  const CustomerActivity({required this.customer, this.lastOrder, this.orderCount = 0});
+
+  /// Days since the last order; null when never ordered.
+  int? daysSince(DateTime today) {
+    final last = lastOrder;
+    if (last == null) return null;
+    return DateTime(today.year, today.month, today.day).difference(DateTime(last.year, last.month, last.day)).inDays;
+  }
+
+  @override
+  List<Object?> get props => [customer, lastOrder, orderCount];
 }

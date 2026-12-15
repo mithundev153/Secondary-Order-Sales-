@@ -22,11 +22,28 @@ Future<T?> showSalesSheet<T>(BuildContext context, {required Widget Function(Bui
   );
 }
 
-class _SheetHeader extends StatelessWidget {
+/// The product's stock as a tag: "In stock: 120 kg", "Only 20 kg in stock" (when [qty] is more),
+/// "Out of stock". Null for a product that isn't stocked (or whose stock Odoo didn't give).
+DashboardTag? stockTag(AppLocalizations l, Product product, {double qty = 0, DashboardTagSize size = DashboardTagSize.medium}) {
+  final free = product.freeQty;
+  if (free == null) return null;
+  final amount = '${qtyText(free)} ${product.uom}';
+  if (free <= 0) return DashboardTag.tone(text: l.salesOutOfStock, tone: DashboardTone.danger, size: size);
+  if (qty > free) return DashboardTag.tone(text: l.salesOnlyInStock(amount), tone: DashboardTone.warning, size: size);
+  return DashboardTag.tone(text: l.salesInStock(amount), tone: DashboardTone.success, size: size);
+}
+
+/// Whether [line] asks for more than is in stock (or the product is out of stock).
+bool shortOfStock(OrderLineDraft line) {
+  final free = line.product.freeQty;
+  return free != null && (free <= 0 || line.qty > free);
+}
+
+class SalesSheetHeader extends StatelessWidget {
   final String title;
   final String? subtitle;
 
-  const _SheetHeader({required this.title, this.subtitle});
+  const SalesSheetHeader({required this.title, this.subtitle});
 
   @override
   Widget build(BuildContext context) {
@@ -160,12 +177,13 @@ class SalesLineTile extends StatelessWidget {
                 ],
               ),
             ),
-            if (line.commission > 0 || line.discAmount > 0 || line.finalDisc > 0 || needsAcceptance) ...[
+            if (line.commission > 0 || line.discAmount > 0 || line.finalDisc > 0 || needsAcceptance || shortOfStock(line)) ...[
               const SizedBox(height: UISpace.space2),
               Wrap(
                 spacing: UISpace.space1Half,
                 runSpacing: UISpace.space1Half,
                 children: [
+                  if (shortOfStock(line)) ?stockTag(l, product, qty: line.qty),
                   if (needsAcceptance)
                     DashboardTag.tone(
                       text: listPrice == null ? l.salesNoListPrice : l.salesBelowList(money(listPrice!, currency)),
@@ -219,7 +237,7 @@ class _ProductPickerSheetState extends State<ProductPickerSheet> {
       height: MediaQuery.sizeOf(context).height * 0.85,
       child: Column(
         children: [
-          _SheetHeader(title: l.salesAddProduct, subtitle: widget.cubit.state.header.pricelist?.name),
+          SalesSheetHeader(title: l.salesAddProduct, subtitle: widget.cubit.state.header.pricelist?.name),
           SearchFieldWidget<void>(
             controller: _search,
             hintText: l.salesProductSearchHint,
@@ -276,6 +294,10 @@ class _ProductPickerSheetState extends State<ProductPickerSheet> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
+                                  if (stockTag(l, product, size: DashboardTagSize.small) case final tag?) ...[
+                                    const SizedBox(height: UISpace.space1),
+                                    tag,
+                                  ],
                                 ],
                               ),
                             ),
@@ -440,7 +462,7 @@ class _LineEditorSheetState extends State<LineEditorSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _SheetHeader(title: product.name, subtitle: '${product.code} · ${product.uom}'),
+          SalesSheetHeader(title: product.name, subtitle: '${product.code} · ${product.uom}'),
           Flexible(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(UISpace.paddingM, 0, UISpace.paddingM, UISpace.space3),
@@ -465,6 +487,19 @@ class _LineEditorSheetState extends State<LineEditorSheet> {
                         : l.salesListPriceNote(money(listPrice, widget.currency)),
                     iconColor: needsAcceptance ? AppColors.danger : AppColors.success700,
                   ),
+                  // Stock: what can still be sold, and a warning when the quantity is more.
+                  if (product.freeQty case final free?) ...[
+                    const SizedBox(height: UISpace.space2),
+                    DetailFooterNote(
+                      icon: shortOfStock(_line) ? AssetIcons.triangleAlert : AssetIcons.packageCheck,
+                      text: free <= 0
+                          ? l.salesOutOfStockNote
+                          : shortOfStock(_line)
+                          ? l.salesShortOfStockNote('${qtyText(free)} ${product.uom}')
+                          : l.salesInStockNote('${qtyText(free)} ${product.uom}'),
+                      iconColor: shortOfStock(_line) ? AppColors.warning700 : AppColors.success700,
+                    ),
+                  ],
                   if (product.packings.isNotEmpty) ...[
                     const SizedBox(height: UISpace.space3),
                     PrimaryDropdownWidget<PackingUnit>(

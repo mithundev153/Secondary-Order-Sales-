@@ -2869,6 +2869,726 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose file'**
   String get salesChooseFile;
+
+  /// No description provided for @salesOrderAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Order again'**
+  String get salesOrderAgain;
+
+  /// No description provided for @salesDeliveryStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get salesDeliveryStatus;
+
+  /// No description provided for @salesDeliveries.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery orders'**
+  String get salesDeliveries;
+
+  /// No description provided for @salesAmountInvoiced.
+  ///
+  /// In en, this message translates to:
+  /// **'Billed'**
+  String get salesAmountInvoiced;
+
+  /// No description provided for @salesAmountToInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to bill'**
+  String get salesAmountToInvoice;
+
+  /// No description provided for @salesPaymentStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get salesPaymentStatus;
+
+  /// No description provided for @salesPaymentPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in full'**
+  String get salesPaymentPaid;
+
+  /// No description provided for @salesPaymentPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly paid'**
+  String get salesPaymentPartial;
+
+  /// No description provided for @salesPaymentNotPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Not paid'**
+  String get salesPaymentNotPaid;
+
+  /// No description provided for @salesAmountPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get salesAmountPaid;
+
+  /// No description provided for @salesAmountDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment due'**
+  String get salesAmountDue;
+
+  /// No description provided for @reportShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get reportShare;
+
+  /// No description provided for @salesDraftResumeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue your order?'**
+  String get salesDraftResumeTitle;
+
+  /// No description provided for @salesDraftResumeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You were making an order for {customer} ({count} products), {when}. Pick up where you left off?'**
+  String salesDraftResumeMessage(String customer, int count, String when);
+
+  /// No description provided for @salesDraftContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get salesDraftContinue;
+
+  /// No description provided for @salesDraftDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Start new'**
+  String get salesDraftDiscard;
+
+  /// No description provided for @customerRequestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer requests'**
+  String get customerRequestsTitle;
+
+  /// No description provided for @customerRequestsDrawerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for a new customer, see approvals'**
+  String get customerRequestsDrawerHint;
+
+  /// No description provided for @customerRequestsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New customers you asked for. An admin checks each one in Odoo; once approved you can order for them.'**
+  String get customerRequestsHint;
+
+  /// No description provided for @customerRequestsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests yet'**
+  String get customerRequestsEmpty;
+
+  /// No description provided for @customerRequestsEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer not in the list? Send their details and an admin will add them.'**
+  String get customerRequestsEmptyHint;
+
+  /// No description provided for @customerRequestNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New customer'**
+  String get customerRequestNew;
+
+  /// No description provided for @customerRequestFromOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer not in the list? Request a new one'**
+  String get customerRequestFromOrder;
+
+  /// No description provided for @customerRequestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New customer'**
+  String get customerRequestTitle;
+
+  /// No description provided for @customerRequestHowItWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the shop\'s details and send. An admin checks them in Odoo and approves; then the customer appears in your list. Works offline too.'**
+  String get customerRequestHowItWorks;
+
+  /// No description provided for @customerRequestAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get customerRequestAbout;
+
+  /// No description provided for @customerRequestName.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop / company name'**
+  String get customerRequestName;
+
+  /// No description provided for @customerRequestNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Rahim Traders'**
+  String get customerRequestNameHint;
+
+  /// No description provided for @customerRequestNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the shop or company name (at least 3 letters)'**
+  String get customerRequestNameRequired;
+
+  /// No description provided for @customerRequestContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact person'**
+  String get customerRequestContact;
+
+  /// No description provided for @customerRequestType.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer type'**
+  String get customerRequestType;
+
+  /// No description provided for @customerRequestUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Functional units (what they buy)'**
+  String get customerRequestUnits;
+
+  /// No description provided for @customerRequestContactCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact and address'**
+  String get customerRequestContactCard;
+
+  /// No description provided for @customerRequestMobileRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a mobile number'**
+  String get customerRequestMobileRequired;
+
+  /// No description provided for @customerRequestStreet.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get customerRequestStreet;
+
+  /// No description provided for @customerRequestStreetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop no., road, market'**
+  String get customerRequestStreetHint;
+
+  /// No description provided for @customerRequestStreetRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the address'**
+  String get customerRequestStreetRequired;
+
+  /// No description provided for @customerRequestCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Area / city'**
+  String get customerRequestCity;
+
+  /// No description provided for @customerRequestCityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Mirpur, Dhaka'**
+  String get customerRequestCityHint;
+
+  /// No description provided for @customerRequestCityRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the area or city'**
+  String get customerRequestCityRequired;
+
+  /// No description provided for @customerRequestPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop photo'**
+  String get customerRequestPhoto;
+
+  /// No description provided for @customerRequestPhotoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A photo of the shop front helps the admin check it. Optional.'**
+  String get customerRequestPhotoHint;
+
+  /// No description provided for @customerRequestGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get customerRequestGallery;
+
+  /// No description provided for @customerRequestDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get customerRequestDocuments;
+
+  /// No description provided for @customerRequestDocumentsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Trade licence, NID, TIN or BIN, if you have them. Optional.'**
+  String get customerRequestDocumentsHint;
+
+  /// No description provided for @customerRequestNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note for the admin'**
+  String get customerRequestNote;
+
+  /// No description provided for @customerRequestNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything the admin should know (credit asked, route…)'**
+  String get customerRequestNoteHint;
+
+  /// No description provided for @customerRequestSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send for approval'**
+  String get customerRequestSend;
+
+  /// No description provided for @customerRequestFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix the fields marked in red'**
+  String get customerRequestFix;
+
+  /// No description provided for @customerRequestPickUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least one functional unit'**
+  String get customerRequestPickUnit;
+
+  /// No description provided for @customerRequestPickType.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the customer type'**
+  String get customerRequestPickType;
+
+  /// No description provided for @customerRequestChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for the same customer…'**
+  String get customerRequestChecking;
+
+  /// No description provided for @customerRequestSimilarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer may already exist'**
+  String get customerRequestSimilarTitle;
+
+  /// No description provided for @customerRequestSimilarMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Odoo already has a customer with this name or mobile:\n\n{list}\n\nSend a new request anyway?'**
+  String customerRequestSimilarMessage(String list);
+
+  /// No description provided for @customerRequestWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'waiting for approval'**
+  String get customerRequestWaiting;
+
+  /// No description provided for @customerRequestSendAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Send anyway'**
+  String get customerRequestSendAnyway;
+
+  /// No description provided for @customerRequestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent. An admin will check and approve it.'**
+  String get customerRequestSent;
+
+  /// No description provided for @customerRequestOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on the phone. It goes to Odoo as soon as you\'re online.'**
+  String get customerRequestOnPhone;
+
+  /// No description provided for @customerRequestStatusOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'On phone'**
+  String get customerRequestStatusOnPhone;
+
+  /// No description provided for @customerRequestStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get customerRequestStatusPending;
+
+  /// No description provided for @customerRequestStatusApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get customerRequestStatusApproved;
+
+  /// No description provided for @customerRequestStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get customerRequestStatusRejected;
+
+  /// No description provided for @syncCustomerFor.
+  ///
+  /// In en, this message translates to:
+  /// **'New customer · {name}'**
+  String syncCustomerFor(String name);
+
+  /// No description provided for @customersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My customers'**
+  String get customersTitle;
+
+  /// No description provided for @customersDrawerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your customers, who hasn\'t ordered lately'**
+  String get customersDrawerHint;
+
+  /// No description provided for @customersSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name, code or phone'**
+  String get customersSearchHint;
+
+  /// No description provided for @customersAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get customersAll;
+
+  /// No description provided for @customersQuiet30.
+  ///
+  /// In en, this message translates to:
+  /// **'No order 30+ days'**
+  String get customersQuiet30;
+
+  /// No description provided for @customersQuiet60.
+  ///
+  /// In en, this message translates to:
+  /// **'No order 60+ days'**
+  String get customersQuiet60;
+
+  /// No description provided for @customersNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never ordered'**
+  String get customersNever;
+
+  /// No description provided for @customersNeverOrdered.
+  ///
+  /// In en, this message translates to:
+  /// **'Never ordered'**
+  String get customersNeverOrdered;
+
+  /// No description provided for @customersOrderedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordered today'**
+  String get customersOrderedToday;
+
+  /// No description provided for @customersLastOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Last order {days} days ago'**
+  String customersLastOrder(int days);
+
+  /// No description provided for @customersOrderCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 order} other{{count} orders}}'**
+  String customersOrderCount(int count);
+
+  /// No description provided for @customersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No customers yet'**
+  String get customersEmpty;
+
+  /// No description provided for @customersAllActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone has ordered lately'**
+  String get customersAllActive;
+
+  /// No description provided for @customerCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get customerCall;
+
+  /// No description provided for @customerCallFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the phone app'**
+  String get customerCallFailed;
+
+  /// No description provided for @customerMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance and credit'**
+  String get customerMoney;
+
+  /// No description provided for @customerAddresses.
+  ///
+  /// In en, this message translates to:
+  /// **'Addresses'**
+  String get customerAddresses;
+
+  /// No description provided for @customerRecentOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest orders'**
+  String get customerRecentOrders;
+
+  /// No description provided for @approvalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approvals'**
+  String get approvalsTitle;
+
+  /// No description provided for @approvalsDrawerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders waiting for your approval'**
+  String get approvalsDrawerHint;
+
+  /// No description provided for @approvalsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 order is waiting for you. Oldest first.} other{{count} orders are waiting for you. Oldest first.}}'**
+  String approvalsHint(int count);
+
+  /// No description provided for @approvalsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to approve'**
+  String get approvalsEmpty;
+
+  /// No description provided for @approvalsEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders you approve in Odoo (as approver, zonal or divisional manager) show here.'**
+  String get approvalsEmptyHint;
+
+  /// No description provided for @approvalApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get approvalApprove;
+
+  /// No description provided for @approvalReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get approvalReject;
+
+  /// No description provided for @approvalApproveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve this order?'**
+  String get approvalApproveTitle;
+
+  /// No description provided for @approvalApproveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} moves on to its next step.'**
+  String approvalApproveMessage(String number);
+
+  /// No description provided for @approvalApproveWithCauses.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} needs acceptance for {count} reason(s), shown on the order. Approve anyway?'**
+  String approvalApproveWithCauses(String number, int count);
+
+  /// No description provided for @approvalApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Order approved'**
+  String get approvalApproved;
+
+  /// No description provided for @approvalRejectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject this order?'**
+  String get approvalRejectTitle;
+
+  /// No description provided for @approvalRejectMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} goes back to the salesperson. Say why, so they can fix it.'**
+  String approvalRejectMessage(String number);
+
+  /// No description provided for @approvalRejectReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get approvalRejectReason;
+
+  /// No description provided for @approvalRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Order rejected'**
+  String get approvalRejected;
+
+  /// No description provided for @salesInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock: {amount}'**
+  String salesInStock(String amount);
+
+  /// No description provided for @salesOnlyInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {amount} in stock'**
+  String salesOnlyInStock(String amount);
+
+  /// No description provided for @salesOutOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get salesOutOfStock;
+
+  /// No description provided for @salesInStockNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} can be sold from stock now.'**
+  String salesInStockNote(String amount);
+
+  /// No description provided for @salesShortOfStockNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {amount} in stock. The rest will be delivered when stock arrives; tell the customer.'**
+  String salesShortOfStockNote(String amount);
+
+  /// No description provided for @salesOutOfStockNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock now. You can still order; it is delivered when stock arrives.'**
+  String get salesOutOfStockNote;
+
+  /// No description provided for @duesSee.
+  ///
+  /// In en, this message translates to:
+  /// **'See dues'**
+  String get duesSee;
+
+  /// No description provided for @duesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer dues'**
+  String get duesTitle;
+
+  /// No description provided for @duesTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total due'**
+  String get duesTotal;
+
+  /// No description provided for @duesOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get duesOverdue;
+
+  /// No description provided for @duesLastPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Last payment: {amount} on {date}'**
+  String duesLastPayment(String amount, String date);
+
+  /// No description provided for @duesNoPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'No payment found'**
+  String get duesNoPayment;
+
+  /// No description provided for @duesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing due'**
+  String get duesNone;
+
+  /// No description provided for @duesNoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer has no unpaid invoices.'**
+  String get duesNoneHint;
+
+  /// No description provided for @duesAging.
+  ///
+  /// In en, this message translates to:
+  /// **'By how late'**
+  String get duesAging;
+
+  /// No description provided for @duesNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not due yet'**
+  String get duesNotYet;
+
+  /// No description provided for @duesDays30.
+  ///
+  /// In en, this message translates to:
+  /// **'1–30 days late'**
+  String get duesDays30;
+
+  /// No description provided for @duesDays60.
+  ///
+  /// In en, this message translates to:
+  /// **'31–60 days late'**
+  String get duesDays60;
+
+  /// No description provided for @duesDays90.
+  ///
+  /// In en, this message translates to:
+  /// **'61–90 days late'**
+  String get duesDays90;
+
+  /// No description provided for @duesDaysOver90.
+  ///
+  /// In en, this message translates to:
+  /// **'Over 90 days late'**
+  String get duesDaysOver90;
+
+  /// No description provided for @duesInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid invoices ({count})'**
+  String duesInvoices(int count);
+
+  /// No description provided for @duesDueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'due {date}'**
+  String duesDueOn(String date);
+
+  /// No description provided for @duesDaysLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days late'**
+  String duesDaysLate(int days);
+
+  /// No description provided for @duesOf.
+  ///
+  /// In en, this message translates to:
+  /// **'of {amount}'**
+  String duesOf(String amount);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

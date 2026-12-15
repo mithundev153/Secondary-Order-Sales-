@@ -1551,4 +1551,409 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get salesChooseFile => 'Choose file';
+
+  @override
+  String get salesOrderAgain => 'Order again';
+
+  @override
+  String get salesDeliveryStatus => 'Delivery';
+
+  @override
+  String get salesDeliveries => 'Delivery orders';
+
+  @override
+  String get salesAmountInvoiced => 'Billed';
+
+  @override
+  String get salesAmountToInvoice => 'Still to bill';
+
+  @override
+  String get salesPaymentStatus => 'Payment';
+
+  @override
+  String get salesPaymentPaid => 'Paid in full';
+
+  @override
+  String get salesPaymentPartial => 'Partly paid';
+
+  @override
+  String get salesPaymentNotPaid => 'Not paid';
+
+  @override
+  String get salesAmountPaid => 'Paid';
+
+  @override
+  String get salesAmountDue => 'Payment due';
+
+  @override
+  String get reportShare => 'Share';
+
+  @override
+  String get salesDraftResumeTitle => 'Continue your order?';
+
+  @override
+  String salesDraftResumeMessage(String customer, int count, String when) {
+    return 'You were making an order for $customer ($count products), $when. Pick up where you left off?';
+  }
+
+  @override
+  String get salesDraftContinue => 'Continue';
+
+  @override
+  String get salesDraftDiscard => 'Start new';
+
+  @override
+  String get customerRequestsTitle => 'Customer requests';
+
+  @override
+  String get customerRequestsDrawerHint => 'Ask for a new customer, see approvals';
+
+  @override
+  String get customerRequestsHint =>
+      'New customers you asked for. An admin checks each one in Odoo; once approved you can order for them.';
+
+  @override
+  String get customerRequestsEmpty => 'No requests yet';
+
+  @override
+  String get customerRequestsEmptyHint => 'Customer not in the list? Send their details and an admin will add them.';
+
+  @override
+  String get customerRequestNew => 'New customer';
+
+  @override
+  String get customerRequestFromOrder => 'Customer not in the list? Request a new one';
+
+  @override
+  String get customerRequestTitle => 'New customer';
+
+  @override
+  String get customerRequestHowItWorks =>
+      'Fill in the shop\'s details and send. An admin checks them in Odoo and approves; then the customer appears in your list. Works offline too.';
+
+  @override
+  String get customerRequestAbout => 'Customer';
+
+  @override
+  String get customerRequestName => 'Shop / company name';
+
+  @override
+  String get customerRequestNameHint => 'e.g. Rahim Traders';
+
+  @override
+  String get customerRequestNameRequired => 'Enter the shop or company name (at least 3 letters)';
+
+  @override
+  String get customerRequestContact => 'Contact person';
+
+  @override
+  String get customerRequestType => 'Customer type';
+
+  @override
+  String get customerRequestUnits => 'Functional units (what they buy)';
+
+  @override
+  String get customerRequestContactCard => 'Contact and address';
+
+  @override
+  String get customerRequestMobileRequired => 'Enter a mobile number';
+
+  @override
+  String get customerRequestStreet => 'Address';
+
+  @override
+  String get customerRequestStreetHint => 'Shop no., road, market';
+
+  @override
+  String get customerRequestStreetRequired => 'Enter the address';
+
+  @override
+  String get customerRequestCity => 'Area / city';
+
+  @override
+  String get customerRequestCityHint => 'e.g. Mirpur, Dhaka';
+
+  @override
+  String get customerRequestCityRequired => 'Enter the area or city';
+
+  @override
+  String get customerRequestPhoto => 'Shop photo';
+
+  @override
+  String get customerRequestPhotoHint => 'A photo of the shop front helps the admin check it. Optional.';
+
+  @override
+  String get customerRequestGallery => 'Gallery';
+
+  @override
+  String get customerRequestDocuments => 'Documents';
+
+  @override
+  String get customerRequestDocumentsHint => 'Trade licence, NID, TIN or BIN, if you have them. Optional.';
+
+  @override
+  String get customerRequestNote => 'Note for the admin';
+
+  @override
+  String get customerRequestNoteHint => 'Anything the admin should know (credit asked, route…)';
+
+  @override
+  String get customerRequestSend => 'Send for approval';
+
+  @override
+  String get customerRequestFix => 'Fix the fields marked in red';
+
+  @override
+  String get customerRequestPickUnit => 'Pick at least one functional unit';
+
+  @override
+  String get customerRequestPickType => 'Pick the customer type';
+
+  @override
+  String get customerRequestChecking => 'Checking for the same customer…';
+
+  @override
+  String get customerRequestSimilarTitle => 'Customer may already exist';
+
+  @override
+  String customerRequestSimilarMessage(String list) {
+    return 'Odoo already has a customer with this name or mobile:\n\n$list\n\nSend a new request anyway?';
+  }
+
+  @override
+  String get customerRequestWaiting => 'waiting for approval';
+
+  @override
+  String get customerRequestSendAnyway => 'Send anyway';
+
+  @override
+  String get customerRequestSent => 'Sent. An admin will check and approve it.';
+
+  @override
+  String get customerRequestOnPhone => 'Saved on the phone. It goes to Odoo as soon as you\'re online.';
+
+  @override
+  String get customerRequestStatusOnPhone => 'On phone';
+
+  @override
+  String get customerRequestStatusPending => 'Waiting';
+
+  @override
+  String get customerRequestStatusApproved => 'Approved';
+
+  @override
+  String get customerRequestStatusRejected => 'Rejected';
+
+  @override
+  String syncCustomerFor(String name) {
+    return 'New customer · $name';
+  }
+
+  @override
+  String get customersTitle => 'My customers';
+
+  @override
+  String get customersDrawerHint => 'Your customers, who hasn\'t ordered lately';
+
+  @override
+  String get customersSearchHint => 'Search by name, code or phone';
+
+  @override
+  String get customersAll => 'All';
+
+  @override
+  String get customersQuiet30 => 'No order 30+ days';
+
+  @override
+  String get customersQuiet60 => 'No order 60+ days';
+
+  @override
+  String get customersNever => 'Never ordered';
+
+  @override
+  String get customersNeverOrdered => 'Never ordered';
+
+  @override
+  String get customersOrderedToday => 'Ordered today';
+
+  @override
+  String customersLastOrder(int days) {
+    return 'Last order $days days ago';
+  }
+
+  @override
+  String customersOrderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count orders', one: '1 order');
+    return '$_temp0';
+  }
+
+  @override
+  String get customersEmpty => 'No customers yet';
+
+  @override
+  String get customersAllActive => 'Everyone has ordered lately';
+
+  @override
+  String get customerCall => 'Call';
+
+  @override
+  String get customerCallFailed => 'Couldn\'t open the phone app';
+
+  @override
+  String get customerMoney => 'Balance and credit';
+
+  @override
+  String get customerAddresses => 'Addresses';
+
+  @override
+  String get customerRecentOrders => 'Latest orders';
+
+  @override
+  String get approvalsTitle => 'Approvals';
+
+  @override
+  String get approvalsDrawerHint => 'Orders waiting for your approval';
+
+  @override
+  String approvalsHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orders are waiting for you. Oldest first.',
+      one: '1 order is waiting for you. Oldest first.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get approvalsEmpty => 'Nothing to approve';
+
+  @override
+  String get approvalsEmptyHint => 'Orders you approve in Odoo (as approver, zonal or divisional manager) show here.';
+
+  @override
+  String get approvalApprove => 'Approve';
+
+  @override
+  String get approvalReject => 'Reject';
+
+  @override
+  String get approvalApproveTitle => 'Approve this order?';
+
+  @override
+  String approvalApproveMessage(String number) {
+    return '$number moves on to its next step.';
+  }
+
+  @override
+  String approvalApproveWithCauses(String number, int count) {
+    return '$number needs acceptance for $count reason(s), shown on the order. Approve anyway?';
+  }
+
+  @override
+  String get approvalApproved => 'Order approved';
+
+  @override
+  String get approvalRejectTitle => 'Reject this order?';
+
+  @override
+  String approvalRejectMessage(String number) {
+    return '$number goes back to the salesperson. Say why, so they can fix it.';
+  }
+
+  @override
+  String get approvalRejectReason => 'Reason';
+
+  @override
+  String get approvalRejected => 'Order rejected';
+
+  @override
+  String salesInStock(String amount) {
+    return 'In stock: $amount';
+  }
+
+  @override
+  String salesOnlyInStock(String amount) {
+    return 'Only $amount in stock';
+  }
+
+  @override
+  String get salesOutOfStock => 'Out of stock';
+
+  @override
+  String salesInStockNote(String amount) {
+    return '$amount can be sold from stock now.';
+  }
+
+  @override
+  String salesShortOfStockNote(String amount) {
+    return 'Only $amount in stock. The rest will be delivered when stock arrives; tell the customer.';
+  }
+
+  @override
+  String get salesOutOfStockNote => 'Out of stock now. You can still order; it is delivered when stock arrives.';
+
+  @override
+  String get duesSee => 'See dues';
+
+  @override
+  String get duesTitle => 'Customer dues';
+
+  @override
+  String get duesTotal => 'Total due';
+
+  @override
+  String get duesOverdue => 'Overdue';
+
+  @override
+  String duesLastPayment(String amount, String date) {
+    return 'Last payment: $amount on $date';
+  }
+
+  @override
+  String get duesNoPayment => 'No payment found';
+
+  @override
+  String get duesNone => 'Nothing due';
+
+  @override
+  String get duesNoneHint => 'This customer has no unpaid invoices.';
+
+  @override
+  String get duesAging => 'By how late';
+
+  @override
+  String get duesNotYet => 'Not due yet';
+
+  @override
+  String get duesDays30 => '1–30 days late';
+
+  @override
+  String get duesDays60 => '31–60 days late';
+
+  @override
+  String get duesDays90 => '61–90 days late';
+
+  @override
+  String get duesDaysOver90 => 'Over 90 days late';
+
+  @override
+  String duesInvoices(int count) {
+    return 'Unpaid invoices ($count)';
+  }
+
+  @override
+  String duesDueOn(String date) {
+    return 'due $date';
+  }
+
+  @override
+  String duesDaysLate(int days) {
+    return '$days days late';
+  }
+
+  @override
+  String duesOf(String amount) {
+    return 'of $amount';
+  }
 }

@@ -256,6 +256,8 @@ class _TaskTile extends StatelessWidget {
   static String titleOf(AppLocalizations l, SyncTask task) => switch (task) {
     // An order made offline: "New order · Falcon Textiles".
     SyncTask(entity: 'sale.order', :final label?) => l.syncOrderFor(label),
+    // A new-customer request made offline: "New customer · Rahim Traders".
+    SyncTask(entity: 'res.partner', :final label?) => l.syncCustomerFor(label),
     SyncTask(:final label?) => label,
     _ => '${_pretty(task.entity)} · ${_verb(l, task.method)}',
   };

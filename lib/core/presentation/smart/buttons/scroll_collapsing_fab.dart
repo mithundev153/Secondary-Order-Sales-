@@ -28,7 +28,12 @@ class ScrollCollapsingFab extends StatefulWidget {
     required this.onPressed,
     this.buttonKey,
     this.tooltip,
+    this.lift = 0,
   });
+
+  /// Extra room under the button, e.g. to clear the phone's navigation bar on a page without a
+  /// bottom bar. The phone's own bottom inset is added to it.
+  final double lift;
 
   /// The button's gap from the edges.
   static const double margin = UISpace.paddingM;
@@ -65,7 +70,8 @@ class _ScrollCollapsingFabState extends State<ScrollCollapsingFab> {
         NotificationListener<UserScrollNotification>(onNotification: _onScroll, child: widget.child),
         Positioned(
           right: ScrollCollapsingFab.margin,
-          bottom: ScrollCollapsingFab.margin,
+          bottom: ScrollCollapsingFab.margin +
+              (widget.lift > 0 ? widget.lift + MediaQuery.viewPaddingOf(context).bottom : 0),
           child: ValueListenableBuilder<bool>(
             valueListenable: _open,
             builder: (context, open, _) => AppFloatingActionButton(

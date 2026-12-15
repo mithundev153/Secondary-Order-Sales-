@@ -16,10 +16,12 @@ import 'package:gbserp/core/utils/asset_icons.dart';
 import 'package:gbserp/core/utils/ui_spacing.dart';
 import 'package:gbserp/l10n/app_localizations.dart';
 import 'package:open_file/open_file.dart';
+import 'package:share_plus/share_plus.dart';
 
 /// A record's printable reports, from the print button on its detail page's header: each a PDF the
 /// server renders, downloaded on a tap and opened in the device's PDF viewer, from where it prints
-/// or shares. A report fetched once opens straight away the next time while the sheet stays open.
+/// or shares. Each report also has a share button: it downloads the PDF when needed and opens the
+/// phone's share sheet (WhatsApp, email, Drive…) with it. A report fetched once opens straight away the next time while the sheet stays open.
 ///
 /// One sheet for every feature — settlement, purchase order, goods receipt, sales order, delivery.
 /// The feature hands over the record's reports and its own download use case:
@@ -78,6 +80,20 @@ class DocumentReportsSheet extends StatelessWidget {
           await AppErrorDialog.show(context: context, message: l.settlementReportNoViewer);
         }
       },
+    );
+  }
+
+  /// Downloads [report] when it isn't yet, then hands the PDF to the phone's share sheet.
+  Future<void> _share(BuildContext context, DocumentReportEntity report) async {
+    final l = AppLocalizations.of(context)!;
+    final result = await context.read<DocumentReportsCubit>().fetch(report);
+    if (result == null || !context.mounted) return;
+    await result.fold(
+      (_) => AppErrorDialog.show(context: context, message: l.settlementReportDownloadFailed(report.name)),
+      (path) => Share.shareXFiles(
+        [XFile(path, mimeType: 'application/pdf', name: report.filename)],
+        text: '${report.name} · $documentName',
+      ),
     );
   }
 
@@ -147,6 +163,7 @@ class DocumentReportsSheet extends StatelessWidget {
                           // Another report downloading holds the rest back.
                           locked: state.isBusy && status != _ReportStatus.downloading,
                           onTap: () => _open(context, report),
+                          onShare: () => _share(context, report),
                         ),
                       );
                     },
@@ -244,7 +261,16 @@ class _ReportTile extends StatelessWidget {
   final bool locked;
   final VoidCallback onTap;
 
-  const _ReportTile({required this.report, required this.status, required this.locked, required this.onTap});
+  /// Share the PDF (downloading it first when needed).
+  final VoidCallback? onShare;
+
+  const _ReportTile({
+    required this.report,
+    required this.status,
+    required this.locked,
+    required this.onTap,
+    this.onShare,
+  });
 
   static const double _badgeSize = UISpace.space10 + UISpace.space1;
   static const double _actionSize = UISpace.controlSm;
@@ -317,7 +343,13 @@ class _ReportTile extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: UISpace.space3),
+          if (onShare != null && status != _ReportStatus.downloading)
+            IconButton(
+              tooltip: l.reportShare,
+              onPressed: locked ? null : onShare,
+              icon: const Icon(Icons.share_rounded, color: AppColors.primary, size: UISpace.iconMd),
+            ),
+          const SizedBox(width: UISpace.space1),
           _ActionButton(status: status, size: _actionSize),
         ],
       ),

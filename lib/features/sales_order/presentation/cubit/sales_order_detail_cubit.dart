@@ -13,10 +13,19 @@ class SalesOrderDetailState extends Equatable {
   /// A submit or cancel is on its way.
   final bool busy;
 
-  const SalesOrderDetailState({this.detail, this.loading = false, this.failure, this.busy = false});
+  /// The signed-in user approves this order (it is waiting for them): Approve / Reject show.
+  final bool canApprove;
+
+  const SalesOrderDetailState({
+    this.detail,
+    this.loading = false,
+    this.failure,
+    this.busy = false,
+    this.canApprove = false,
+  });
 
   @override
-  List<Object?> get props => [detail, loading, failure, busy];
+  List<Object?> get props => [detail, loading, failure, busy, canApprove];
 }
 
 /// One order: load it, send a draft for approval, or cancel it.
@@ -25,15 +34,41 @@ class SalesOrderDetailCubit extends Cubit<SalesOrderDetailState> {
 
   final SalesOrderRepository _repository;
 
+  /// Whether the user approves the loaded order (asked once it is known to be waiting).
+  bool _approver = false;
+
+  static bool _waiting(SalesOrderDetail d) =>
+      d.order.status == SalesOrderStatus.salesApproval || d.order.status == SalesOrderStatus.zonalApproval;
+
+  Future<void> _checkApprover(SalesOrderDetail detail) async {
+    if (!_waiting(detail)) {
+      _approver = false;
+      return;
+    }
+    _approver = (await _repository.isApproverOf(detail.order.id)).fold((_) => false, (yes) => yes);
+  }
+
   Future<void> load(int id) async {
-    emit(SalesOrderDetailState(detail: state.detail, loading: true));
+    emit(SalesOrderDetailState(canApprove: _approver, detail: state.detail, loading: true));
     final result = await _repository.getOrder(id);
     if (isClosed) return;
-    result.fold(
-      (failure) => emit(SalesOrderDetailState(detail: state.detail, failure: failure)),
-      (detail) => emit(SalesOrderDetailState(detail: detail)),
-    );
+    final detail = result.fold((_) => null, (d) => d);
+    if (detail == null) {
+      result.fold(
+        (failure) => emit(SalesOrderDetailState(canApprove: _approver, detail: state.detail, failure: failure)),
+        (_) {},
+      );
+      return;
+    }
+    await _checkApprover(detail);
+    if (!isClosed) emit(SalesOrderDetailState(canApprove: _approver, detail: detail));
   }
+
+  /// Returns why it failed, or null when the order is approved (moved on to its next step).
+  Future<Failure?> approve() => _act((id) => _repository.approveOrder(id));
+
+  /// Returns why it failed, or null when the order is rejected.
+  Future<Failure?> reject({String reason = ''}) => _act((id) => _repository.rejectOrder(id, reason: reason));
 
   /// Returns why it failed, or null when the draft is now waiting for approval.
   Future<Failure?> submitDraft() => _act((id) => _repository.submitDraft(id));
@@ -51,16 +86,18 @@ class SalesOrderDetailCubit extends Cubit<SalesOrderDetailState> {
   Future<Failure?> _act(Future<Either<Failure, SalesOrderDetail>> Function(int id) action) async {
     final detail = state.detail;
     if (detail == null || state.busy) return null;
-    emit(SalesOrderDetailState(detail: detail, busy: true));
+    emit(SalesOrderDetailState(canApprove: _approver, detail: detail, busy: true));
     final result = await action(detail.order.id);
     if (isClosed) return null;
     return result.fold(
       (failure) {
-        emit(SalesOrderDetailState(detail: detail));
+        emit(SalesOrderDetailState(canApprove: _approver, detail: detail));
         return failure;
       },
       (updated) {
-        emit(SalesOrderDetailState(detail: updated));
+        // After an approve / reject the order is no longer waiting for this user.
+        if (!_waiting(updated)) _approver = false;
+        emit(SalesOrderDetailState(canApprove: _approver, detail: updated));
         return null;
       },
     );

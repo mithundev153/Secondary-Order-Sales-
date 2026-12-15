@@ -53,6 +53,11 @@ import 'package:gbserp/features/dashboard/presentation/cubit/dashboard_summary_c
 import 'package:gbserp/features/notifications/data/repositories/notification_repository_impl.dart';
 import 'package:gbserp/features/notifications/domain/repositories/notification_repository.dart';
 import 'package:gbserp/features/notifications/presentation/cubit/notifications_cubit.dart';
+import 'package:gbserp/features/customer_request/data/repositories/customer_request_repository_odoo.dart';
+import 'package:gbserp/features/customer_request/domain/repositories/customer_request_repository.dart';
+import 'package:gbserp/features/customer_request/presentation/cubit/customer_request_cubits.dart';
+import 'package:gbserp/features/customers/presentation/cubit/customers_cubits.dart';
+import 'package:gbserp/features/sales_order/data/datasources/order_draft_store.dart';
 import 'package:gbserp/features/sales_order/data/repositories/sales_order_repository_odoo.dart';
 import 'package:gbserp/features/sales_order/domain/entities/sales_order_entities.dart';
 import 'package:gbserp/features/sales_order/domain/repositories/sales_order_repository.dart';
@@ -211,6 +216,7 @@ Future<void> init(Box box) async {
     () => SalesOrderRepositoryOdoo(
       client: sl(),
       currentUserId: () async => (await sl<AuthRepository>().signedInUser())?.id,
+      currentUserName: () async => (await sl<AuthRepository>().signedInUser())?.name,
       queue: sl(),
       engine: sl(),
       networkStatus: sl(),
@@ -222,7 +228,13 @@ Future<void> init(Box box) async {
     SalesOrderRepositoryOdoo.syncEndpoint,
     (body, operationId) => (sl<SalesOrderRepository>() as SalesOrderRepositoryOdoo).pushQueued(body, operationId),
   );
-  sl.registerFactoryParam<SalesOrderFormCubit, Customer?, void>((customer, _) => SalesOrderFormCubit(sl(), customer: customer));
+  sl.registerFactoryParam<SalesOrderFormCubit, Customer?, void>(
+    (customer, _) => SalesOrderFormCubit(
+      sl(),
+      customer: customer,
+      drafts: OrderDraftStore(currentUserId: () async => (await sl<AuthRepository>().signedInUser())?.id),
+    ),
+  );
   sl.registerFactory(
     () => SalesOrdersCubit(
       sl(),
@@ -230,6 +242,34 @@ Future<void> init(Box box) async {
     ),
   );
   sl.registerFactory(() => DashboardSalesCubit(sl()));
+  // My customers (with who hasn't ordered lately) and one customer's page.
+  sl.registerFactory(() => CustomersCubit(sl()));
+  sl.registerFactoryParam<CustomerProfileCubit, Customer, void>((customer, _) => CustomerProfileCubit(sl(), customer));
+
+  // New-customer requests: archived res.partner records an admin approves; offline through the
+  // sync queue.
+  sl.registerLazySingleton<CustomerRequestRepository>(
+    () => CustomerRequestRepositoryOdoo(
+      client: sl(),
+      currentUserId: () async => (await sl<AuthRepository>().signedInUser())?.id,
+      currentUserName: () async => (await sl<AuthRepository>().signedInUser())?.name,
+      queue: sl(),
+      engine: sl(),
+      networkStatus: sl(),
+    ),
+  );
+  sl<SyncSender>().register(
+    CustomerRequestRepositoryOdoo.syncEndpoint,
+    (body, operationId) =>
+        (sl<CustomerRequestRepository>() as CustomerRequestRepositoryOdoo).pushQueued(body, operationId),
+  );
+  sl.registerFactory(() => CustomerRequestFormCubit(sl()));
+  sl.registerFactory(
+    () => CustomerRequestsCubit(
+      sl(),
+      pendingOnPhone: sl<SyncQueue>().watchEntity(CustomerRequestRepositoryOdoo.syncEntity).map((t) => t.length),
+    ),
+  );
 
   // Profile: the signed-in user's Odoo record.
   sl.registerLazySingleton<ProfileRepository>(

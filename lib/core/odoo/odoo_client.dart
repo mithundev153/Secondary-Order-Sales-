@@ -213,12 +213,34 @@ class OdooClient {
     return [for (final row in result as List) Map<String, dynamic>.from(row as Map)];
   }
 
+  /// Models whose `create` takes one record (`vals`) rather than a list (`vals_list`): a custom
+  /// module that overrides `create(self, vals)` changes the argument's name.
+  final Set<String> _singleCreate = {};
+
   /// Creates one record; returns its id.
   Future<int> create(String model, Map<String, dynamic> values) async {
-    final result = await call(model, 'create', params: {
-      'vals_list': [values],
-    });
-    return result is List ? result.first as int : result as int;
+    Future<dynamic> asSingle() => call(model, 'create', params: {'vals': values});
+    dynamic result;
+    if (_singleCreate.contains(model)) {
+      result = await asSingle();
+    } else {
+      try {
+        result = await call(model, 'create', params: {
+          'vals_list': [values],
+        });
+      } on OdooException catch (e) {
+        // "missing a required argument: 'vals'" / "unexpected keyword argument 'vals_list'".
+        final m = e.message;
+        if (!(m.contains("'vals'") || m.contains('vals_list') || m.contains('argument: vals'))) rethrow;
+        _singleCreate.add(model);
+        result = await asSingle();
+      }
+    }
+    return switch (result) {
+      [final int id, ...] => id,
+      final int id => id,
+      _ => throw OdooException(status: 0, message: 'Odoo did not return the new $model id ($result)'),
+    };
   }
 
   /// The model's fields: technical name → its description (`string`, `type`, `relation`,

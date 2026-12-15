@@ -3,6 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gbserp/core/offline/presentation/pages/sync_center_page.dart';
 import 'package:gbserp/core/routes/app_routes.dart';
 import 'package:gbserp/features/auth/presentation/pages/change_password_page.dart';
+import 'package:gbserp/features/customer_request/presentation/pages/customer_request_form_page.dart';
+import 'package:gbserp/features/customer_request/presentation/pages/customer_requests_page.dart';
+import 'package:gbserp/features/customers/presentation/cubit/customers_cubits.dart';
+import 'package:gbserp/features/customers/presentation/pages/my_customers_page.dart';
+import 'package:gbserp/features/sales_order/presentation/pages/approvals_page.dart';
 import 'package:gbserp/features/auth/presentation/pages/forgot_password_page.dart';
 import 'package:gbserp/features/auth/presentation/pages/login_page.dart';
 import 'package:gbserp/features/splash/presentation/pages/splash_page.dart';
@@ -31,7 +36,18 @@ class AppPages {
       AppRoutes.dashboard => const DashboardPage(),
       AppRoutes.uiKit => const UiKitPage(),
       AppRoutes.syncCenter => const SyncCenterPage(),
-      AppRoutes.salesOrderForm => SalesOrderFormPage(customer: settings.arguments as Customer?),
+      AppRoutes.customerRequests => const CustomerRequestsPage(),
+      AppRoutes.customerRequestForm => const CustomerRequestFormPage(),
+      AppRoutes.myCustomers => MyCustomersPage(
+        filter: settings.arguments is CustomerFilter ? settings.arguments! as CustomerFilter : CustomerFilter.all,
+      ),
+      AppRoutes.approvals => const ApprovalsPage(),
+      // A customer to start on, or an earlier order to order again.
+      AppRoutes.salesOrderForm => switch (settings.arguments) {
+        final SalesOrderDetail earlier => SalesOrderFormPage(repeatOf: earlier),
+        final Customer? customer => SalesOrderFormPage(customer: customer),
+        _ => const SalesOrderFormPage(),
+      },
       AppRoutes.salesOrderConfirm when settings.arguments is SalesOrder => SalesOrderConfirmPage(
         order: settings.arguments! as SalesOrder,
       ),

@@ -1549,4 +1549,410 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get salesChooseFile => 'ফাইল বাছুন';
+
+  @override
+  String get salesOrderAgain => 'আবার অর্ডার করুন';
+
+  @override
+  String get salesDeliveryStatus => 'ডেলিভারি';
+
+  @override
+  String get salesDeliveries => 'ডেলিভারি অর্ডার';
+
+  @override
+  String get salesAmountInvoiced => 'বিল হয়েছে';
+
+  @override
+  String get salesAmountToInvoice => 'বিল বাকি';
+
+  @override
+  String get salesPaymentStatus => 'পেমেন্ট';
+
+  @override
+  String get salesPaymentPaid => 'পুরো পরিশোধিত';
+
+  @override
+  String get salesPaymentPartial => 'আংশিক পরিশোধিত';
+
+  @override
+  String get salesPaymentNotPaid => 'পরিশোধ হয়নি';
+
+  @override
+  String get salesAmountPaid => 'পরিশোধিত';
+
+  @override
+  String get salesAmountDue => 'বকেয়া';
+
+  @override
+  String get reportShare => 'শেয়ার';
+
+  @override
+  String get salesDraftResumeTitle => 'আগের অর্ডারটি চালিয়ে যাবেন?';
+
+  @override
+  String salesDraftResumeMessage(String customer, int count, String when) {
+    return 'আপনি $customer-এর জন্য একটি অর্ডার করছিলেন ($countটি প্রোডাক্ট), $when। যেখানে থেমেছিলেন সেখান থেকে শুরু করবেন?';
+  }
+
+  @override
+  String get salesDraftContinue => 'চালিয়ে যান';
+
+  @override
+  String get salesDraftDiscard => 'নতুন শুরু';
+
+  @override
+  String get customerRequestsTitle => 'কাস্টমার রিকোয়েস্ট';
+
+  @override
+  String get customerRequestsDrawerHint => 'নতুন কাস্টমারের অনুরোধ, অনুমোদন দেখুন';
+
+  @override
+  String get customerRequestsHint =>
+      'আপনার চাওয়া নতুন কাস্টমার। অ্যাডমিন Odoo-তে প্রতিটি যাচাই করবেন; অনুমোদনের পর তাদের জন্য অর্ডার করা যাবে।';
+
+  @override
+  String get customerRequestsEmpty => 'এখনো কোনো রিকোয়েস্ট নেই';
+
+  @override
+  String get customerRequestsEmptyHint => 'কাস্টমার লিস্টে নেই? তথ্য পাঠান, অ্যাডমিন যোগ করবেন।';
+
+  @override
+  String get customerRequestNew => 'নতুন কাস্টমার';
+
+  @override
+  String get customerRequestFromOrder => 'কাস্টমার লিস্টে নেই? নতুন কাস্টমারের অনুরোধ করুন';
+
+  @override
+  String get customerRequestTitle => 'নতুন কাস্টমার';
+
+  @override
+  String get customerRequestHowItWorks =>
+      'দোকানের তথ্য দিয়ে পাঠান। অ্যাডমিন Odoo-তে যাচাই করে অনুমোদন দিলে কাস্টমার আপনার লিস্টে আসবে। অফলাইনেও কাজ করে।';
+
+  @override
+  String get customerRequestAbout => 'কাস্টমার';
+
+  @override
+  String get customerRequestName => 'দোকান / কোম্পানির নাম';
+
+  @override
+  String get customerRequestNameHint => 'যেমন: রহিম ট্রেডার্স';
+
+  @override
+  String get customerRequestNameRequired => 'দোকান বা কোম্পানির নাম লিখুন (কমপক্ষে ৩ অক্ষর)';
+
+  @override
+  String get customerRequestContact => 'যোগাযোগের ব্যক্তি';
+
+  @override
+  String get customerRequestType => 'কাস্টমারের ধরন';
+
+  @override
+  String get customerRequestUnits => 'ফাংশনাল ইউনিট (কী কিনবেন)';
+
+  @override
+  String get customerRequestContactCard => 'যোগাযোগ ও ঠিকানা';
+
+  @override
+  String get customerRequestMobileRequired => 'মোবাইল নম্বর লিখুন';
+
+  @override
+  String get customerRequestStreet => 'ঠিকানা';
+
+  @override
+  String get customerRequestStreetHint => 'দোকান নং, রোড, মার্কেট';
+
+  @override
+  String get customerRequestStreetRequired => 'ঠিকানা লিখুন';
+
+  @override
+  String get customerRequestCity => 'এলাকা / শহর';
+
+  @override
+  String get customerRequestCityHint => 'যেমন: মিরপুর, ঢাকা';
+
+  @override
+  String get customerRequestCityRequired => 'এলাকা বা শহর লিখুন';
+
+  @override
+  String get customerRequestPhoto => 'দোকানের ছবি';
+
+  @override
+  String get customerRequestPhotoHint => 'দোকানের সামনের ছবি অ্যাডমিনের যাচাইয়ে সাহায্য করে। ঐচ্ছিক।';
+
+  @override
+  String get customerRequestGallery => 'গ্যালারি';
+
+  @override
+  String get customerRequestDocuments => 'কাগজপত্র';
+
+  @override
+  String get customerRequestDocumentsHint => 'ট্রেড লাইসেন্স, NID, TIN বা BIN থাকলে দিন। ঐচ্ছিক।';
+
+  @override
+  String get customerRequestNote => 'অ্যাডমিনের জন্য নোট';
+
+  @override
+  String get customerRequestNoteHint => 'অ্যাডমিনের যা জানা দরকার (ক্রেডিট চাওয়া, রুট…)';
+
+  @override
+  String get customerRequestSend => 'অনুমোদনের জন্য পাঠান';
+
+  @override
+  String get customerRequestFix => 'লাল চিহ্নিত ঘরগুলো ঠিক করুন';
+
+  @override
+  String get customerRequestPickUnit => 'অন্তত একটি ফাংশনাল ইউনিট বাছুন';
+
+  @override
+  String get customerRequestPickType => 'কাস্টমারের ধরন বাছুন';
+
+  @override
+  String get customerRequestChecking => 'একই কাস্টমার আছে কিনা দেখা হচ্ছে…';
+
+  @override
+  String get customerRequestSimilarTitle => 'কাস্টমার হয়তো আগেই আছে';
+
+  @override
+  String customerRequestSimilarMessage(String list) {
+    return 'এই নাম বা মোবাইলে Odoo-তে কাস্টমার আছে:\n\n$list\n\nতবুও নতুন রিকোয়েস্ট পাঠাবেন?';
+  }
+
+  @override
+  String get customerRequestWaiting => 'অনুমোদনের অপেক্ষায়';
+
+  @override
+  String get customerRequestSendAnyway => 'তবুও পাঠান';
+
+  @override
+  String get customerRequestSent => 'পাঠানো হয়েছে। অ্যাডমিন যাচাই করে অনুমোদন দেবেন।';
+
+  @override
+  String get customerRequestOnPhone => 'ফোনে রাখা হয়েছে। অনলাইন হলেই Odoo-তে যাবে।';
+
+  @override
+  String get customerRequestStatusOnPhone => 'ফোনে';
+
+  @override
+  String get customerRequestStatusPending => 'অপেক্ষায়';
+
+  @override
+  String get customerRequestStatusApproved => 'অনুমোদিত';
+
+  @override
+  String get customerRequestStatusRejected => 'বাতিল';
+
+  @override
+  String syncCustomerFor(String name) {
+    return 'নতুন কাস্টমার · $name';
+  }
+
+  @override
+  String get customersTitle => 'আমার কাস্টমার';
+
+  @override
+  String get customersDrawerHint => 'আপনার কাস্টমার, কে অনেকদিন অর্ডার করেনি';
+
+  @override
+  String get customersSearchHint => 'নাম, কোড বা ফোন দিয়ে খুঁজুন';
+
+  @override
+  String get customersAll => 'সব';
+
+  @override
+  String get customersQuiet30 => '৩০+ দিন অর্ডার নেই';
+
+  @override
+  String get customersQuiet60 => '৬০+ দিন অর্ডার নেই';
+
+  @override
+  String get customersNever => 'কখনো অর্ডার করেনি';
+
+  @override
+  String get customersNeverOrdered => 'কখনো অর্ডার করেনি';
+
+  @override
+  String get customersOrderedToday => 'আজ অর্ডার করেছে';
+
+  @override
+  String customersLastOrder(int days) {
+    return 'শেষ অর্ডার $days দিন আগে';
+  }
+
+  @override
+  String customersOrderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$countটি অর্ডার', one: '১টি অর্ডার');
+    return '$_temp0';
+  }
+
+  @override
+  String get customersEmpty => 'এখনো কোনো কাস্টমার নেই';
+
+  @override
+  String get customersAllActive => 'সবাই সম্প্রতি অর্ডার করেছে';
+
+  @override
+  String get customerCall => 'কল';
+
+  @override
+  String get customerCallFailed => 'ফোন অ্যাপ খোলা গেল না';
+
+  @override
+  String get customerMoney => 'ব্যালেন্স ও ক্রেডিট';
+
+  @override
+  String get customerAddresses => 'ঠিকানা';
+
+  @override
+  String get customerRecentOrders => 'সাম্প্রতিক অর্ডার';
+
+  @override
+  String get approvalsTitle => 'অনুমোদন';
+
+  @override
+  String get approvalsDrawerHint => 'আপনার অনুমোদনের অপেক্ষায় থাকা অর্ডার';
+
+  @override
+  String approvalsHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি অর্ডার আপনার অপেক্ষায়। পুরনোটা আগে।',
+      one: '১টি অর্ডার আপনার অপেক্ষায়। পুরনোটা আগে।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get approvalsEmpty => 'অনুমোদনের কিছু নেই';
+
+  @override
+  String get approvalsEmptyHint =>
+      'Odoo-তে আপনি যেসব অর্ডারের অনুমোদনকারী (approver, zonal বা divisional manager), সেগুলো এখানে আসবে।';
+
+  @override
+  String get approvalApprove => 'অনুমোদন';
+
+  @override
+  String get approvalReject => 'বাতিল';
+
+  @override
+  String get approvalApproveTitle => 'অর্ডারটি অনুমোদন করবেন?';
+
+  @override
+  String approvalApproveMessage(String number) {
+    return '$number পরের ধাপে যাবে।';
+  }
+
+  @override
+  String approvalApproveWithCauses(String number, int count) {
+    return '$number-এর $countটি কারণে অনুমোদন দরকার, অর্ডারে দেখানো আছে। তবুও অনুমোদন করবেন?';
+  }
+
+  @override
+  String get approvalApproved => 'অর্ডার অনুমোদিত হয়েছে';
+
+  @override
+  String get approvalRejectTitle => 'অর্ডারটি বাতিল করবেন?';
+
+  @override
+  String approvalRejectMessage(String number) {
+    return '$number সেলসপার্সনের কাছে ফেরত যাবে। কারণ লিখুন, যাতে ঠিক করতে পারে।';
+  }
+
+  @override
+  String get approvalRejectReason => 'কারণ';
+
+  @override
+  String get approvalRejected => 'অর্ডার বাতিল করা হয়েছে';
+
+  @override
+  String salesInStock(String amount) {
+    return 'In stock: $amount';
+  }
+
+  @override
+  String salesOnlyInStock(String amount) {
+    return 'Only $amount in stock';
+  }
+
+  @override
+  String get salesOutOfStock => 'Out of stock';
+
+  @override
+  String salesInStockNote(String amount) {
+    return '$amount can be sold from stock now.';
+  }
+
+  @override
+  String salesShortOfStockNote(String amount) {
+    return 'Only $amount in stock. The rest will be delivered when stock arrives; tell the customer.';
+  }
+
+  @override
+  String get salesOutOfStockNote => 'Out of stock now. You can still order; it is delivered when stock arrives.';
+
+  @override
+  String get duesSee => 'See dues';
+
+  @override
+  String get duesTitle => 'Customer dues';
+
+  @override
+  String get duesTotal => 'Total due';
+
+  @override
+  String get duesOverdue => 'Overdue';
+
+  @override
+  String duesLastPayment(String amount, String date) {
+    return 'Last payment: $amount on $date';
+  }
+
+  @override
+  String get duesNoPayment => 'No payment found';
+
+  @override
+  String get duesNone => 'Nothing due';
+
+  @override
+  String get duesNoneHint => 'This customer has no unpaid invoices.';
+
+  @override
+  String get duesAging => 'By how late';
+
+  @override
+  String get duesNotYet => 'Not due yet';
+
+  @override
+  String get duesDays30 => '1–30 days late';
+
+  @override
+  String get duesDays60 => '31–60 days late';
+
+  @override
+  String get duesDays90 => '61–90 days late';
+
+  @override
+  String get duesDaysOver90 => 'Over 90 days late';
+
+  @override
+  String duesInvoices(int count) {
+    return 'Unpaid invoices ($count)';
+  }
+
+  @override
+  String duesDueOn(String date) {
+    return 'due $date';
+  }
+
+  @override
+  String duesDaysLate(int days) {
+    return '$days days late';
+  }
+
+  @override
+  String duesOf(String amount) {
+    return 'of $amount';
+  }
 }

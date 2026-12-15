@@ -96,6 +96,27 @@ class HomeDrawer extends StatelessWidget {
               // The Orders tab is right here.
               onTap: () => DashboardDrawer.closeThen(context, (_) => DashboardActions.showOrders(tabs, orders)),
             ),
+            DashboardDrawerAction(
+              icon: AssetIcons.users,
+              tone: DashboardTone.info,
+              label: l.customersTitle,
+              subtitle: l.customersDrawerHint,
+              onTap: () => DashboardDrawer.push(context, AppRoutes.myCustomers),
+            ),
+            DashboardDrawerAction(
+              icon: AssetIcons.clipboardCheck,
+              tone: DashboardTone.warning,
+              label: l.approvalsTitle,
+              subtitle: l.approvalsDrawerHint,
+              onTap: () => DashboardDrawer.push(context, AppRoutes.approvals),
+            ),
+            DashboardDrawerAction(
+              icon: AssetIcons.addOutlet,
+              tone: DashboardTone.success,
+              label: l.customerRequestsTitle,
+              subtitle: l.customerRequestsDrawerHint,
+              onTap: () => DashboardDrawer.push(context, AppRoutes.customerRequests),
+            ),
           ],
         ),
       ],

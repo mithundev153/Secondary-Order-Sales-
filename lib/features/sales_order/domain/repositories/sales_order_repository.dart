@@ -25,6 +25,15 @@ abstract class SalesOrderRepository {
   /// [customer] with the balance and credit limit the server works out for a new order now.
   Future<Either<Failure, Customer>> refreshCredit(Customer customer);
 
+  /// [customer]'s unpaid invoices (oldest due first) and last payment. Offline, what was last seen.
+  Future<Either<Failure, CustomerDues>> getDues(Customer customer);
+
+  /// The unit price Odoo itself works out for [productId] on a new order for [customer] with
+  /// [pricelistId] and [qty] — its pricelist rules in full (formulas, minimum quantities, dates,
+  /// categories). Null when it can't be asked (offline, or the server gives none); the form then
+  /// keeps the phone's pricelist price.
+  Future<double?> priceOf({required Customer customer, int? pricelistId, required int productId, required double qty});
+
   /// For offline work: brings the customers onto the phone (the user's own, else everyone's, up to
   /// a limit). Answers how many.
   Future<Either<Failure, int>> downloadCustomers();
@@ -53,6 +62,23 @@ abstract class SalesOrderRepository {
   Future<Either<Failure, String>> downloadOrderPdf(int id, String number);
 
   Future<Either<Failure, SalesOrderDetail>> cancelOrder(int id, {String reason = ''});
+
+  /// The user's customers (everyone's for a user with none), each with their last order and how
+  /// many orders they made.
+  Future<Either<Failure, List<CustomerActivity>>> getMyCustomers();
+
+  /// A customer's latest orders, newest first.
+  Future<Either<Failure, List<SalesOrder>>> getCustomerOrders(int customerId, {int limit = 10});
+
+  /// Orders waiting for the signed-in user's approval, oldest first.
+  Future<Either<Failure, List<SalesOrder>>> getApprovals();
+
+  /// Whether the signed-in user is one of the order's approvers.
+  Future<Either<Failure, bool>> isApproverOf(int id);
+
+  Future<Either<Failure, SalesOrderDetail>> approveOrder(int id);
+
+  Future<Either<Failure, SalesOrderDetail>> rejectOrder(int id, {String reason = ''});
 }
 
 /// What the orders list asks for: a status, a date range (whole days) and a search.
@@ -76,4 +102,5 @@ class SalesOrderPage {
   final int total;
 
   const SalesOrderPage({required this.orders, required this.total});
+
 }

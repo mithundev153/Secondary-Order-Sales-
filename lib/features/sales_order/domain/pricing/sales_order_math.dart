@@ -44,12 +44,20 @@ abstract final class SalesOrderMath {
 
   /// Why this order needs acceptance, as the web shows it: a product with no price on the
   /// pricelist, a price under the pricelist's, and — on credit — going over the credit limit.
-  static List<AcceptanceCause> causes(OrderHeader header, List<OrderLineDraft> lines, {required double total}) {
+  ///
+  /// [priceOf] is the price Odoo works out for a product, when it was asked; it wins over the
+  /// pricelist's fixed price.
+  static List<AcceptanceCause> causes(
+    OrderHeader header,
+    List<OrderLineDraft> lines, {
+    required double total,
+    double? Function(int productId)? priceOf,
+  }) {
     final pricelist = header.pricelist;
     return [
       for (final line in lines)
         if (line.qty > 0)
-          switch (pricelist?.priceOf(line.product.id)) {
+          switch (priceOf?.call(line.product.id) ?? pricelist?.priceOf(line.product.id)) {
             null => NoExistingPrice(product: line.product.name, requested: line.unitPrice),
             final double list when line.unitPrice < list => BelowListPrice(
               product: line.product.name,

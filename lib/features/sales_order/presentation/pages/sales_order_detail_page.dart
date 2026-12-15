@@ -6,6 +6,7 @@ import 'package:gbserp/core/di/service_locator.dart';
 import 'package:gbserp/core/error/error_text.dart';
 import 'package:gbserp/core/error/failures.dart';
 import 'package:gbserp/core/presentation/smart/smart.dart';
+import 'package:gbserp/core/routes/app_routes.dart';
 import 'package:gbserp/core/theme/app_colors.dart';
 import 'package:gbserp/core/utils/asset_icons.dart';
 import 'package:gbserp/core/utils/ui_spacing.dart';
@@ -73,6 +74,53 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
     await _after(await _cubit.cancel(), l.salesCancelled);
   }
 
+  Future<void> _approve(SalesOrderDetail detail) async {
+    final l = AppLocalizations.of(context)!;
+    final sure = await ConfirmActionDialog.show(
+      context: context,
+      icon: Icons.verified_outlined,
+      title: l.approvalApproveTitle,
+      message: detail.causes.isEmpty
+          ? l.approvalApproveMessage(detail.order.number)
+          : l.approvalApproveWithCauses(detail.order.number, detail.causes.length),
+      confirmText: l.approvalApprove,
+      discardText: l.cancel,
+    );
+    if (!(sure ?? false) || !mounted) return;
+    await _after(await _cubit.approve(), l.approvalApproved);
+  }
+
+  Future<void> _reject(SalesOrderDetail detail) async {
+    final l = AppLocalizations.of(context)!;
+    final reason = TextEditingController();
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(l.approvalRejectTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            BodySmall(l.approvalRejectMessage(detail.order.number), color: AppColors.fgMuted),
+            const SizedBox(height: UISpace.space3),
+            SmartTextField(controller: reason, label: l.approvalRejectReason, maxLines: 3),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialog).pop(false), child: Text(l.cancel)),
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(true),
+            child: Text(l.approvalReject, style: const TextStyle(color: AppColors.danger)),
+          ),
+        ],
+      ),
+    );
+    final why = reason.text;
+    reason.dispose();
+    if (!(sure ?? false) || !mounted) return;
+    await _after(await _cubit.reject(reason: why), l.approvalRejected);
+  }
+
   /// The order's printables in the common reports sheet (download on a tap, open in the phone's PDF
   /// viewer, share or print from there). Approved orders have the sales order PDF.
   void _openReports(SalesOrder order) {
@@ -86,6 +134,19 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
       download: (_) => _cubit.downloadPdf(),
     );
   }
+
+  /// Paid in full, partly paid or not paid, over the order's invoices.
+  static String _paymentLabel(AppLocalizations l, SalesOrderDetail detail) {
+    final paid = detail.amountPaid ?? 0;
+    final due = detail.amountDue ?? 0;
+    if (due <= 0.005) return l.salesPaymentPaid;
+    return paid > 0.005 ? l.salesPaymentPartial : l.salesPaymentNotPaid;
+  }
+
+  /// A new order from this one: the form opens filled in (customer, choices, products), ready to
+  /// change and save — offline too.
+  void _orderAgain(SalesOrderDetail detail) =>
+      Navigator.of(context).pushNamed(AppRoutes.salesOrderForm, arguments: detail);
 
   Future<void> _after(Failure? failure, String done) async {
     if (!mounted) return;
@@ -115,13 +176,13 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
             body: DetailErrorView(message: ErrorText.ofFailure(l, failure), onRetry: () => _cubit.load(widget.orderId)),
           ),
           (null, _) => DetailPlainScaffold.loading(title: l.salesDetailTitle),
-          (final SalesOrderDetail detail, _) => _loaded(l, detail, state.busy),
+          (final SalesOrderDetail detail, _) => _loaded(l, detail, state.busy, canApprove: state.canApprove),
         },
       ),
     );
   }
 
-  Widget _loaded(AppLocalizations l, SalesOrderDetail detail, bool busy) {
+  Widget _loaded(AppLocalizations l, SalesOrderDetail detail, bool busy, {bool canApprove = false}) {
     final order = detail.order;
     final header = detail.header;
     final customer = header.customer;
@@ -232,6 +293,17 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
               (l.salesApprovalDate, DateFormat('MMM d, yyyy, h:mm a', l.localeName).format(approved)),
             (l.salesDaStatus, deliveryAuth?.$1 ?? '—'),
             (l.salesInvoiceStatus, invoiceStatusLabel(l, order.invoiceStatus).$1),
+            // Delivery and billing, once the order is approved: where the goods are, what is billed.
+            if (order.status == SalesOrderStatus.approved) ...[
+              if (detail.deliveryStatus.isNotEmpty) (l.salesDeliveryStatus, detail.deliveryStatus),
+              if (detail.deliveryCount > 0) (l.salesDeliveries, '${detail.deliveryCount}'),
+              if (detail.amountInvoiced case final billed?) (l.salesAmountInvoiced, money(billed, currency)),
+              if (detail.amountToInvoice case final left? when left > 0) (l.salesAmountToInvoice, money(left, currency)),
+              // Money in: from the posted invoices.
+              if (detail.amountPaid != null) (l.salesPaymentStatus, _paymentLabel(l, detail)),
+              if (detail.amountPaid case final paid? when paid > 0) (l.salesAmountPaid, money(paid, currency)),
+              if (detail.amountDue case final due? when due > 0) (l.salesAmountDue, money(due, currency)),
+            ],
             (l.salesQuotationDate, DateFormat('MMM d, yyyy, h:mm a', l.localeName).format(detail.quotationDate)),
             (l.salesDocuments, '${detail.documentCount}'),
             (l.salesInvoices, '${detail.invoiceCount}'),
@@ -263,6 +335,31 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
         ),
       ],
       footer: switch (order.status) {
+        // Waiting for this user's approval: Reject / Approve.
+        SalesOrderStatus.salesApproval || SalesOrderStatus.zonalApproval when canApprove => DetailStickyFooter(
+          child: Row(
+            children: [
+              Expanded(
+                child: DangerButtonWidget(
+                  text: l.approvalReject,
+                  size: ButtonSize.lg,
+                  isLoading: busy,
+                  onPressed: () => _reject(detail),
+                ),
+              ),
+              const SizedBox(width: UISpace.space3),
+              Expanded(
+                flex: 2,
+                child: PrimaryButtonWidget(
+                  text: l.approvalApprove,
+                  size: ButtonSize.lg,
+                  isLoading: busy,
+                  onPressed: () => _approve(detail),
+                ),
+              ),
+            ],
+          ),
+        ),
         SalesOrderStatus.draft => DetailStickyFooter(
           child: Row(
             children: [
@@ -294,6 +391,16 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
             size: ButtonSize.lg,
             isLoading: busy,
             onPressed: () => _cancel(detail),
+          ),
+        ),
+        // Approved, with the zone, or cancelled: the same order again, in one tap.
+        _ when detail.lines.any((line) => line.productId != null) => DetailStickyFooter(
+          child: PrimaryButtonWidget(
+            text: l.salesOrderAgain,
+            width: double.infinity,
+            size: ButtonSize.lg,
+            prefixIcon: const Icon(Icons.replay_rounded, color: Colors.white, size: 20),
+            onPressed: () => _orderAgain(detail),
           ),
         ),
         _ => null,
