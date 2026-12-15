@@ -336,7 +336,7 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
       ],
       footer: switch (order.status) {
         // Waiting for this user's approval: Reject / Approve.
-        SalesOrderStatus.salesApproval || SalesOrderStatus.zonalApproval when canApprove => DetailStickyFooter(
+        _ when canApprove => DetailStickyFooter(
           child: Row(
             children: [
               Expanded(

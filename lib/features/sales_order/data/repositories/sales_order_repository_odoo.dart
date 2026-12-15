@@ -1931,24 +1931,83 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
   Future<List<String>> _approverFields() async =>
       _existing('sale.order', const ['approver_user_id', 'zonal_manager_id', 'divisional_manager_id']);
 
+  /// The (sales channel, order state) pairs the signed-in user approves at: from each channel's
+  /// approval levels (`sale.order.channel.line`), a level whose group the user is in. The first
+  /// level (the salesperson's own submit) and the final one are not approvals; nor is a state whose
+  /// name says draft / quotation.
+  Future<Set<(int, String)>> _myApprovalSteps() async {
+    final uid = await _uid();
+    if (uid == null || uid <= 0) return {};
+    const lineModel = 'sale.order.channel.line';
+    final lineFields = await _fields(lineModel);
+    if (!lineFields.containsKey('approval_group') || !lineFields.containsKey('sale_order_state')) return {};
+
+    // The user's groups, implied ones included (Odoo 19: all_group_ids; before: groups_id).
+    final userFields = await _fields('res.users');
+    final groupField = ['all_group_ids', 'groups_id', 'group_ids'].where(userFields.containsKey).firstOrNull;
+    if (groupField == null) return {};
+    final user = (await _odoo.read('res.users', [uid], fields: [groupField])).firstOrNull ?? const {};
+    final groups = {for (final g in (user[groupField] as List? ?? const [])) if (g is int) g};
+
+    final lines = await _odoo.searchRead(
+      lineModel,
+      fields: const ['sale_order_channel_id', 'level', 'approval_group', 'sale_order_state', 'is_final_state'],
+      order: 'sale_order_channel_id, level',
+    );
+    final firstLevel = <int, int>{};
+    for (final l in lines) {
+      final ch = _id(l['sale_order_channel_id']);
+      final level = (l['level'] as num?)?.toInt() ?? 0;
+      if (ch != null && level < (firstLevel[ch] ?? 1 << 30)) firstLevel[ch] = level;
+    }
+    final schema = await _loadSchema();
+    bool isDraftLike(String state) {
+      final label = (schema.states.where((x) => x.$1 == state).map((x) => x.$2).firstOrNull ?? state).toLowerCase();
+      return label.contains('draft') || label.contains('quotation');
+    }
+
+    final steps = <(int, String)>{};
+    for (final l in lines) {
+      final ch = _id(l['sale_order_channel_id']);
+      final group = _id(l['approval_group']);
+      final state = _str(l['sale_order_state']);
+      final level = (l['level'] as num?)?.toInt() ?? 0;
+      if (ch == null || group == null || state.isEmpty || l['is_final_state'] == true) continue;
+      if (level == firstLevel[ch] || isDraftLike(state) || !groups.contains(group)) continue;
+      steps.add((ch, state));
+    }
+    developer.log('Approval steps of user $uid: $steps', name: 'odoo');
+    return steps;
+  }
+
   @override
   Future<Either<Failure, List<SalesOrder>>> getApprovals() => _guard('approvals', () async {
     final schema = await _loadSchema();
     final uid = await _uid();
+    if (uid == null || uid <= 0) return <SalesOrder>[];
+    final channelField = schema.hasOrder('sale_channel_id') ? 'sale_channel_id' : null;
+    final steps = channelField == null ? <(int, String)>{} : await _myApprovalSteps();
     final approvers = await _approverFields();
-    if (uid == null || uid <= 0 || approvers.isEmpty) return <SalesOrder>[];
     final waiting = [
       for (final (value, _) in schema.states)
         if (_status(schema, value) case SalesOrderStatus.salesApproval || SalesOrderStatus.zonalApproval) value,
     ];
-    if (waiting.isEmpty) return <SalesOrder>[];
+
+    // Each way of being the approver, OR-ed: a channel step the user's group approves, or being
+    // named on the order (approver / zonal / divisional manager) while it waits.
+    final terms = <List<dynamic>>[
+      for (final (ch, state) in steps) ['&', [channelField, '=', ch], ['state', '=', state]],
+      if (waiting.isNotEmpty)
+        for (final f in approvers) ['&', [f, '=', uid], ['state', 'in', waiting]],
+    ];
+    if (terms.isEmpty) return <SalesOrder>[];
+    final domain = <dynamic>[
+      for (var i = 1; i < terms.length; i++) '|',
+      for (final t in terms) ...t,
+    ];
     final rows = await _odoo.searchRead(
       'sale.order',
-      domain: [
-        ['state', 'in', waiting],
-        for (var i = 1; i < approvers.length; i++) '|',
-        for (final f in approvers) [f, '=', uid],
-      ],
+      domain: domain,
       fields: _listFields(schema),
       order: 'date_order asc, id asc',
       limit: 200,
@@ -1958,10 +2017,20 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
 
   @override
   Future<Either<Failure, bool>> isApproverOf(int id) => _guard('approver', () async {
+    final schema = await _loadSchema();
     final uid = await _uid();
+    if (uid == null) return false;
     final approvers = await _approverFields();
-    if (uid == null || approvers.isEmpty) return false;
-    final row = (await _odoo.read('sale.order', [id], fields: approvers)).firstOrNull ?? const {};
+    final row = (await _odoo.read('sale.order', [id], fields: [
+      'state',
+      if (schema.hasOrder('sale_channel_id')) 'sale_channel_id',
+      ...approvers,
+    ])).firstOrNull ?? const {};
+    final state = _str(row['state']);
+    final channel = _id(row['sale_channel_id']);
+    if (channel != null && (await _myApprovalSteps()).contains((channel, state))) return true;
+    final waiting = _status(schema, state);
+    if (waiting != SalesOrderStatus.salesApproval && waiting != SalesOrderStatus.zonalApproval) return false;
     return approvers.any((f) => _id(row[f]) == uid);
   });
 
@@ -1969,7 +2038,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
   /// at the zone's level the zone's own button first.
   Future<String?> _approvalButton(SalesOrderStatus status, {required bool approve}) async {
     final buttons = await _formButtons('sale.order');
-    final want = approve ? RegExp(r'approv') : RegExp(r'reject|refuse|disapprov');
+    final want = approve ? RegExp(r'approv|validat') : RegExp(r'reject|refuse|disapprov');
     final avoid = approve ? RegExp(r'reject|refuse|disapprov|cancel|reset|submit|back') : RegExp(r'^$');
     final hits = [
       for (final b in buttons)

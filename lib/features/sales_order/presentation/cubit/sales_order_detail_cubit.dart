@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -37,8 +39,9 @@ class SalesOrderDetailCubit extends Cubit<SalesOrderDetailState> {
   /// Whether the user approves the loaded order (asked once it is known to be waiting).
   bool _approver = false;
 
-  static bool _waiting(SalesOrderDetail d) =>
-      d.order.status == SalesOrderStatus.salesApproval || d.order.status == SalesOrderStatus.zonalApproval;
+  /// Could be waiting for someone's approval: not cancelled, not a phone-only order. Whether it
+  /// waits for this user, the repository works out from the channel's approval levels.
+  static bool _waiting(SalesOrderDetail d) => d.order.status != SalesOrderStatus.cancelled && d.order.id > 0;
 
   Future<void> _checkApprover(SalesOrderDetail detail) async {
     if (!_waiting(detail)) {
@@ -95,9 +98,13 @@ class SalesOrderDetailCubit extends Cubit<SalesOrderDetailState> {
         return failure;
       },
       (updated) {
-        // After an approve / reject the order is no longer waiting for this user.
-        if (!_waiting(updated)) _approver = false;
-        emit(SalesOrderDetailState(canApprove: _approver, detail: updated));
+        // After an approve / reject: may it still (at its next level) wait for this user?
+        emit(SalesOrderDetailState(canApprove: false, detail: updated));
+        unawaited(
+          _checkApprover(updated).then((_) {
+            if (!isClosed) emit(SalesOrderDetailState(canApprove: _approver, detail: updated));
+          }),
+        );
         return null;
       },
     );
