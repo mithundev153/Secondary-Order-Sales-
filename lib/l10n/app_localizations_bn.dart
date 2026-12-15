@@ -1522,4 +1522,31 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get offlineDataUnreachable =>
       'Odoo সার্ভারে পৌঁছানো যায়নি (ইন্টারনেট বন্ধ, বা অফিস নেটওয়ার্কে নেই)। অ্যাপ ফোনে সেভ করা ডেটা দেখাচ্ছে, নিজেই আবার চেষ্টা করবে।';
+
+  @override
+  String get salesAfterOrder => 'এই অর্ডারের পর';
+
+  @override
+  String get salesCheckingCredit => 'Odoo থেকে ক্রেডিট দেখা হচ্ছে…';
+
+  @override
+  String salesWillCrossLimit(String amount) {
+    return 'এই অর্ডারে ক্রেডিট লিমিট $amount ছাড়িয়ে যাচ্ছে — অনুমোদন লাগবে।';
+  }
+
+  @override
+  String get salesChannelsForCustomer => 'শুধু এই কাস্টমারের ফাংশনাল ইউনিটের চ্যানেল';
+
+  @override
+  String get salesAttachments => 'ডকুমেন্ট';
+
+  @override
+  String get salesAttachmentsHint =>
+      'কাস্টমারের PO বা অন্য কাগজ যোগ করুন (ছবি বা PDF)। রিটেইল অর্ডারে অন্তত একটি লাগবে।';
+
+  @override
+  String get salesTakePhoto => 'ছবি তুলুন';
+
+  @override
+  String get salesChooseFile => 'ফাইল বাছুন';
 }

@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gbserp/core/common/connectivity/connectivity_cubit.dart';
@@ -17,6 +18,7 @@ import 'package:gbserp/features/sales_order/presentation/pages/sales_order_revie
 import 'package:gbserp/features/sales_order/presentation/widgets/sales_line_widgets.dart';
 import 'package:gbserp/features/sales_order/presentation/widgets/sales_order_widgets.dart';
 import 'package:gbserp/l10n/app_localizations.dart';
+import 'package:image_picker/image_picker.dart';
 
 /// A new sales order for one customer — the web's order form, one card at a time:
 ///
@@ -172,7 +174,12 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
               : SafeArea(
                   top: false,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(UISpace.paddingM, UISpace.space2, UISpace.paddingM, UISpace.paddingM),
+                    padding: const EdgeInsets.fromLTRB(
+                      UISpace.paddingM,
+                      UISpace.space2,
+                      UISpace.paddingM,
+                      UISpace.paddingM,
+                    ),
                     child: PrimaryButtonWidget(
                       width: double.infinity,
                       text: l.salesReviewButton(money(state.totals.total, state.header.type?.currency ?? 'BDT')),
@@ -239,10 +246,14 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
             if (!customer.isNone) ...[
               if (customer.phone.isNotEmpty || customer.contactPerson.isNotEmpty)
                 Caption(
-                  [customer.customerType, customer.contactPerson, customer.phone].where((s) => s.isNotEmpty).join(' · '),
+                  [
+                    customer.customerType,
+                    customer.contactPerson,
+                    customer.phone,
+                  ].where((s) => s.isNotEmpty).join(' · '),
                   color: AppColors.fgMuted,
                 ),
-              CustomerCreditFigures(customer: customer),
+              CustomerCreditFigures(customer: customer, orderTotal: totals.total, loading: state.loadingCredit),
             ],
           ],
         ),
@@ -256,10 +267,13 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
             PrimaryDropdownWidget<OrderOption>(
               labelText: l.salesChannel,
               isRequired: true,
-              value: header.salesChannel,
-              items: items(options.salesChannels, (o) => o.name),
+              // Only the customer's functional units: another unit's channel makes Odoo refuse it.
+              value: state.channels.contains(header.salesChannel) ? header.salesChannel : null,
+              items: items(state.channels, (o) => o.name),
               onChanged: (v) => _cubit.update((h) => h.copyWith(salesChannel: v)),
             ),
+            if (!customer.isNone && state.channels.length < options.salesChannels.length)
+              Caption(l.salesChannelsForCustomer, color: AppColors.fgMuted),
             PrimaryDropdownWidget<OrderType>(
               labelText: l.salesType,
               isRequired: true,
@@ -371,7 +385,10 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
                 icon: Icons.event_outlined,
                 label: header.poDate == null ? l.salesPickDate : DateTimeHelper.toDate(date: header.poDate!),
                 isActive: header.poDate != null,
-                onTap: () => _pickDate(header.poDate ?? DateTime.now(), (d) => _cubit.update((h) => h.copyWith(poDate: () => d))),
+                onTap: () => _pickDate(
+                  header.poDate ?? DateTime.now(),
+                  (d) => _cubit.update((h) => h.copyWith(poDate: () => d)),
+                ),
                 onClear: header.poDate == null ? null : () => _cubit.update((h) => h.copyWith(poDate: () => null)),
               ),
             ),
@@ -388,7 +405,9 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
             if (state.lines.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: UISpace.space3),
-                child: Center(child: BodySmall(l.salesNoLines, color: AppColors.fgMuted, align: TextAlign.center)),
+                child: Center(
+                  child: BodySmall(l.salesNoLines, color: AppColors.fgMuted, align: TextAlign.center),
+                ),
               ),
             for (final line in state.lines)
               SalesLineTile(
@@ -409,15 +428,26 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
         ),
         const SizedBox(height: UISpace.space4),
 
+        // --- Documents
+        _AttachmentsCard(files: state.attachments, onAdd: _cubit.addAttachment, onRemove: _cubit.removeAttachment),
+        const SizedBox(height: UISpace.space4),
+
         // --- Totals
         DetailPaymentSummaryCard(
           title: l.salesTotals,
           rows: [
             DetailSummaryRow(label: l.salesTaxable, value: money(totals.taxable, currency)),
             if (header.vat == VatType.vat)
-              DetailSummaryRow(label: l.salesVatAmount(qtyText(SalesOrderMath.vatRate)), value: money(totals.vatAmount, currency)),
+              DetailSummaryRow(
+                label: l.salesVatAmount(qtyText(SalesOrderMath.vatRate)),
+                value: money(totals.vatAmount, currency),
+              ),
             if (totals.commission > 0)
-              DetailSummaryRow(label: l.salesCommission, note: l.salesCommissionNote, value: money(totals.commission, currency)),
+              DetailSummaryRow(
+                label: l.salesCommission,
+                note: l.salesCommissionNote,
+                value: money(totals.commission, currency),
+              ),
           ],
           totalLabel: l.salesTotalDue,
           total: money(totals.total, currency),
@@ -474,6 +504,96 @@ class _OfflineOrderNote extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The order's documents: a photo of the PO taken now, or files picked (PDF, images); each removable
+/// before saving. They go to Odoo with the order (offline, when it is sent).
+class _AttachmentsCard extends StatelessWidget {
+  final List<OrderAttachment> files;
+  final ValueChanged<OrderAttachment> onAdd;
+  final ValueChanged<OrderAttachment> onRemove;
+
+  const _AttachmentsCard({required this.files, required this.onAdd, required this.onRemove});
+
+  Future<void> _takePhoto() async {
+    final photo = await ImagePicker().pickImage(source: ImageSource.camera, imageQuality: 70, maxWidth: 1800);
+    if (photo == null) return;
+    onAdd(OrderAttachment(path: photo.path, name: photo.name, size: await photo.length()));
+  }
+
+  Future<void> _chooseFiles() async {
+    // file_picker 10.3.10 (pinned in pubspec.yaml): FilePicker.platform, a nullable result.
+    final picked = await FilePicker.platform.pickFiles(
+      allowMultiple: true,
+      type: FileType.custom,
+      allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png', 'webp'],
+    );
+    for (final f in picked?.files ?? const <PlatformFile>[]) {
+      if (f.path case final path?) onAdd(OrderAttachment(path: path, name: f.name, size: f.size));
+    }
+  }
+
+  static String _size(int bytes) =>
+      bytes >= 1024 * 1024 ? '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB' : '${(bytes / 1024).ceil()} KB';
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    return DashboardSectionCard(
+      title: l.salesAttachments,
+      spacing: UISpace.space3,
+      children: [
+        Caption(l.salesAttachmentsHint, color: AppColors.fgMuted),
+        for (final f in files)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: UISpace.space3, vertical: UISpace.space2),
+            decoration: const BoxDecoration(color: AppColors.bgMuted, borderRadius: UIRadius.lg),
+            child: Row(
+              children: [
+                Icon(
+                  f.isImage ? Icons.image_outlined : Icons.picture_as_pdf_outlined,
+                  color: f.isImage ? SmartTone.info.ink : SmartTone.danger.ink,
+                ),
+                const SizedBox(width: UISpace.space3),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      BodySmall(f.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      Caption(_size(f.size), color: AppColors.fgMuted),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: l.salesRemove,
+                  icon: const Icon(Icons.close_rounded, size: 20),
+                  onPressed: () => onRemove(f),
+                ),
+              ],
+            ),
+          ),
+        Row(
+          children: [
+            Expanded(
+              child: SmartButton.outline(
+                label: l.salesTakePhoto,
+                icon: Icons.photo_camera_outlined,
+                onPressed: _takePhoto,
+              ),
+            ),
+            const SizedBox(width: UISpace.space2),
+            Expanded(
+              child: SmartButton.outline(
+                label: l.salesChooseFile,
+                icon: Icons.attach_file_rounded,
+                onPressed: _chooseFiles,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

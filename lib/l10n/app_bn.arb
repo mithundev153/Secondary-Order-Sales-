@@ -456,5 +456,13 @@
   "salesDownloadPdf": "PDF ডাউনলোড",
   "salesPdfSaved": "PDF ফোনে সেভ হয়েছে",
   "salesPdfSavedAt": "PDF সেভ হয়েছে, কিন্তু ফোনে PDF খোলার অ্যাপ নেই — ফাইলটি আছে {path}",
-  "offlineDataUnreachable": "Odoo সার্ভারে পৌঁছানো যায়নি (ইন্টারনেট বন্ধ, বা অফিস নেটওয়ার্কে নেই)। অ্যাপ ফোনে সেভ করা ডেটা দেখাচ্ছে, নিজেই আবার চেষ্টা করবে।"
+  "offlineDataUnreachable": "Odoo সার্ভারে পৌঁছানো যায়নি (ইন্টারনেট বন্ধ, বা অফিস নেটওয়ার্কে নেই)। অ্যাপ ফোনে সেভ করা ডেটা দেখাচ্ছে, নিজেই আবার চেষ্টা করবে।",
+  "salesAfterOrder": "এই অর্ডারের পর",
+  "salesCheckingCredit": "Odoo থেকে ক্রেডিট দেখা হচ্ছে…",
+  "salesWillCrossLimit": "এই অর্ডারে ক্রেডিট লিমিট {amount} ছাড়িয়ে যাচ্ছে — অনুমোদন লাগবে।",
+  "salesChannelsForCustomer": "শুধু এই কাস্টমারের ফাংশনাল ইউনিটের চ্যানেল",
+  "salesAttachments": "ডকুমেন্ট",
+  "salesAttachmentsHint": "কাস্টমারের PO বা অন্য কাগজ যোগ করুন (ছবি বা PDF)। রিটেইল অর্ডারে অন্তত একটি লাগবে।",
+  "salesTakePhoto": "ছবি তুলুন",
+  "salesChooseFile": "ফাইল বাছুন"
 }

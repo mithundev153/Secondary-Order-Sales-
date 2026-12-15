@@ -2821,6 +2821,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t reach the Odoo server (internet off, or not on the office network). The app uses what\'s saved on this phone and tries again by itself.'**
   String get offlineDataUnreachable;
+
+  /// No description provided for @salesAfterOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'After this order'**
+  String get salesAfterOrder;
+
+  /// No description provided for @salesCheckingCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking credit with Odoo…'**
+  String get salesCheckingCredit;
+
+  /// No description provided for @salesWillCrossLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'This order goes {amount} over the credit limit — it will need approval.'**
+  String salesWillCrossLimit(String amount);
+
+  /// No description provided for @salesChannelsForCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the channels of this customer\'s functional units'**
+  String get salesChannelsForCustomer;
+
+  /// No description provided for @salesAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get salesAttachments;
+
+  /// No description provided for @salesAttachmentsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the customer\'s PO or other papers (photo or PDF). Retail orders need at least one.'**
+  String get salesAttachmentsHint;
+
+  /// No description provided for @salesTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get salesTakePhoto;
+
+  /// No description provided for @salesChooseFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose file'**
+  String get salesChooseFile;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

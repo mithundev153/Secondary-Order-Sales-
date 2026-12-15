@@ -5,10 +5,34 @@ class OrderOption extends Equatable {
   final int id;
   final String name;
 
-  const OrderOption({required this.id, required this.name});
+  /// What the choice belongs to, when that matters — for a sales channel, its functional units, so
+  /// the form only offers the channels of the customer's functional units.
+  final List<int> groups;
+
+  const OrderOption({required this.id, required this.name, this.groups = const []});
 
   @override
-  List<Object?> get props => [id, name];
+  List<Object?> get props => [id, name, groups];
+}
+
+/// A file going with an order (a PO photo, a document): kept on the phone until the order reaches
+/// the server.
+class OrderAttachment extends Equatable {
+  final String path;
+  final String name;
+  final int size;
+
+  const OrderAttachment({required this.path, required this.name, required this.size});
+
+  bool get isImage => RegExp(r'\.(jpe?g|png|webp|heic)$', caseSensitive: false).hasMatch(name);
+
+  Map<String, dynamic> toJson() => {'path': path, 'name': name, 'size': size};
+
+  static OrderAttachment fromJson(Map<dynamic, dynamic> json) =>
+      OrderAttachment(path: '${json['path']}', name: '${json['name']}', size: (json['size'] as num?)?.toInt() ?? 0);
+
+  @override
+  List<Object?> get props => [path, name, size];
 }
 
 /// The order's type, e.g. "Cash(BDT-Local)". A credit type is checked against the customer's
@@ -81,6 +105,9 @@ class Customer extends Equatable {
   final int paymentTermId;
   final RegionType region;
 
+  /// The functional units the customer buys under (Thinner, Auxiliary…), by id.
+  final List<int> functionalUnitIds;
+
   const Customer({
     required this.id,
     required this.code,
@@ -95,7 +122,31 @@ class Customer extends Equatable {
     required this.pricelistId,
     required this.paymentTermId,
     this.region = RegionType.local,
+    this.functionalUnitIds = const [],
   });
+
+  /// The same customer with the server's current balance and credit limit.
+  Customer withCredit({required double balance, required double creditLimit}) => Customer(
+    id: id,
+    code: code,
+    name: name,
+    customerType: customerType,
+    balance: balance,
+    creditLimit: creditLimit,
+    phone: phone,
+    contactPerson: contactPerson,
+    addresses: addresses,
+    salesChannelId: salesChannelId,
+    pricelistId: pricelistId,
+    paymentTermId: paymentTermId,
+    region: region,
+    functionalUnitIds: functionalUnitIds,
+  );
+
+  /// Whether [channel] fits this customer: one of its functional units is the customer's (or
+  /// either side names none).
+  bool fits(OrderOption channel) =>
+      functionalUnitIds.isEmpty || channel.groups.isEmpty || channel.groups.any(functionalUnitIds.contains);
 
   /// No customer picked yet: a new order's form starts on this.
   static const none = Customer(id: 0, code: '', name: '', customerType: '', salesChannelId: 0, pricelistId: 0, paymentTermId: 0);
@@ -108,7 +159,7 @@ class Customer extends Equatable {
   bool get overCreditLimit => creditLimit > 0 && balance > creditLimit;
 
   @override
-  List<Object?> get props => [id, code, name, customerType, balance, creditLimit, phone, addresses];
+  List<Object?> get props => [id, code, name, customerType, balance, creditLimit, phone, addresses, functionalUnitIds];
 }
 
 /// How a product is packed, e.g. "1000 Kg IBC Tank" holding 1000 of the product's unit.
@@ -249,6 +300,7 @@ class OrderHeader extends Equatable {
   });
 
   OrderHeader copyWith({
+    Customer? customer,
     OrderOption? salesChannel,
     OrderType? type,
     Pricelist? pricelist,
@@ -266,7 +318,7 @@ class OrderHeader extends Equatable {
     DateTime? Function()? poDate,
     String? note,
   }) => OrderHeader(
-    customer: customer,
+    customer: customer ?? this.customer,
     salesChannel: salesChannel ?? this.salesChannel,
     type: type ?? this.type,
     pricelist: pricelist ?? this.pricelist,

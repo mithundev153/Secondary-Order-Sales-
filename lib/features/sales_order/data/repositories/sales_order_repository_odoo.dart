@@ -154,6 +154,30 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
     return _records(relation);
   }
 
+  /// The sales channels, each with its functional unit(s) as [OrderOption.groups], so the form
+  /// offers only the customer's own.
+  Future<List<OrderOption>> _channelsWithUnits() async {
+    final channels = await _choices(OrderFieldKey.salesChannel);
+    final relation = (await _loadSchema()).order(OrderFieldKey.salesChannel)?.relation;
+    if (channels.isEmpty || relation == null) return channels;
+    try {
+      final unitField = (await _existing(relation, const ['functional_unit', 'functional_unit_id', 'branch_id'])).firstOrNull;
+      if (unitField == null) return channels;
+      final rows = await _odoo.searchRead(relation, domain: const [], fields: [unitField], limit: 200, order: 'id');
+      final units = {
+        for (final r in rows)
+          r['id'] as int: switch (r[unitField]) {
+            [final int id, ...] => [id],
+            final List<dynamic> ids => [for (final id in ids) if (id is int) id],
+            _ => const <int>[],
+          },
+      };
+      return [for (final c in channels) OrderOption(id: c.id, name: c.name, groups: units[c.id] ?? const [])];
+    } on OdooException {
+      return channels;
+    }
+  }
+
   Future<List<OrderOption>> _records(String model, {List<dynamic> domain = const []}) async {
     final rows = await _odoo.searchRead(model, domain: domain, fields: const ['display_name'], limit: 200, order: 'id');
     return [for (final r in rows) OrderOption(id: r['id'] as int, name: _str(r['display_name']))];
@@ -197,7 +221,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
         : const <OrderOption>[];
 
     return _options = SalesOrderOptions(
-      salesChannels: await _choices(OrderFieldKey.salesChannel),
+      salesChannels: await _channelsWithUnits(),
       types: [for (final t in types) OrderType(id: t.id, name: t.name, isCredit: t.name.toLowerCase().contains('credit'))],
       pricelists: await _pricelists(),
       deliveryModes: await _choices(OrderFieldKey.deliveryMode),
@@ -267,6 +291,36 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
   }
 
   // --- Customers and products -----------------------------------------------------------------
+
+  /// The customer's balance and credit limit as this server works them out for an order (its own
+  /// credit module: unpaid invoices, undelivered orders…), through a dry-run `onchange` of a new
+  /// order for them. Falls back to the customer record's figures (also offline).
+  @override
+  Future<Either<Failure, Customer>> refreshCredit(Customer customer) async {
+    try {
+      final schema = await _loadSchema();
+      final balanceField = ['customer_balance'].where(schema.hasOrder).firstOrNull;
+      final limitField = ['credit_limit'].where(schema.hasOrder).firstOrNull;
+      if (balanceField == null || limitField == null) return Right(customer);
+      final result = await _odoo.call('sale.order', 'onchange', params: {
+        'values': {'partner_id': customer.id},
+        'field_names': ['partner_id'],
+        'fields_spec': {balanceField: <String, dynamic>{}, limitField: <String, dynamic>{}},
+      });
+      final value = result is Map && result['value'] is Map ? result['value'] as Map : const {};
+      if (!value.containsKey(balanceField) && !value.containsKey(limitField)) return Right(customer);
+      developer.log('Credit of ${customer.name}: ${value[balanceField]} / ${value[limitField]}', name: 'odoo');
+      return Right(
+        customer.withCredit(
+          balance: value.containsKey(balanceField) ? _num(value[balanceField]) : customer.balance,
+          creditLimit: value.containsKey(limitField) ? _num(value[limitField]) : customer.creditLimit,
+        ),
+      );
+    } catch (e) {
+      developer.log('Credit of ${customer.name} not read: $e', name: 'odoo');
+      return Right(customer);
+    }
+  }
 
   /// How many products the offline catalogue keeps.
   static const _catalogueSize = 1000;
@@ -405,6 +459,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
         'mobile',
         'credit',
         'credit_limit',
+        'branch_ids',
         'property_product_pricelist',
         'property_payment_term_id',
         'team_id',
@@ -463,6 +518,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
           salesChannelId: _id(r['team_id']) ?? 0,
           pricelistId: _id(r['property_product_pricelist']) ?? 0,
           paymentTermId: _id(r['property_payment_term_id']) ?? 0,
+          functionalUnitIds: [if (r['branch_ids'] is List) for (final id in r['branch_ids'] as List) if (id is int) id],
         ),
     ];
   }
@@ -534,6 +590,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
     required OrderHeader header,
     required List<OrderLineDraft> lines,
     required bool submit,
+    List<OrderAttachment> attachments = const [],
   }) => _guard('save', () async {
     final kept = lines.where((line) => line.qty > 0).toList();
     if (kept.isEmpty) throw const OdooException(status: 422, message: 'Add at least one product');
@@ -570,13 +627,13 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
     final localId = LocalId.create();
     if (_queue == null || await _network?.isOnline() != false) {
       try {
-        final id = await _pushOrder(values, submit: submit, tag: 'APP-$localId', queued: false);
+        final id = await _pushOrder(values, submit: submit, tag: 'APP-$localId', queued: false, attachments: attachments);
         return (await _orderDetail(id)).order;
       } on OdooException catch (e) {
         if (_queue == null || !OdooClient.isUnreachable(e)) rethrow;
       }
     }
-    return _keepOnPhone(localId, header, kept, values, submit: submit);
+    return _keepOnPhone(localId, header, kept, values, submit: submit, attachments: attachments);
   });
 
   /// Puts the order in the sync queue and answers with its "Saved on phone" row. What the list
@@ -587,8 +644,22 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
     List<OrderLineDraft> lines,
     Map<String, dynamic> values, {
     required bool submit,
+    List<OrderAttachment> attachments = const [],
   }) async {
     final now = DateTime.now();
+    // The files move into the app's own folder: a picked photo's temporary copy may be gone by the
+    // time the order is sent.
+    final kept = <OrderAttachment>[];
+    if (attachments.isNotEmpty) {
+      final folder = Directory('${(await getApplicationDocumentsDirectory()).path}/pending_attachments/$localId');
+      await folder.create(recursive: true);
+      for (final a in attachments) {
+        final file = File(a.path);
+        if (!file.existsSync()) continue;
+        final copy = await file.copy('${folder.path}/${a.name.replaceAll(RegExp(r'[/\\]'), '_')}');
+        kept.add(OrderAttachment(path: copy.path, name: a.name, size: a.size));
+      }
+    }
     final total = lines.fold(0.0, (sum, line) => sum + line.qty * line.unitPrice);
     final display = {
       'customerCode': header.customer.code,
@@ -604,7 +675,13 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
       SyncRequest.create(
         entity: syncEntity,
         endpoint: syncEndpoint,
-        body: {'values': values, 'submit': submit, 'tag': 'APP-$localId', 'display': display},
+        body: {
+          'values': values,
+          'submit': submit,
+          'tag': 'APP-$localId',
+          'display': display,
+          if (kept.isNotEmpty) 'attachments': [for (final a in kept) a.toJson()],
+        },
         localId: localId,
         label: header.customer.name,
       ),
@@ -646,7 +723,13 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
   /// answer, or after the app was closed half-way, finds the order instead of making a second one.
   /// A [queued] order whose submit is refused stays a draft (the user submits it later); a direct
   /// one reports the refusal.
-  Future<int> _pushOrder(Map<String, dynamic> values, {required bool submit, required String tag, bool queued = true}) async {
+  Future<int> _pushOrder(
+    Map<String, dynamic> values, {
+    required bool submit,
+    required String tag,
+    bool queued = true,
+    List<OrderAttachment> attachments = const [],
+  }) async {
     final schema = await _loadSchema();
     final order = Map<String, dynamic>.from(values);
     if (schema.hasOrder('origin')) {
@@ -664,6 +747,8 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
     await _fillFromChannel(schema, order);
     await _logMissing(schema, order);
     final id = await _odoo.create('sale.order', order);
+    // Files first: a process that requires documents checks them on submit.
+    await _attach(id, attachments);
     if (submit) {
       try {
         await _submit(id);
@@ -676,16 +761,47 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
     return id;
   }
 
+  /// Puts [files] on order [id] as attachments (`ir.attachment`, shown in the order's chatter and
+  /// counted by Odoo's "Document Required").
+  Future<void> _attach(int id, List<OrderAttachment> files) async {
+    for (final a in files) {
+      final file = File(a.path);
+      if (!file.existsSync()) {
+        developer.log('Attachment ${a.name} is gone from the phone; skipped', name: 'odoo');
+        continue;
+      }
+      await _odoo.create('ir.attachment', {
+        'name': a.name,
+        'datas': base64Encode(await file.readAsBytes()),
+        'res_model': 'sale.order',
+        'res_id': id,
+      });
+    }
+    if (files.isNotEmpty) developer.log('${files.length} file(s) attached to sale.order $id', name: 'odoo');
+  }
+
   /// The sync engine's handler for [syncEndpoint]: sends one order kept on the phone.
   Future<SyncOutcome> pushQueued(Object? body, String operationId) async {
     if (body is! Map || body['values'] is! Map) return const SyncRejected('syncRejected');
     try {
+      final files = [
+        for (final a in (body['attachments'] as List? ?? const []))
+          if (a is Map) OrderAttachment.fromJson(a),
+      ];
       final id = await _pushOrder(
         Map<String, dynamic>.from(body['values'] as Map),
         submit: body['submit'] == true,
         tag: '${body['tag'] ?? 'APP-$operationId'}',
+        attachments: files,
       );
       developer.log('Queued order sent: sale.order $id', name: 'odoo');
+      // Sent: the phone's copies of its files can go.
+      for (final a in files) {
+        try {
+          final file = File(a.path);
+          if (file.existsSync()) await file.delete();
+        } catch (_) {}
+      }
       return SyncDone('$id');
     } on OdooException catch (e) {
       if (e.transportToken case final token?) {

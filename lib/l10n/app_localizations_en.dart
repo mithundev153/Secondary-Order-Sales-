@@ -1524,4 +1524,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get offlineDataUnreachable =>
       'Couldn\'t reach the Odoo server (internet off, or not on the office network). The app uses what\'s saved on this phone and tries again by itself.';
+
+  @override
+  String get salesAfterOrder => 'After this order';
+
+  @override
+  String get salesCheckingCredit => 'Checking credit with Odoo…';
+
+  @override
+  String salesWillCrossLimit(String amount) {
+    return 'This order goes $amount over the credit limit — it will need approval.';
+  }
+
+  @override
+  String get salesChannelsForCustomer => 'Only the channels of this customer\'s functional units';
+
+  @override
+  String get salesAttachments => 'Documents';
+
+  @override
+  String get salesAttachmentsHint =>
+      'Add the customer\'s PO or other papers (photo or PDF). Retail orders need at least one.';
+
+  @override
+  String get salesTakePhoto => 'Take photo';
+
+  @override
+  String get salesChooseFile => 'Choose file';
 }

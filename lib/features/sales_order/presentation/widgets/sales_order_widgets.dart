@@ -11,6 +11,19 @@ import 'package:gbserp/l10n/app_localizations.dart';
 String money(double amount, [String currency = 'BDT']) =>
     '${currency == 'USD' ? r'$' : '৳'}${AppNumberFormat.currency.format(amount)}';
 
+/// Money short for a small box: ৳950, ৳12.5K, ৳3.25M, ৳1.2B (negative with a minus). Amounts under a
+/// thousand stay in full.
+String moneyShort(double amount, [String currency = 'BDT']) {
+  final abs = amount.abs();
+  if (abs < 1000) return money(amount, currency);
+  // 999,999 rounds to 1M, not 1000K: the next unit starts where the rounding would reach 1000.
+  final (value, unit) = abs >= 999.5e6 ? (abs / 1e9, 'B') : abs >= 999.5e3 ? (abs / 1e6, 'M') : (abs / 1e3, 'K');
+  final fixed = value.toStringAsFixed(value >= 100 ? 0 : value >= 10 ? 1 : 2);
+  // 12.50 → 12.5, 3.00 → 3; a whole number (120) stays as it is.
+  final digits = fixed.contains('.') ? fixed.replaceAll(RegExp(r'\.?0+$'), '') : fixed;
+  return '${amount < 0 ? '−' : ''}${currency == 'USD' ? r'$' : '৳'}$digits$unit';
+}
+
 /// `12` or `2.5`
 String qtyText(double qty) => AppNumberFormat.formatQuantity(qty);
 
@@ -197,30 +210,48 @@ class SalesStatusStepper extends StatelessWidget {
   }
 }
 
-/// A customer's balance against their credit limit: two figures and, when over, a red note.
+/// A customer's balance against their credit limit: two figures and, when over, a red note. With
+/// [orderTotal], a third figure — the balance after this order — and a warning when the order
+/// takes them over the limit (it will then need approval). [loading]: the server's figures are on
+/// their way.
 class CustomerCreditFigures extends StatelessWidget {
   final Customer customer;
+  final double orderTotal;
+  final bool loading;
 
-  const CustomerCreditFigures({super.key, required this.customer});
+  const CustomerCreditFigures({super.key, required this.customer, this.orderTotal = 0, this.loading = false});
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
+    final after = customer.balance + orderTotal;
+    final crossing = !customer.overCreditLimit && customer.creditLimit > 0 && orderTotal > 0 && after > customer.creditLimit;
 
-    Widget figure(String label, String value, {Color? ink}) => Expanded(
+    // Each amount short (K, M, B); a tap shows it in full in the common amount bubble.
+    Widget figure(String label, double amount, {Color? ink}) => Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: UISpace.space3, vertical: UISpace.space2Half),
         decoration: const BoxDecoration(color: AppColors.bgMuted, borderRadius: UIRadius.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // The label keeps its size and takes two lines when it needs them ("After this
+            // order"); the boxes still match, as they stretch to the tallest. The amount stays
+            // on the bottom line of every box.
             Overline(label, color: AppColors.fgMuted),
+            const Spacer(),
             SizedBox(
               width: double.infinity,
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: LabelBold(value, color: ink),
+                child: DashboardAmountTooltip(
+                  value: amount,
+                  format: money,
+                  label: label,
+                  enabled: moneyShort(amount) != money(amount),
+                  child: LabelBold(moneyShort(amount), color: ink),
+                ),
               ),
             ),
           ],
@@ -231,13 +262,33 @@ class CustomerCreditFigures extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
+        // The boxes stretch to the tallest one.
+        IntrinsicHeight(
+          child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            figure(l.salesBalance, money(customer.balance), ink: customer.overCreditLimit ? AppColors.danger700 : null),
+            figure(l.salesBalance, customer.balance, ink: customer.overCreditLimit ? AppColors.danger700 : null),
             const SizedBox(width: UISpace.space2),
-            figure(l.salesCreditLimit, money(customer.creditLimit)),
+            figure(l.salesCreditLimit, customer.creditLimit),
+            if (orderTotal > 0) ...[
+              const SizedBox(width: UISpace.space2),
+              figure(l.salesAfterOrder, after, ink: crossing || customer.overCreditLimit ? AppColors.danger700 : null),
+            ],
           ],
+          ),
         ),
+        if (loading) ...[
+          const SizedBox(height: UISpace.space1),
+          Caption(l.salesCheckingCredit, color: AppColors.fgMuted),
+        ],
+        if (crossing) ...[
+          const SizedBox(height: UISpace.space2),
+          DetailFooterNote(
+            icon: AssetIcons.triangleAlert,
+            text: l.salesWillCrossLimit(money(after - customer.creditLimit)),
+            iconColor: AppColors.danger,
+          ),
+        ],
         if (customer.overCreditLimit) ...[
           const SizedBox(height: UISpace.space2),
           DetailFooterNote(icon: AssetIcons.triangleAlert, text: l.salesOverLimit, iconColor: AppColors.danger),

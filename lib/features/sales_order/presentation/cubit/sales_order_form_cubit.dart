@@ -22,6 +22,12 @@ class SalesOrderFormState extends Equatable {
   final bool saving;
   final Failure? saveFailure;
 
+  /// Files going with the order (PO photo, documents).
+  final List<OrderAttachment> attachments;
+
+  /// The customer's balance and credit limit are being fetched from the server.
+  final bool loadingCredit;
+
   const SalesOrderFormState({
     required this.header,
     this.options = const SalesOrderOptions(),
@@ -33,7 +39,13 @@ class SalesOrderFormState extends Equatable {
     this.loadingProducts = false,
     this.saving = false,
     this.saveFailure,
+    this.attachments = const [],
+    this.loadingCredit = false,
   });
+
+  /// The sales channels that fit the order's customer (their functional units); all before one
+  /// is picked.
+  List<OrderOption> get channels => [for (final c in options.salesChannels) if (header.customer.fits(c)) c];
 
   SalesOrderTotals get totals => SalesOrderMath.totals(lines, vat: header.vat);
 
@@ -49,6 +61,9 @@ class SalesOrderFormState extends Equatable {
     if (header.customer.isNone) SalesOrderFormMissing.customer,
     // A choice is required only when the server offers some (a field it lacks can't block saving).
     if (header.salesChannel == null && options.salesChannels.isNotEmpty) SalesOrderFormMissing.salesChannel,
+    // A channel of another functional unit: Odoo would refuse the order ("Sales process not
+    // configured…").
+    if (header.salesChannel != null && !header.customer.fits(header.salesChannel!)) SalesOrderFormMissing.salesChannel,
     if (header.type == null && options.types.isNotEmpty) SalesOrderFormMissing.type,
     if (header.pricelist == null && options.pricelists.isNotEmpty) SalesOrderFormMissing.pricelist,
     if (header.vat == null) SalesOrderFormMissing.vat,
@@ -68,6 +83,8 @@ class SalesOrderFormState extends Equatable {
     bool? loadingProducts,
     bool? saving,
     Failure? Function()? saveFailure,
+    List<OrderAttachment>? attachments,
+    bool? loadingCredit,
   }) => SalesOrderFormState(
     header: header ?? this.header,
     options: options ?? this.options,
@@ -79,6 +96,8 @@ class SalesOrderFormState extends Equatable {
     loadingProducts: loadingProducts ?? this.loadingProducts,
     saving: saving ?? this.saving,
     saveFailure: saveFailure != null ? saveFailure() : this.saveFailure,
+    attachments: attachments ?? this.attachments,
+    loadingCredit: loadingCredit ?? this.loadingCredit,
   );
 
   @override
@@ -93,6 +112,8 @@ class SalesOrderFormState extends Equatable {
     loadingProducts,
     saving,
     saveFailure,
+    attachments,
+    loadingCredit,
   ];
 }
 
@@ -167,16 +188,25 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
   /// The order's customer, picked (or changed) on the form: their region and addresses, and their
   /// sales channel, pricelist and payment terms where the form offers them. What was chosen by hand
   /// (type, VAT, bonded, dates, note) stays, and so do the lines — moved onto the new pricelist.
+  ///
+  /// The sales channel must be one of the customer's functional units: the one picked stays if it
+  /// fits, else the only fitting one is picked, else none. Then the customer's credit is fetched.
   void setCustomer(Customer customer) {
     final h = state.header;
     final options = state.options;
     T? byId<T>(List<T> list, int id, int Function(T) idOf) => list.where((e) => idOf(e) == id).firstOrNull;
+    final fitting = [for (final c in options.salesChannels) if (customer.fits(c)) c];
+    final channel = switch (h.salesChannel) {
+      final picked? when customer.fits(picked) => picked,
+      _ when fitting.length == 1 => fitting.single,
+      _ => byId(fitting, customer.salesChannelId, (o) => o.id),
+    };
 
     emit(
       state.copyWith(
         header: OrderHeader(
           customer: customer,
-          salesChannel: byId(options.salesChannels, customer.salesChannelId, (o) => o.id) ?? h.salesChannel,
+          salesChannel: channel,
           type: h.type,
           pricelist: h.pricelist,
           invoiceAddress: customer.addresses.firstOrNull,
@@ -196,7 +226,32 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
       ),
     );
     if (byId(options.pricelists, customer.pricelistId, (p) => p.id) case final pricelist?) setPricelist(pricelist);
+    _refreshCredit(customer);
   }
+
+  /// The server's own balance and credit limit for [customer] (its credit rules), put on the
+  /// order's customer when it is still the same one.
+  Future<void> _refreshCredit(Customer customer) async {
+    emit(state.copyWith(loadingCredit: true));
+    final result = await _repository.refreshCredit(customer);
+    if (isClosed) return;
+    result.fold(
+      (_) => emit(state.copyWith(loadingCredit: false)),
+      (fresh) {
+        if (state.header.customer.id != customer.id) return emit(state.copyWith(loadingCredit: false));
+        emit(state.copyWith(loadingCredit: false, header: state.header.copyWith(customer: fresh)));
+      },
+    );
+  }
+
+  /// Adds a file (a photo just taken, or one picked) to go with the order.
+  void addAttachment(OrderAttachment file) {
+    if (state.attachments.any((a) => a.path == file.path)) return;
+    emit(state.copyWith(attachments: [...state.attachments, file]));
+  }
+
+  void removeAttachment(OrderAttachment file) =>
+      emit(state.copyWith(attachments: [for (final a in state.attachments) if (a != file) a]));
 
   /// A new pricelist moves the lines still at the old list price onto the new one.
   void setPricelist(Pricelist pricelist) {
@@ -264,7 +319,12 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
   Future<SalesOrder?> save({required bool submit}) async {
     if (state.saving) return null;
     emit(state.copyWith(saving: true, saveFailure: () => null));
-    final result = await _repository.save(header: state.header, lines: state.lines, submit: submit);
+    final result = await _repository.save(
+      header: state.header,
+      lines: state.lines,
+      submit: submit,
+      attachments: state.attachments,
+    );
     if (isClosed) return null;
     return result.fold(
       (failure) {

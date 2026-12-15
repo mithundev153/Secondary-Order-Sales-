@@ -856,5 +856,14 @@
   "salesPdfSaved": "PDF saved on this phone",
   "salesPdfSavedAt": "PDF saved. No app on this phone opens PDFs — it's at {path}",
   "@salesPdfSavedAt": {"placeholders": {"path": {"type": "String"}}},
-  "offlineDataUnreachable": "Couldn't reach the Odoo server (internet off, or not on the office network). The app uses what's saved on this phone and tries again by itself."
+  "offlineDataUnreachable": "Couldn't reach the Odoo server (internet off, or not on the office network). The app uses what's saved on this phone and tries again by itself.",
+  "salesAfterOrder": "After this order",
+  "salesCheckingCredit": "Checking credit with Odoo…",
+  "salesWillCrossLimit": "This order goes {amount} over the credit limit — it will need approval.",
+  "@salesWillCrossLimit": {"placeholders": {"amount": {"type": "String"}}},
+  "salesChannelsForCustomer": "Only the channels of this customer's functional units",
+  "salesAttachments": "Documents",
+  "salesAttachmentsHint": "Add the customer's PO or other papers (photo or PDF). Retail orders need at least one.",
+  "salesTakePhoto": "Take photo",
+  "salesChooseFile": "Choose file"
 }

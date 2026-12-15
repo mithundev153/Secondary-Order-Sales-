@@ -66,6 +66,7 @@ class OdooClient {
     'get_views',
     'default_get',
     'has_group',
+    'onchange',
   };
 
   /// Whether [error] means the server was never reached (offline, timeout) — the moment to keep a

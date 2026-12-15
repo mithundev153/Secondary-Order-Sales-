@@ -19,7 +19,11 @@ abstract class SalesOrderRepository {
     required OrderHeader header,
     required List<OrderLineDraft> lines,
     required bool submit,
+    List<OrderAttachment> attachments = const [],
   });
+
+  /// [customer] with the balance and credit limit the server works out for a new order now.
+  Future<Either<Failure, Customer>> refreshCredit(Customer customer);
 
   /// For offline work: brings the customers onto the phone (the user's own, else everyone's, up to
   /// a limit). Answers how many.
