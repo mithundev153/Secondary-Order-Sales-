@@ -1518,4 +1518,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String salesPdfSavedAt(String path) {
     return 'PDF সেভ হয়েছে, কিন্তু ফোনে PDF খোলার অ্যাপ নেই — ফাইলটি আছে $path';
   }
+
+  @override
+  String get offlineDataUnreachable =>
+      'Odoo সার্ভারে পৌঁছানো যায়নি (ইন্টারনেট বন্ধ, বা অফিস নেটওয়ার্কে নেই)। অ্যাপ ফোনে সেভ করা ডেটা দেখাচ্ছে, নিজেই আবার চেষ্টা করবে।';
 }

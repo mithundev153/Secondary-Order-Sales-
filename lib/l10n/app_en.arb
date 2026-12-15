@@ -855,5 +855,6 @@
   "salesDownloadPdf": "Download PDF",
   "salesPdfSaved": "PDF saved on this phone",
   "salesPdfSavedAt": "PDF saved. No app on this phone opens PDFs — it's at {path}",
-  "@salesPdfSavedAt": {"placeholders": {"path": {"type": "String"}}}
+  "@salesPdfSavedAt": {"placeholders": {"path": {"type": "String"}}},
+  "offlineDataUnreachable": "Couldn't reach the Odoo server (internet off, or not on the office network). The app uses what's saved on this phone and tries again by itself."
 }

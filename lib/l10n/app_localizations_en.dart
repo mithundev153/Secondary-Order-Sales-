@@ -1520,4 +1520,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String salesPdfSavedAt(String path) {
     return 'PDF saved. No app on this phone opens PDFs — it\'s at $path';
   }
+
+  @override
+  String get offlineDataUnreachable =>
+      'Couldn\'t reach the Odoo server (internet off, or not on the office network). The app uses what\'s saved on this phone and tries again by itself.';
 }

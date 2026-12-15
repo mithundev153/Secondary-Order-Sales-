@@ -49,8 +49,13 @@ class NotificationRepositoryImpl implements NotificationRepository {
   Future<Either<Failure, List<AppNotification>>> getNotifications() async {
     await _ensureRead();
     // From the start of a day, so the same question is asked all day (and its answer kept offline).
+    // The dashboard's own request (six months from the start of a month): the same question all
+    // month, so its answer is on the phone even when the server can't be reached. The last 30
+    // days are picked from it here.
     final now = DateTime.now();
-    final result = await _salesOrders.getSalesSince(DateTime(now.year, now.month, now.day - 30));
+    final since = DateTime(now.year, now.month, now.day - 30);
+    final result = (await _salesOrders.getSalesSince(DateTime(now.year, now.month - 5)))
+        .map((orders) => [for (final o in orders) if (!o.date.isBefore(since)) o]);
     return result.map((orders) {
       final oldEnough = DateTime.now().subtract(const Duration(days: 3));
       AppNotification make(SalesOrder o, NotificationKind kind, DateTime at, {int count = 0}) {

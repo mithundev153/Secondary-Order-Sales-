@@ -158,6 +158,11 @@ class OfflineDataCard extends StatelessWidget {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           ),
                           OfflineStepStatus.done => const Icon(Icons.check_circle_rounded, size: 20, color: AppColors.success),
+                          OfflineStepStatus.failed when step.unreachable => const Icon(
+                            Icons.cloud_off_rounded,
+                            size: 20,
+                            color: AppColors.warning,
+                          ),
                           OfflineStepStatus.failed => const Icon(Icons.error_rounded, size: 20, color: AppColors.danger),
                           OfflineStepStatus.waiting => Icon(
                             last == null ? Icons.radio_button_unchecked_rounded : Icons.check_circle_outline_rounded,
@@ -174,7 +179,10 @@ class OfflineDataCard extends StatelessWidget {
                 ),
               if (state.hasFailed && !state.running) ...[
                 const SizedBox(height: UISpace.space2),
-                BodySmall(l.offlineDataFailed, color: AppColors.danger),
+                // Out of reach is not an error: the saved copy is used and it tries again.
+                state.onlyUnreachable
+                    ? BodySmall(l.offlineDataUnreachable, color: AppColors.warning700)
+                    : BodySmall(l.offlineDataFailed, color: AppColors.danger),
               ],
               const SizedBox(height: UISpace.space3),
               SmartButton.outline(

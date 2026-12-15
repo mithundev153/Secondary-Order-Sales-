@@ -2815,6 +2815,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PDF saved. No app on this phone opens PDFs — it\'s at {path}'**
   String salesPdfSavedAt(String path);
+
+  /// No description provided for @offlineDataUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the Odoo server (internet off, or not on the office network). The app uses what\'s saved on this phone and tries again by itself.'**
+  String get offlineDataUnreachable;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

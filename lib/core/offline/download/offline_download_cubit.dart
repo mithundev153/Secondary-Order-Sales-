@@ -24,10 +24,14 @@ class OfflineStepState extends Equatable {
   final OfflineStepStatus status;
   final int? count;
 
-  const OfflineStepState(this.key, {this.status = OfflineStepStatus.waiting, this.count});
+  /// Failed only because the server couldn't be reached (no internet, off the office network,
+  /// server down) — the phone's saved copy is still used, and it tries again by itself.
+  final bool unreachable;
+
+  const OfflineStepState(this.key, {this.status = OfflineStepStatus.waiting, this.count, this.unreachable = false});
 
   @override
-  List<Object?> get props => [key, status, count];
+  List<Object?> get props => [key, status, count, unreachable];
 }
 
 class OfflineDownloadState extends Equatable {
@@ -44,6 +48,10 @@ class OfflineDownloadState extends Equatable {
 
   int get done => steps.where((s) => s.status == OfflineStepStatus.done).length;
   bool get hasFailed => steps.any((s) => s.status == OfflineStepStatus.failed);
+
+  /// Every failed step failed only for want of the server.
+  bool get onlyUnreachable =>
+      steps.where((s) => s.status == OfflineStepStatus.failed).every((s) => s.unreachable);
 
   /// 0…1 while running.
   double get progress => steps.isEmpty ? 0 : steps.where((s) => s.status != OfflineStepStatus.waiting && s.status != OfflineStepStatus.running).length / steps.length;
@@ -114,7 +122,11 @@ class OfflineDownloadCubit extends Cubit<OfflineDownloadState> {
         ..[i] = result.fold(
           (failure) {
             developer.log('Offline download: ${_steps[i].key} failed: ${failure.message}', name: 'offline');
-            return OfflineStepState(_steps[i].key, status: OfflineStepStatus.failed);
+            return OfflineStepState(
+              _steps[i].key,
+              status: OfflineStepStatus.failed,
+              unreachable: failure is NetworkFailure,
+            );
           },
           (count) => OfflineStepState(_steps[i].key, status: OfflineStepStatus.done, count: count),
         );
