@@ -160,7 +160,15 @@ class Customer extends Equatable {
       functionalUnitIds.isEmpty || channel.groups.isEmpty || channel.groups.any(functionalUnitIds.contains);
 
   /// No customer picked yet: a new order's form starts on this.
-  static const none = Customer(id: 0, code: '', name: '', customerType: '', salesChannelId: 0, pricelistId: 0, paymentTermId: 0);
+  static const none = Customer(
+    id: 0,
+    code: '',
+    name: '',
+    customerType: '',
+    salesChannelId: 0,
+    pricelistId: 0,
+    paymentTermId: 0,
+  );
 
   bool get isNone => id == 0;
 
@@ -272,7 +280,16 @@ class OrderLineDraft extends Equatable {
   );
 
   @override
-  List<Object?> get props => [product, qty, packing, unitPrice, commissionPercent, commissionUnit, discAmount, finalDisc];
+  List<Object?> get props => [
+    product,
+    qty,
+    packing,
+    unitPrice,
+    commissionPercent,
+    commissionUnit,
+    discAmount,
+    finalDisc,
+  ];
 }
 
 /// The order's header as filled in on the form.
@@ -558,6 +575,12 @@ class SalesOrderLine extends Equatable {
   final double discAmount;
   final double finalDisc;
 
+  /// A free product line a sales program (trade offer) added (Odoo: free_product / sale_type foc).
+  final bool isFree;
+
+  /// What Odoo wrote on the free line: "Free Product applied for …".
+  final String offerNote;
+
   const SalesOrderLine({
     this.productId,
     required this.productCode,
@@ -574,16 +597,29 @@ class SalesOrderLine extends Equatable {
     this.commissionUnit = 0,
     this.discAmount = 0,
     this.finalDisc = 0,
+    this.isFree = false,
+    this.offerNote = '',
   });
 
   double get gross => qty * unitPrice;
   double get subtotal => gross - discAmount - finalDisc;
 
-  /// The asked price is not the pricelist's (no price, or below it): shown in red.
-  bool get priceNeedsAcceptance => listPrice == null || unitPrice < listPrice!;
+  /// The asked price is not the pricelist's (no price, or below it): shown in red. A free line is
+  /// meant to cost nothing.
+  bool get priceNeedsAcceptance => !isFree && (listPrice == null || unitPrice < listPrice!);
 
   @override
-  List<Object?> get props => [productCode, qty, delivered, invoiced, unitPrice, listPrice, discAmount, finalDisc];
+  List<Object?> get props => [
+    productCode,
+    qty,
+    delivered,
+    invoiced,
+    unitPrice,
+    listPrice,
+    discAmount,
+    finalDisc,
+    isFree,
+  ];
 }
 
 /// One step of an order's history.
@@ -736,7 +772,15 @@ class CustomerDues extends Equatable {
     final out = List<double>.filled(5, 0);
     for (final i in invoices) {
       final late = i.daysLate(today);
-      final at = late == 0 ? 0 : late <= 30 ? 1 : late <= 60 ? 2 : late <= 90 ? 3 : 4;
+      final at = late == 0
+          ? 0
+          : late <= 30
+          ? 1
+          : late <= 60
+          ? 2
+          : late <= 90
+          ? 3
+          : 4;
       out[at] += i.due;
     }
     return out;
@@ -853,6 +897,9 @@ class SalesProgram extends Equatable {
   /// Made for this customer by name (else for an area / everyone).
   final bool forThisCustomer;
 
+  /// Its rules: which product, how many, what reward.
+  final List<ProgramReward> rewards;
+
   const SalesProgram({
     required this.id,
     required this.name,
@@ -861,10 +908,70 @@ class SalesProgram extends Equatable {
     this.customerType = '',
     this.freeProduct = false,
     this.forThisCustomer = false,
+    this.rewards = const [],
   });
 
+  /// The program's rules for [productId].
+  Iterable<ProgramReward> rewardsFor(int productId) => rewards.where((r) => r.productIds.contains(productId));
+
   @override
-  List<Object?> get props => [id, name, until, unit, customerType, freeProduct, forThisCustomer];
+  List<Object?> get props => [id, name, until, unit, customerType, freeProduct, forThisCustomer, rewards];
+}
+
+/// One rule of a sales program (`sales.program.reward.line`): buy [productIds], at least [minQty],
+/// and for each [eachQty] get [giftQty] of [freeProductName] free (at most [maxFree]); or a
+/// discount.
+class ProgramReward extends Equatable {
+  final List<int> productIds;
+  final String productName;
+  final double minQty;
+  final double eachQty;
+  final double giftQty;
+  final int? freeProductId;
+  final String freeProductName;
+  final double maxFree;
+  final bool isFreeProduct;
+  final double discountPercent;
+  final double discountAmount;
+  final String uom;
+
+  const ProgramReward({
+    required this.productIds,
+    this.productName = '',
+    this.minQty = 0,
+    this.eachQty = 0,
+    this.giftQty = 0,
+    this.freeProductId,
+    this.freeProductName = '',
+    this.maxFree = 0,
+    this.isFreeProduct = true,
+    this.discountPercent = 0,
+    this.discountAmount = 0,
+    this.uom = '',
+  });
+
+  /// How many free for [qty] bought: nothing under the minimum; else [giftQty] for each
+  /// [eachQty] (or the minimum), at most [maxFree].
+  double freeFor(double qty) {
+    if (!isFreeProduct || giftQty <= 0 || qty < minQty || qty <= 0) return 0;
+    final each = eachQty > 0 ? eachQty : minQty;
+    if (each <= 0) return 0;
+    final free = (qty / each).floorToDouble() * giftQty;
+    return maxFree > 0 && free > maxFree ? maxFree : free;
+  }
+
+  @override
+  List<Object?> get props => [
+    productIds,
+    minQty,
+    eachQty,
+    giftQty,
+    freeProductId,
+    maxFree,
+    isFreeProduct,
+    discountPercent,
+    discountAmount,
+  ];
 }
 
 /// One line's values as Odoo's form fills them in; null: Odoo left it.

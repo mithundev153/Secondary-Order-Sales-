@@ -492,6 +492,8 @@ class _LineTile extends StatelessWidget {
             spacing: UISpace.space1Half,
             runSpacing: UISpace.space1Half,
             children: [
+              // A trade offer's free product: marked, with what it was given for.
+              if (line.isFree) DashboardTag.tone(text: l.salesFreeLine, tone: DashboardTone.success),
               if (line.packing.isNotEmpty) DashboardTag.tone(text: line.packing, tone: DashboardTone.brand),
               if (line.priceNeedsAcceptance)
                 DashboardTag.tone(
@@ -500,6 +502,10 @@ class _LineTile extends StatelessWidget {
                 ),
             ],
           ),
+          if (line.offerNote.isNotEmpty) ...[
+            const SizedBox(height: UISpace.space1),
+            Caption(line.offerNote, color: AppColors.success700),
+          ],
           if (showProgress) ...[
             const SizedBox(height: UISpace.space2),
             _Progress(label: l.salesDelivered, done: line.delivered, of: line.qty, uom: line.uom, color: AppColors.success),

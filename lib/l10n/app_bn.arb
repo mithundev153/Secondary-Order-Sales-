@@ -605,5 +605,12 @@
   "salesAutoFromOdoo": "Odoo থেকে ভরা হয়েছে। দরকার হলে যেকোনো ঘর বদলান।",
   "salesPriceFirstTitle": "আগে ইউনিট প্রাইস",
   "salesPriceFirstMessage": "কমিশনের আগে ইউনিট প্রাইস দিন। কমিশন প্রাইস থেকে হিসাব হয়।",
-  "salesOdooSays": "Odoo"
+  "salesOdooSays": "Odoo",
+  "salesOfferTag": "অফার",
+  "salesOfferFreeRule": "প্রতি {each}-এ {gift}টি ফ্রি: {product}",
+  "salesOfferDiscountRule": "{min} থেকে {off} ছাড়",
+  "salesOfferEarned": "+{qty} ফ্রি",
+  "salesOfferYouGet": "এই পরিমাণে {qty}টি ফ্রি (সেভ করলে Odoo যোগ করবে)",
+  "salesOfferNeedMore": "অফারের জন্য আরও {qty} লাগবে",
+  "salesFreeLine": "ফ্রি"
 }

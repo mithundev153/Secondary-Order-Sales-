@@ -3661,6 +3661,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Odoo'**
   String get salesOdooSays;
+
+  /// No description provided for @salesOfferTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer'**
+  String get salesOfferTag;
+
+  /// No description provided for @salesOfferFreeRule.
+  ///
+  /// In en, this message translates to:
+  /// **'For each {each}, {gift} free: {product}'**
+  String salesOfferFreeRule(String each, String gift, String product);
+
+  /// No description provided for @salesOfferDiscountRule.
+  ///
+  /// In en, this message translates to:
+  /// **'{off} off from {min}'**
+  String salesOfferDiscountRule(String off, String min);
+
+  /// No description provided for @salesOfferEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'+{qty} free'**
+  String salesOfferEarned(String qty);
+
+  /// No description provided for @salesOfferYouGet.
+  ///
+  /// In en, this message translates to:
+  /// **'this quantity gets {qty} free (added by Odoo on saving)'**
+  String salesOfferYouGet(String qty);
+
+  /// No description provided for @salesOfferNeedMore.
+  ///
+  /// In en, this message translates to:
+  /// **'add {qty} more for the offer'**
+  String salesOfferNeedMore(String qty);
+
+  /// No description provided for @salesFreeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get salesFreeLine;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

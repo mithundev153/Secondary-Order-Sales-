@@ -45,3 +45,5 @@ app.*.map.json
 /android/app/release
 
 order_form_report.txt
+
+offer_report.txt

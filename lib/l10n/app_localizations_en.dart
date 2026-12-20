@@ -2006,4 +2006,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get salesOdooSays => 'Odoo';
+
+  @override
+  String get salesOfferTag => 'Offer';
+
+  @override
+  String salesOfferFreeRule(String each, String gift, String product) {
+    return 'For each $each, $gift free: $product';
+  }
+
+  @override
+  String salesOfferDiscountRule(String off, String min) {
+    return '$off off from $min';
+  }
+
+  @override
+  String salesOfferEarned(String qty) {
+    return '+$qty free';
+  }
+
+  @override
+  String salesOfferYouGet(String qty) {
+    return 'this quantity gets $qty free (added by Odoo on saving)';
+  }
+
+  @override
+  String salesOfferNeedMore(String qty) {
+    return 'add $qty more for the offer';
+  }
+
+  @override
+  String get salesFreeLine => 'Free';
 }

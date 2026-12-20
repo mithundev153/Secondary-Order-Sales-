@@ -35,6 +35,29 @@ DashboardTag? stockTag(AppLocalizations l, Product product, {double qty = 0, Das
   return DashboardTag.tone(text: l.salesInStock(amount), tone: DashboardTone.success, size: size);
 }
 
+/// The trade-offer rules that apply to [productId] among [programs].
+List<ProgramReward> offersFor(List<SalesProgram> programs, int productId) => [
+  for (final p in programs) ...p.rewardsFor(productId),
+];
+
+/// An offer rule in words: "Buy 45+, 3 free for each 45 · [14-018] …" or "5% off from 10".
+String offerRule(AppLocalizations l, ProgramReward r) {
+  final unit = r.uom.isEmpty ? '' : ' ${r.uom}';
+  if (!r.isFreeProduct) {
+    final off = r.discountPercent > 0 ? '${qtyText(r.discountPercent)}%' : money(r.discountAmount);
+    return l.salesOfferDiscountRule(off, '${qtyText(r.minQty)}$unit');
+  }
+  return l.salesOfferFreeRule(
+    '${qtyText(r.eachQty > 0 ? r.eachQty : r.minQty)}$unit',
+    qtyText(r.giftQty),
+    r.freeProductName,
+  );
+}
+
+/// The free quantity [qty] earns under [offers] (the best rule).
+double freeEarned(List<ProgramReward> offers, double qty) =>
+    offers.fold(0.0, (best, r) => r.freeFor(qty) > best ? r.freeFor(qty) : best);
+
 /// Whether [line] asks for more than is in stock (or the product is out of stock).
 bool shortOfStock(OrderLineDraft line) {
   final free = line.product.freeQty;
@@ -97,6 +120,9 @@ class SalesLineTile extends StatelessWidget {
   /// The order's currency ("BDT" / "USD").
   final String currency;
 
+  /// Trade-offer rules for the line's product.
+  final List<ProgramReward> offers;
+
   const SalesLineTile({
     super.key,
     required this.line,
@@ -104,6 +130,7 @@ class SalesLineTile extends StatelessWidget {
     required this.onTap,
     required this.onRemove,
     this.currency = 'BDT',
+    this.offers = const [],
   });
 
   @override
@@ -179,12 +206,26 @@ class SalesLineTile extends StatelessWidget {
                 ],
               ),
             ),
-            if (line.commission > 0 || line.discAmount > 0 || line.finalDisc > 0 || needsAcceptance || shortOfStock(line)) ...[
+            if (line.commission > 0 ||
+                line.discAmount > 0 ||
+                line.finalDisc > 0 ||
+                needsAcceptance ||
+                shortOfStock(line) ||
+                offers.isNotEmpty) ...[
               const SizedBox(height: UISpace.space2),
               Wrap(
                 spacing: UISpace.space1Half,
                 runSpacing: UISpace.space1Half,
                 children: [
+                  // Trade offer: the free quantity earned, or that there is an offer.
+                  if (offers.isNotEmpty)
+                    switch (freeEarned(offers, line.qty)) {
+                      final free when free > 0 => DashboardTag.tone(
+                        text: l.salesOfferEarned(qtyText(free)),
+                        tone: DashboardTone.success,
+                      ),
+                      _ => DashboardTag.tone(text: l.salesOfferTag, tone: DashboardTone.info),
+                    },
                   if (shortOfStock(line)) ?stockTag(l, product, qty: line.qty),
                   if (needsAcceptance)
                     DashboardTag.tone(
@@ -327,6 +368,15 @@ class _ProductPickerSheetState extends State<ProductPickerSheet> {
                                     const SizedBox(height: UISpace.space1),
                                     tag,
                                   ],
+                                  // Trade offer on this product: its rule.
+                                  if (offersFor(state.programs, product.id).firstOrNull case final offer?) ...[
+                                    const SizedBox(height: UISpace.space1),
+                                    DashboardTag.tone(
+                                      text: '${l.salesOfferTag}: ${offerRule(l, offer)}',
+                                      tone: DashboardTone.success,
+                                      size: DashboardTagSize.small,
+                                    ),
+                                  ],
                                 ],
                               ),
                             ),
@@ -396,6 +446,9 @@ class LineEditorSheet extends StatefulWidget {
   /// from commission and discount, a warning when commission comes before the unit price).
   final Future<LineChange?> Function(OrderLineDraft line, LineField field)? lineChange;
 
+  /// Trade-offer rules for the product.
+  final List<ProgramReward> offers;
+
   const LineEditorSheet({
     super.key,
     required this.line,
@@ -405,6 +458,7 @@ class LineEditorSheet extends StatefulWidget {
     this.autoFill,
     this.maxDiscount,
     this.lineChange,
+    this.offers = const [],
   });
 
   static Future<LineEditResult?> show(
@@ -416,6 +470,7 @@ class LineEditorSheet extends StatefulWidget {
     Future<OdooLineValues?> Function(OrderLineDraft line)? autoFill,
     double? maxDiscount,
     Future<LineChange?> Function(OrderLineDraft line, LineField field)? lineChange,
+    List<ProgramReward> offers = const [],
   }) => showSalesSheet<LineEditResult>(
     context,
     builder: (_) => LineEditorSheet(
@@ -426,6 +481,7 @@ class LineEditorSheet extends StatefulWidget {
       autoFill: autoFill,
       maxDiscount: maxDiscount,
       lineChange: lineChange,
+      offers: offers,
     ),
   );
 
@@ -699,6 +755,22 @@ class _LineEditorSheetState extends State<LineEditorSheet> {
                         : l.salesListPriceNote(money(listPrice, widget.currency)),
                     iconColor: needsAcceptance ? AppColors.danger : AppColors.success700,
                   ),
+                  // Trade offer: the rule, and what this quantity earns (Odoo adds the free line on
+                  // saving).
+                  for (final offer in widget.offers.take(2)) ...[
+                    const SizedBox(height: UISpace.space2),
+                    DetailFooterNote(
+                      icon: AssetIcons.gift,
+                      text: [
+                        offerRule(l, offer),
+                        if (offer.freeFor(_line.qty) > 0)
+                          l.salesOfferYouGet(qtyText(offer.freeFor(_line.qty)))
+                        else if (offer.minQty > _line.qty)
+                          l.salesOfferNeedMore(qtyText(offer.minQty - _line.qty)),
+                      ].join(' · '),
+                      iconColor: offer.freeFor(_line.qty) > 0 ? AppColors.success700 : AppColors.fgMuted,
+                    ),
+                  ],
                   // Stock: what can still be sold, and a warning when the quantity is more.
                   if (product.freeQty case final free?) ...[
                     const SizedBox(height: UISpace.space2),

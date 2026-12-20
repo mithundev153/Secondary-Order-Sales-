@@ -941,6 +941,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
     final id = await _odoo.create('sale.order', order);
     // Files first: a process that requires documents checks them on submit.
     await _attach(id, attachments);
+    await _freeLines(id);
     if (submit) {
       try {
         await _submit(id);
@@ -1689,6 +1690,8 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
         'price_unit',
         'price_subtotal',
         'display_type',
+        'free_product',
+        'sale_type',
         ...lineFields,
       ]),
       order: 'sequence, id',
@@ -1733,6 +1736,11 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
               commissionUnit: _num(item[lineField(LineFieldKey.commissionUnit)]),
               discAmount: _num(item[lineField(LineFieldKey.discAmount)]),
               finalDisc: _num(item[lineField(LineFieldKey.finalDisc)]),
+              isFree: item['free_product'] == true || item['sale_type'] == 'foc',
+              offerNote: switch (RegExp(r'^\((.*?)\)').firstMatch(_str(item['name']))) {
+                final m? when (item['free_product'] == true || item['sale_type'] == 'foc') => m.group(1)!.trim(),
+                _ => '',
+              },
             );
           }(),
     ];
@@ -2174,6 +2182,21 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
         return _orderDetail(id);
       });
 
+  /// The trade offers' free products, as on the web: Odoo's own `so_free_product_lines` adds the
+  /// free lines the order qualifies for. Without such a method, or when Odoo says there is
+  /// nothing to add, the order is saved as it is.
+  Future<void> _freeLines(int id) async {
+    if (!(await _loadSchema()).hasOrder('sales_program_ids')) return;
+    try {
+      final result = await _odoo.call('sale.order', 'so_free_product_lines', ids: [id]);
+      await _runWizard(result, depth: 0);
+      developer.log('Free product lines applied on order $id', name: 'odoo');
+    } on OdooException catch (e) {
+      if (OdooClient.isUnreachable(e)) rethrow;
+      developer.log('Free product lines not applied on $id: $e', name: 'odoo');
+    }
+  }
+
   /// The operating units the web form offers: the signed-in user's own (`user_ids = uid`).
   Future<List<OrderOption>> _myOperatingUnits() async {
     final field = (await _loadSchema()).order(OrderFieldKey.operatingUnit);
@@ -2363,10 +2386,67 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
             'reward_type',
             'customer_type_id',
             'product_ids',
+            'reward_lines',
           ]),
           order: 'priority, end_date',
           limit: 30,
         );
+        // Each program's rules (which product, how many, what is free).
+        final rewardIds = [for (final r in rows) ...[for (final id in (r['reward_lines'] as List? ?? const [])) if (id is int) id]];
+        final rewards = <int, List<ProgramReward>>{};
+        if (rewardIds.isNotEmpty) {
+          try {
+            final lines = await _odoo.read(
+              'sales.program.reward.line',
+              rewardIds,
+              fields: await _existing('sales.program.reward.line', const [
+                'parent_id',
+                'product_product',
+                'product_variant_ids',
+                'reward_type',
+                'min_qty',
+                'each_x_qty',
+                'gift_qty',
+                'free_product_product',
+                'free_max_limit',
+                'discount_percentage',
+                'discount_amount',
+                'uom_id',
+              ]),
+            );
+            final programProducts = {
+              for (final r in rows) r['id'] as int: [for (final id in (r['product_ids'] as List? ?? const [])) if (id is int) id],
+            };
+            for (final x in lines) {
+              final parent = _id(x['parent_id']);
+              if (parent == null) continue;
+              // The rule's product; else its variants; else the program's products.
+              final buy = [
+                ?_id(x['product_product']),
+                for (final id in (x['product_variant_ids'] as List? ?? const [])) if (id is int) id,
+              ];
+              (rewards[parent] ??= []).add(
+                ProgramReward(
+                  productIds: buy.isNotEmpty ? buy : (programProducts[parent] ?? const []),
+                  productName: _name(x['product_product']),
+                  minQty: _num(x['min_qty']),
+                  eachQty: _num(x['each_x_qty']),
+                  giftQty: _num(x['gift_qty']),
+                  freeProductId: _id(x['free_product_product']),
+                  freeProductName: _name(x['free_product_product']),
+                  maxFree: _num(x['free_max_limit']),
+                  isFreeProduct: x['reward_type'] != 'discount',
+                  discountPercent: _num(x['discount_percentage']),
+                  discountAmount: _num(x['discount_amount']),
+                  uom: _name(x['uom_id']),
+                ),
+              );
+            }
+          } on OdooException catch (e) {
+            if (OdooClient.isUnreachable(e)) rethrow;
+            developer.log('Program rules not readable: $e', name: 'odoo');
+          }
+        }
         return [
           for (final r in rows)
             SalesProgram(
@@ -2377,6 +2457,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
               customerType: _name(r['customer_type_id']),
               freeProduct: r['reward_type'] == 'free_product',
               forThisCustomer: r['program_type'] == 'partner',
+              rewards: rewards[r['id']] ?? const [],
             ),
         ];
       });

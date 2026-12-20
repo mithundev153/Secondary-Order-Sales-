@@ -1024,6 +1024,18 @@
   "salesAutoFromOdoo": "Filled in from Odoo. Change any field if needed.",
   "salesPriceFirstTitle": "Unit price first",
   "salesPriceFirstMessage": "Enter the unit price before the commission. The commission is worked out from the price.",
-  "salesOdooSays": "Odoo"
+  "salesOdooSays": "Odoo",
+  "salesOfferTag": "Offer",
+  "salesOfferFreeRule": "For each {each}, {gift} free: {product}",
+  "@salesOfferFreeRule": {"placeholders": {"each": {"type": "String"}, "gift": {"type": "String"}, "product": {"type": "String"}}},
+  "salesOfferDiscountRule": "{off} off from {min}",
+  "@salesOfferDiscountRule": {"placeholders": {"off": {"type": "String"}, "min": {"type": "String"}}},
+  "salesOfferEarned": "+{qty} free",
+  "@salesOfferEarned": {"placeholders": {"qty": {"type": "String"}}},
+  "salesOfferYouGet": "this quantity gets {qty} free (added by Odoo on saving)",
+  "@salesOfferYouGet": {"placeholders": {"qty": {"type": "String"}}},
+  "salesOfferNeedMore": "add {qty} more for the offer",
+  "@salesOfferNeedMore": {"placeholders": {"qty": {"type": "String"}}},
+  "salesFreeLine": "Free"
 
 }

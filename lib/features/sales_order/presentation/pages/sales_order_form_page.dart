@@ -152,6 +152,7 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
       autoFill: _cubit.autoFill,
       maxDiscount: _cubit.state.approved[line.product.id]?.maxDiscount,
       lineChange: _cubit.lineChange,
+      offers: offersFor(_cubit.state.programs, line.product.id),
     );
     switch (result) {
       case LineSaved(:final line):
@@ -484,6 +485,7 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
                 onTap: () => _editLine(line),
                 onRemove: () => _cubit.removeLine(line.product.id),
                 currency: currency,
+                offers: offersFor(state.programs, line.product.id),
               ),
             SecondaryButtonWidget(
               text: l.salesAddProduct,
@@ -617,6 +619,7 @@ class _ProgramsBox extends StatelessWidget {
                           ].join(' · '),
                           color: AppColors.fgMuted,
                         ),
+                        for (final r in p.rewards.take(3)) Caption(offerRule(l, r), color: AppColors.tradeOfferFg),
                       ],
                     ),
                   ),

@@ -2004,4 +2004,35 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get salesOdooSays => 'Odoo';
+
+  @override
+  String get salesOfferTag => 'অফার';
+
+  @override
+  String salesOfferFreeRule(String each, String gift, String product) {
+    return 'প্রতি $each-এ $giftটি ফ্রি: $product';
+  }
+
+  @override
+  String salesOfferDiscountRule(String off, String min) {
+    return '$min থেকে $off ছাড়';
+  }
+
+  @override
+  String salesOfferEarned(String qty) {
+    return '+$qty ফ্রি';
+  }
+
+  @override
+  String salesOfferYouGet(String qty) {
+    return 'এই পরিমাণে $qtyটি ফ্রি (সেভ করলে Odoo যোগ করবে)';
+  }
+
+  @override
+  String salesOfferNeedMore(String qty) {
+    return 'অফারের জন্য আরও $qty লাগবে';
+  }
+
+  @override
+  String get salesFreeLine => 'ফ্রি';
 }
