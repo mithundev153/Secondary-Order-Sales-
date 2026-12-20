@@ -6,13 +6,20 @@ import 'package:gbserp/features/sales_order/domain/entities/sales_order_entities
 abstract class SalesOrderRepository {
   /// Matched against the customer's name and code.
   /// As the web form: customers (not contacts, not deprecated) of [region] when given.
-  Future<Either<Failure, List<Customer>>> getCustomers({String search = '', RegionType? region});
+  /// [limit] at a time from [offset], by name.
+  Future<Either<Failure, List<Customer>>> getCustomers({
+    String search = '',
+    RegionType? region,
+    int offset = 0,
+    int limit = 20,
+  });
 
   /// Sales channels, order types, pricelists, delivery modes, operating units, payment terms.
   Future<Either<Failure, SalesOrderOptions>> getOptions();
 
   /// Matched against the product's name and code.
-  Future<Either<Failure, List<Product>>> getProducts({String search = ''});
+  /// Saleable products, [limit] at a time from [offset], searched by name or code.
+  Future<Either<Failure, List<Product>>> getProducts({String search = '', int offset = 0, int limit = 20});
 
   /// Saves the order: as a draft, or sent for sales approval ([submit]). Offline it is kept on the
   /// phone and goes out by itself.

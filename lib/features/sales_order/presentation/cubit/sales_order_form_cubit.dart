@@ -24,6 +24,10 @@ class SalesOrderFormState extends Equatable {
   final String productSearch;
   final bool loadingProducts;
 
+  /// Paging of the catalogue: more pages may follow; the next one is loading.
+  final bool moreProducts;
+  final bool loadingMoreProducts;
+
   final bool saving;
   final Failure? saveFailure;
 
@@ -35,6 +39,10 @@ class SalesOrderFormState extends Equatable {
 
   /// Unit prices Odoo worked out for this customer, pricelist and quantity, by product id.
   final Map<int, double> odooPrices;
+
+  /// Prices Odoo's line onchange gives each product of the "Add product" list when picked (as on
+  /// the web), by product id.
+  final Map<int, double> pickPrices;
 
   /// The approved prices (Odoo's custom price list) for this customer, functional unit, customer
   /// type and payment term, by product id.
@@ -54,19 +62,55 @@ class SalesOrderFormState extends Equatable {
     this.products = const [],
     this.productSearch = '',
     this.loadingProducts = false,
+    this.moreProducts = false,
+    this.loadingMoreProducts = false,
     this.saving = false,
     this.saveFailure,
     this.attachments = const [],
     this.loadingCredit = false,
     this.odooPrices = const {},
+    this.pickPrices = const {},
     this.approved = const {},
     this.programs = const [],
     this.appliedPrograms = const [],
   });
 
-  /// The sales channels that fit the order's customer (their functional units); all before one
-  /// is picked.
-  List<OrderOption> get channels => [for (final c in options.salesChannels) if (header.customer.fits(c)) c];
+  static String _norm(String s) => s.toLowerCase().replaceAll(RegExp(r'[^a-z]'), '');
+
+  /// The channel is for the customer's type (Retail / Corporate): names compared loosely
+  /// ("Retail", "retail", "Retail Customer"); unknown on either side doesn't rule out.
+  bool _typeFits(OrderOption channel) {
+    final a = _norm(channel.customerType);
+    final b = _norm(header.customer.customerType);
+    return header.customer.isNone || a.isEmpty || b.isEmpty || a.contains(b) || b.contains(a);
+  }
+
+  /// The channel is for the order's region (local / foreign); unknown doesn't rule out.
+  bool _regionFits(OrderOption channel) {
+    final r = _norm(channel.region);
+    return r.isEmpty || r.contains(header.region.name) || header.region.name.contains(r);
+  }
+
+  /// Whether [channel] can be the order's: as the web form, one of the customer's functional
+  /// units, the customer's type and the order's region; see [channels] for when data is missing.
+  bool channelFits(OrderOption channel) => channels.contains(channel);
+
+  /// The sales channels the form offers. As the web: the customer's functional unit, type and
+  /// region. Should that leave none (the customer's type or region not set on the server, or
+  /// written differently), the rule is loosened step by step — unit and type, unit and region,
+  /// unit only — so the rep is never left without a channel to pick.
+  List<OrderOption> get channels {
+    final byUnit = [for (final c in options.salesChannels) if (header.customer.fits(c)) c];
+    for (final keep in <bool Function(OrderOption)>[
+      (c) => _typeFits(c) && _regionFits(c),
+      _typeFits,
+      _regionFits,
+    ]) {
+      final fitting = [for (final c in byUnit) if (keep(c)) c];
+      if (fitting.isNotEmpty) return fitting;
+    }
+    return byUnit;
+  }
 
   SalesOrderTotals get totals => SalesOrderMath.totals(lines, vat: header.vat);
 
@@ -82,6 +126,7 @@ class SalesOrderFormState extends Equatable {
         final p? when p > 0 => p,
         _ => null,
       } ??
+      pickPrices[product.id] ??
       header.pricelist?.priceOf(product.id);
 
   OrderLineDraft? lineOf(int productId) => lines.where((line) => line.product.id == productId).firstOrNull;
@@ -93,7 +138,7 @@ class SalesOrderFormState extends Equatable {
     if (header.salesChannel == null && options.salesChannels.isNotEmpty) SalesOrderFormMissing.salesChannel,
     // A channel of another functional unit: Odoo would refuse the order ("Sales process not
     // configured…").
-    if (header.salesChannel != null && !header.customer.fits(header.salesChannel!)) SalesOrderFormMissing.salesChannel,
+    if (header.salesChannel != null && !channelFits(header.salesChannel!)) SalesOrderFormMissing.salesChannel,
     if (header.type == null && options.types.isNotEmpty) SalesOrderFormMissing.type,
     if (header.pricelist == null && options.pricelists.isNotEmpty) SalesOrderFormMissing.pricelist,
     if (header.vat == null) SalesOrderFormMissing.vat,
@@ -111,11 +156,14 @@ class SalesOrderFormState extends Equatable {
     List<Product>? products,
     String? productSearch,
     bool? loadingProducts,
+    bool? moreProducts,
+    bool? loadingMoreProducts,
     bool? saving,
     Failure? Function()? saveFailure,
     List<OrderAttachment>? attachments,
     bool? loadingCredit,
     Map<int, double>? odooPrices,
+    Map<int, double>? pickPrices,
     Map<int, ApprovedPrice>? approved,
     List<SalesProgram>? programs,
     List<int>? appliedPrograms,
@@ -128,11 +176,14 @@ class SalesOrderFormState extends Equatable {
     products: products ?? this.products,
     productSearch: productSearch ?? this.productSearch,
     loadingProducts: loadingProducts ?? this.loadingProducts,
+    moreProducts: moreProducts ?? this.moreProducts,
+    loadingMoreProducts: loadingMoreProducts ?? this.loadingMoreProducts,
     saving: saving ?? this.saving,
     saveFailure: saveFailure != null ? saveFailure() : this.saveFailure,
     attachments: attachments ?? this.attachments,
     loadingCredit: loadingCredit ?? this.loadingCredit,
     odooPrices: odooPrices ?? this.odooPrices,
+    pickPrices: pickPrices ?? this.pickPrices,
     approved: approved ?? this.approved,
     programs: programs ?? this.programs,
     appliedPrograms: appliedPrograms ?? this.appliedPrograms,
@@ -148,11 +199,14 @@ class SalesOrderFormState extends Equatable {
     products,
     productSearch,
     loadingProducts,
+    moreProducts,
+    loadingMoreProducts,
     saving,
     saveFailure,
     attachments,
     loadingCredit,
       odooPrices,
+      pickPrices,
       approved,
       programs,
       appliedPrograms,
@@ -396,8 +450,14 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
   /// follows from it (pricelist, payment terms, prices…).
   void update(OrderHeader Function(OrderHeader header) change) {
     final before = state.header;
-    final after = change(before);
+    var after = change(before);
     emit(state.copyWith(header: after));
+    // A new region can rule the channel out (as the web): the fitting one, if only one, else none.
+    if (before.region != after.region && after.salesChannel != null && !state.channelFits(after.salesChannel!)) {
+      final fitting = state.channels;
+      after = after.copyWith(salesChannel: fitting.length == 1 ? fitting.single : null, clearSalesChannel: fitting.length != 1);
+      emit(state.copyWith(header: after));
+    }
     if (before.salesChannel?.id != after.salesChannel?.id ||
         before.paymentTerm?.id != after.paymentTerm?.id ||
         before.type?.id != after.type?.id) {
@@ -413,12 +473,20 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
     ]);
   }
 
-  /// The customers for the Customer dropdown, searched by name or code ('' for the first list).
-  Future<List<Customer>> searchCustomers(String query) async {
+  /// One page of customers for the Customer dropdown, searched by name, code or phone ('' for
+  /// the first list), from [offset].
+  Future<List<Customer>> searchCustomers(String query, [int offset = 0]) async {
     // As the web form: only customers of the order's region.
-    final result = await _repository.getCustomers(search: query, region: state.header.region);
+    final result = await _repository.getCustomers(
+      search: query,
+      region: state.header.region,
+      offset: offset,
+      limit: customerPage,
+    );
     return result.fold((failure) => throw failure, (customers) => customers);
   }
+
+  static const customerPage = 20;
 
   /// The order's customer, picked (or changed) on the form: their region and addresses, and their
   /// sales channel, pricelist and payment terms where the form offers them. What was chosen by hand
@@ -430,9 +498,12 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
     final h = state.header;
     final options = state.options;
     T? byId<T>(List<T> list, int id, int Function(T) idOf) => list.where((e) => idOf(e) == id).firstOrNull;
-    final fitting = [for (final c in options.salesChannels) if (customer.fits(c)) c];
+    // As the web: the channel of the customer's functional unit, type and region. One fitting:
+    // it is picked; several (a customer of two units): the customer's own, else the rep picks.
+    final probe = state.copyWith(header: h.copyWith(customer: customer, region: customer.region));
+    final fitting = probe.channels;
     final channel = switch (h.salesChannel) {
-      final picked? when customer.fits(picked) => picked,
+      final picked? when probe.channelFits(picked) => picked,
       _ when fitting.length == 1 => fitting.single,
       _ => byId(fitting, customer.salesChannelId, (o) => o.id),
     };
@@ -464,7 +535,9 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
       _usePricelist(pricelist);
     }
     _clearOdooPrices();
-    emit(state.copyWith(programs: const [], appliedPrograms: const []));
+    _pickRun++;
+    emit(state.copyWith(programs: const [], appliedPrograms: const [], pickPrices: const {}));
+    if (state.products.isNotEmpty) unawaited(_pricePicks(state.products));
     _refreshCredit(customer);
     // The web form's onchange on the customer: Odoo fills pricelist, payment terms, addresses and
     // prices by its own rules (type, currency, custom pricelists); and the customer's offers.
@@ -620,10 +693,24 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
     if (state.header.customer.isNone || line.qty <= 0) return null;
     final others = [for (final x in state.lines) if (x.product.id != line.product.id) x];
     final s = await _repository.suggest(header: state.header, lines: [...others, line], changed: const ['order_line']);
-    final v = s?.lineValues[line.product.id];
+    var v = s?.lineValues[line.product.id];
     final a = state.approved[line.product.id];
-    if (v == null && a == null) return null;
     double? positive(double? x) => x != null && x > 0 ? x : null;
+    // No price from the order's onchange: as the web, Odoo's line onchange on the product.
+    if (a == null && positive(v?.price) == null) {
+      final picked = await _repository.lineChange(header: state.header, line: line, changed: LineField.product);
+      if (picked != null) {
+        v = OdooLineValues(
+          price: positive(picked.values.price) ?? v?.price,
+          commissionPercent: v?.commissionPercent ?? picked.values.commissionPercent,
+          commissionUnit: v?.commissionUnit ?? picked.values.commissionUnit,
+          discAmount: v?.discAmount ?? picked.values.discAmount,
+          finalDisc: v?.finalDisc ?? picked.values.finalDisc,
+          packingId: v?.packingId ?? picked.values.packingId,
+        );
+      }
+    }
+    if (v == null && a == null) return null;
     // The approved price wins; Odoo's onchange price only when it has one.
     return OdooLineValues(
       price: a?.priceFor(line.packing?.id) ?? positive(v?.price),
@@ -676,6 +763,7 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
       invoiceAddress: byId(addresses, s.invoiceAddressId, (a) => a.id) ?? h.invoiceAddress,
       deliveryAddress: byId(addresses, s.deliveryAddressId, (a) => a.id) ?? h.deliveryAddress,
       type: byId(options.types, s.typeId, (t) => t.id) ?? h.type,
+      salesChannel: byId(options.salesChannels, s.salesChannelId, (o) => o.id) ?? h.salesChannel,
       operatingUnit: byId(options.operatingUnits, s.operatingUnitId, (o) => o.id) ?? h.operatingUnit,
       customer: s.balance != null && s.creditLimit != null
           ? h.customer.withCredit(balance: s.balance!, creditLimit: s.creditLimit!)
@@ -695,6 +783,9 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
         ],
       ),
     );
+
+    // Odoo picked another sales channel: the prices follow its functional unit and type.
+    if (s.salesChannelId != null && s.salesChannelId != before.header.salesChannel?.id) unawaited(_loadApproved());
 
     // Programs Odoo applies that the list doesn't have yet.
     final missing = [for (final id in s.programIds ?? const <int>[]) if (!state.programs.any((p) => p.id == id)) id];
@@ -755,14 +846,75 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
 
   // --- Catalogue ------------------------------------------------------------------------------
 
+  static const productPage = 20;
+
+  /// The first page of the catalogue (for the search typed).
   Future<void> loadProducts() async {
     final request = ++_productRequest;
-    emit(state.copyWith(loadingProducts: true));
-    final result = await _repository.getProducts(search: state.productSearch);
+    emit(state.copyWith(loadingProducts: true, loadingMoreProducts: false));
+    final result = await _repository.getProducts(search: state.productSearch, limit: productPage);
     if (isClosed || request != _productRequest) return;
     result.fold(
       (_) => emit(state.copyWith(loadingProducts: false)),
-      (products) => emit(state.copyWith(loadingProducts: false, products: products)),
+      (products) {
+        emit(state.copyWith(loadingProducts: false, products: products, moreProducts: products.length >= productPage));
+        unawaited(_pricePicks(products));
+      },
+    );
+  }
+
+  int _pickRun = 0;
+
+  /// Asks Odoo, as the web does when a product is picked on a line, the price of each listed
+  /// product that has none yet (no approved price), a few at a time, so the list shows them.
+  Future<void> _pricePicks(List<Product> products) async {
+    final h = state.header;
+    if (h.customer.isNone) return;
+    final run = _pickRun;
+    final todo = [for (final p in products) if (state.listPriceOf(p) == null && !state.pickPrices.containsKey(p.id)) p];
+    for (var i = 0; i < todo.length; i += 4) {
+      final batch = todo.skip(i).take(4).toList();
+      final answers = await Future.wait([
+        for (final p in batch) _repository.lineChange(header: h, line: OrderLineDraft(product: p, qty: 1), changed: LineField.product),
+      ]);
+      if (isClosed || run != _pickRun || state.header.customer.id != h.customer.id) return;
+      // Offline / no answer: stop asking.
+      if (answers.every((a) => a == null)) return;
+      emit(
+        state.copyWith(
+          pickPrices: {
+            ...state.pickPrices,
+            for (final (j, a) in answers.indexed) batch[j].id: a?.values.price ?? 0,
+          }..removeWhere((_, price) => price <= 0),
+        ),
+      );
+    }
+  }
+
+  /// The next page, added under the list (the sheet asks as it is scrolled to the end).
+  Future<void> loadMoreProducts() async {
+    if (!state.moreProducts || state.loadingMoreProducts || state.loadingProducts) return;
+    final request = _productRequest;
+    emit(state.copyWith(loadingMoreProducts: true));
+    final result = await _repository.getProducts(
+      search: state.productSearch,
+      offset: state.products.length,
+      limit: productPage,
+    );
+    if (isClosed || request != _productRequest) return;
+    result.fold(
+      (_) => emit(state.copyWith(loadingMoreProducts: false)),
+      (more) {
+        final known = {for (final p in state.products) p.id};
+        emit(
+          state.copyWith(
+            loadingMoreProducts: false,
+            products: [...state.products, for (final p in more) if (!known.contains(p.id)) p],
+            moreProducts: more.length >= productPage,
+          ),
+        );
+        unawaited(_pricePicks(more));
+      },
     );
   }
 

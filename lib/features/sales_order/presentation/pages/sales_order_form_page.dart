@@ -285,6 +285,9 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
               isRequired: true,
               value: customer.isNone ? null : customer,
               search: _cubit.searchCustomers,
+              // All customers, 20 at a time: the next ones load as the list is scrolled.
+              searchPage: _cubit.searchCustomers,
+              pageSize: SalesOrderFormCubit.customerPage,
               itemLabel: (c) => c.display,
               itemSubtitle: (c) => '${c.customerType} · ${l.salesLimitMeta(money(c.creditLimit))}',
               same: (a, b) => a.id == b.id,

@@ -26,12 +26,7 @@ Future<T?> showSalesSheet<T>(BuildContext context, {required Widget Function(Bui
 
 /// The product's stock as a tag: "In stock: 120 kg", "Only 20 kg in stock" (when [qty] is more),
 /// "Out of stock". Null for a product that isn't stocked (or whose stock Odoo didn't give).
-DashboardTag? stockTag(
-  AppLocalizations l,
-  Product product, {
-  double qty = 0,
-  DashboardTagSize size = DashboardTagSize.medium,
-}) {
+DashboardTag? stockTag(AppLocalizations l, Product product, {double qty = 0, DashboardTagSize size = DashboardTagSize.medium}) {
   final free = product.freeQty;
   if (free == null) return null;
   final amount = '${qtyText(free)} ${product.uom}';
@@ -74,8 +69,7 @@ class SalesSheetHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     TitleSmall(title, maxLines: 2, overflow: TextOverflow.ellipsis),
-                    if (subtitle case final text?)
-                      Caption(text, color: AppColors.fgMuted, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    if (subtitle case final text?) Caption(text, color: AppColors.fgMuted, maxLines: 1, overflow: TextOverflow.ellipsis),
                   ],
                 ),
               ),
@@ -142,7 +136,10 @@ class SalesLineTile extends StatelessWidget {
                     children: [
                       Label(product.name, maxLines: 2, overflow: TextOverflow.ellipsis),
                       Caption(
-                        [product.code, if (line.packing case final p?) p.name].join(' · '),
+                        [
+                          product.code,
+                          if (line.packing case final p?) p.name,
+                        ].join(' · '),
                         color: AppColors.fgMuted,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -182,11 +179,7 @@ class SalesLineTile extends StatelessWidget {
                 ],
               ),
             ),
-            if (line.commission > 0 ||
-                line.discAmount > 0 ||
-                line.finalDisc > 0 ||
-                needsAcceptance ||
-                shortOfStock(line)) ...[
+            if (line.commission > 0 || line.discAmount > 0 || line.finalDisc > 0 || needsAcceptance || shortOfStock(line)) ...[
               const SizedBox(height: UISpace.space2),
               Wrap(
                 spacing: UISpace.space1Half,
@@ -199,10 +192,7 @@ class SalesLineTile extends StatelessWidget {
                       tone: DashboardTone.danger,
                     ),
                   if (line.commission > 0)
-                    DashboardTag.tone(
-                      text: l.salesCommissionTag(money(line.commission, currency)),
-                      tone: DashboardTone.brand,
-                    ),
+                    DashboardTag.tone(text: l.salesCommissionTag(money(line.commission, currency)), tone: DashboardTone.brand),
                   if (line.discAmount + line.finalDisc > 0)
                     DashboardTag.tone(
                       text: l.salesDiscountTag(money(line.discAmount + line.finalDisc, currency)),
@@ -234,9 +224,22 @@ class ProductPickerSheet extends StatefulWidget {
 
 class _ProductPickerSheetState extends State<ProductPickerSheet> {
   late final _search = TextEditingController(text: widget.cubit.state.productSearch);
+  final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    // 20 at a time: the next page loads as the list nears its end.
+    _scroll.addListener(() {
+      if (_scroll.hasClients && _scroll.position.pixels >= _scroll.position.maxScrollExtent - 300) {
+        widget.cubit.loadMoreProducts();
+      }
+    });
+  }
 
   @override
   void dispose() {
+    _scroll.dispose();
     _search.dispose();
     super.dispose();
   }
@@ -269,6 +272,7 @@ class _ProductPickerSheetState extends State<ProductPickerSheet> {
                   return Center(child: BodySmall(l.salesNoProducts, color: AppColors.fgMuted));
                 }
                 return ListView.separated(
+                  controller: _scroll,
                   padding: EdgeInsets.fromLTRB(
                     UISpace.paddingM,
                     UISpace.space2,
@@ -276,9 +280,22 @@ class _ProductPickerSheetState extends State<ProductPickerSheet> {
                     MediaQuery.paddingOf(context).bottom + UISpace.space4,
                   ),
                   keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                  itemCount: state.products.length,
+                  // One more row at the end while the next page loads.
+                  itemCount: state.products.length + (state.moreProducts || state.loadingMoreProducts ? 1 : 0),
                   separatorBuilder: (_, _) => const SizedBox(height: UISpace.space2),
                   itemBuilder: (context, i) {
+                    if (i >= state.products.length) {
+                      return const Padding(
+                        padding: EdgeInsets.all(UISpace.space4),
+                        child: Center(
+                          child: SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
+                          ),
+                        ),
+                      );
+                    }
                     final product = state.products[i];
                     final price = state.listPriceOf(product);
                     final added = state.lineOf(product.id) != null;
@@ -318,10 +335,7 @@ class _ProductPickerSheetState extends State<ProductPickerSheet> {
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 if (price != null)
-                                  LabelBold(
-                                    money(price, widget.cubit.state.header.type?.currency ?? 'BDT'),
-                                    color: AppColors.primary,
-                                  )
+                                  LabelBold(money(price, widget.cubit.state.header.type?.currency ?? 'BDT'), color: AppColors.primary)
                                 else
                                   DashboardTag.tone(text: l.salesNoListPrice, tone: DashboardTone.danger),
                                 if (added) ...[
@@ -609,13 +623,7 @@ class _LineEditorSheetState extends State<LineEditorSheet> {
   /// One number box. Every box has the same end mark (unit, ৳, %) in the same slot with the same
   /// size limits, so boxes side by side are the same height whatever they show. ([prefix] is
   /// shown in that slot too.)
-  Widget _field(
-    String label,
-    TextEditingController controller, {
-    String? prefix,
-    String? suffix,
-    bool mandatory = false,
-  }) {
+  Widget _field(String label, TextEditingController controller, {String? prefix, String? suffix, bool mandatory = false}) {
     final mark = suffix ?? prefix?.trim();
     return CompactTextFieldWidget(
       controller: controller,
@@ -709,7 +717,9 @@ class _LineEditorSheetState extends State<LineEditorSheet> {
                     PrimaryDropdownWidget<PackingUnit>(
                       labelText: l.salesPackingUnit,
                       value: _line.packing,
-                      items: [for (final p in product.packings) DropdownMenuItem(value: p, child: BodySmall(p.name))],
+                      items: [
+                        for (final p in product.packings) DropdownMenuItem(value: p, child: BodySmall(p.name)),
+                      ],
                       onChanged: (p) {
                         setState(() => _line = _line.copyWith(packing: () => p));
                         _askOdoo();

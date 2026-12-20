@@ -24,6 +24,12 @@ class SearchableDropdownWidget<T> extends StatelessWidget {
   /// The choices for a query; '' for the first list.
   final Future<List<T>> Function(String query) search;
 
+  /// Optional paging: the choices for a query from an offset, [pageSize] at a time. When given,
+  /// the sheet loads the next page as the list is scrolled to its end (a long list such as all
+  /// customers), and [search] is not used.
+  final Future<List<T>> Function(String query, int offset)? searchPage;
+  final int pageSize;
+
   /// A choice's text, e.g. "[ADC-0007-A] Green Board & Fibre Mills Ltd (ADC)".
   final String Function(T item) itemLabel;
 
@@ -46,6 +52,8 @@ class SearchableDropdownWidget<T> extends StatelessWidget {
     this.enabled = true,
     this.value,
     required this.search,
+    this.searchPage,
+    this.pageSize = 20,
     required this.itemLabel,
     this.itemSubtitle,
     this.same,
@@ -64,6 +72,8 @@ class SearchableDropdownWidget<T> extends StatelessWidget {
       builder: (_) => _SearchSheet<T>(
         title: labelText ?? hintText ?? '',
         search: search,
+        searchPage: searchPage,
+        pageSize: pageSize,
         itemLabel: itemLabel,
         itemSubtitle: itemSubtitle,
         isSelected: (item) {
@@ -148,9 +158,14 @@ class _SearchSheet<T> extends StatefulWidget {
   final String searchHint;
   final String emptyText;
 
+  final Future<List<T>> Function(String query, int offset)? searchPage;
+  final int pageSize;
+
   const _SearchSheet({
     required this.title,
     required this.search,
+    required this.searchPage,
+    required this.pageSize,
     required this.itemLabel,
     required this.itemSubtitle,
     required this.isSelected,
@@ -175,17 +190,50 @@ class _SearchSheetState<T> extends State<_SearchSheet<T>> {
   /// Answers to an older query are dropped.
   int _request = 0;
 
+  /// Paging: more pages may follow; one is being loaded.
+  bool _hasMore = false;
+  bool _loadingMore = false;
+  final _scroll = ScrollController();
+
   @override
   void initState() {
     super.initState();
+    _scroll.addListener(_onScroll);
     _load('');
   }
 
   @override
   void dispose() {
     _debounce?.cancel();
+    _scroll.dispose();
     _query.dispose();
     super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_hasMore || _loadingMore || _loading || !_scroll.hasClients) return;
+    if (_scroll.position.pixels >= _scroll.position.maxScrollExtent - 200) _loadMore();
+  }
+
+  /// The next page, added under the list.
+  Future<void> _loadMore() async {
+    final page = widget.searchPage;
+    if (page == null) return;
+    final request = _request;
+    setState(() => _loadingMore = true);
+    try {
+      final more = await page(_query.text.trim(), _items.length);
+      if (!mounted || request != _request) return;
+      setState(() {
+        _items = [..._items, ...more];
+        _hasMore = more.length >= widget.pageSize;
+        _loadingMore = false;
+      });
+    } catch (_) {
+      if (!mounted || request != _request) return;
+      // Scrolling again retries.
+      setState(() => _loadingMore = false);
+    }
   }
 
   Future<void> _load(String query) async {
@@ -193,14 +241,18 @@ class _SearchSheetState<T> extends State<_SearchSheet<T>> {
     setState(() {
       _loading = true;
       _failed = false;
+      _hasMore = false;
     });
     try {
-      final items = await widget.search(query.trim());
+      final page = widget.searchPage;
+      final items = page != null ? await page(query.trim(), 0) : await widget.search(query.trim());
       if (!mounted || request != _request) return;
       setState(() {
         _items = items;
         _loading = false;
+        _hasMore = page != null && items.length >= widget.pageSize;
       });
+      if (_scroll.hasClients) _scroll.jumpTo(0);
     } catch (error) {
       if (!mounted || request != _request) return;
       setState(() {
@@ -292,11 +344,25 @@ class _SearchSheetState<T> extends State<_SearchSheet<T>> {
                 ),
                 [] => Center(child: BodySmall(widget.emptyText, color: AppColors.fgMuted, align: TextAlign.center)),
                 final items => ListView.separated(
+                  controller: _scroll,
                   keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                   padding: EdgeInsets.fromLTRB(0, 0, 0, MediaQuery.paddingOf(context).bottom + UISpace.space4),
-                  itemCount: items.length,
+                  // One more row at the end while further pages load.
+                  itemCount: items.length + (_hasMore || _loadingMore ? 1 : 0),
                   separatorBuilder: (_, _) => const Divider(height: 1, color: AppColors.borderDefault),
                   itemBuilder: (context, i) {
+                    if (i >= items.length) {
+                      return const Padding(
+                        padding: EdgeInsets.all(UISpace.space4),
+                        child: Center(
+                          child: SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
+                          ),
+                        ),
+                      );
+                    }
                     final item = items[i];
                     final selected = widget.isSelected(item);
                     final subtitle = widget.itemSubtitle?.call(item);

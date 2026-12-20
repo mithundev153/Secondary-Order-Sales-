@@ -166,7 +166,10 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
     try {
       final unitField = (await _existing(relation, const ['functional_unit', 'functional_unit_id', 'branch_id'])).firstOrNull;
       if (unitField == null) return channels;
-      final rows = await _odoo.searchRead(relation, domain: const [], fields: [unitField], limit: 200, order: 'id');
+      // The web picks the channel by functional unit + customer type + region: read all three.
+      final extra = await _existing(relation, const ['customer_type', 'region_type']);
+      final rows = await _odoo.searchRead(relation, domain: const [], fields: [unitField, ...extra], limit: 200, order: 'id');
+      final info = {for (final r in rows) r['id'] as int: r};
       final units = {
         for (final r in rows)
           r['id'] as int: switch (r[unitField]) {
@@ -175,7 +178,18 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
             _ => const <int>[],
           },
       };
-      return [for (final c in channels) OrderOption(id: c.id, name: c.name, groups: units[c.id] ?? const [])];
+      return [
+        for (final c in channels)
+          OrderOption(
+            id: c.id,
+            name: c.name,
+            groups: units[c.id] ?? const [],
+            customerType: _name(info[c.id]?['customer_type']).isNotEmpty
+                ? _name(info[c.id]?['customer_type'])
+                : _str(info[c.id]?['customer_type']),
+            region: _str(info[c.id]?['region_type']),
+          ),
+      ];
     } on OdooException {
       return channels;
     }
@@ -392,13 +406,19 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
   /// Offline (or the server out of reach), customers come from the phone's customer book: every
   /// customer seen online, searched by name or code.
   @override
-  Future<Either<Failure, List<Customer>>> getCustomers({String search = '', RegionType? region}) async {
-    final result = await _customersFrom(search, region: region);
+  Future<Either<Failure, List<Customer>>> getCustomers({
+    String search = '',
+    RegionType? region,
+    int offset = 0,
+    int limit = 20,
+  }) async {
+    final result = await _customersFrom(search, region: region, offset: offset, limit: limit);
     if (result.isRight() || result.fold((f) => f is! NetworkFailure, (_) => true)) return result;
     try {
-      final offline = await _customersOffline(search);
-      developer.log('Customers offline: ${offline.length} from the phone for "$search"', name: 'odoo');
-      return offline.isEmpty && search.trim().isEmpty ? result : Right(offline);
+      final all = await _customersOffline(search);
+      final offline = all.skip(offset).take(limit).toList();
+      developer.log('Customers offline: ${offline.length} of ${all.length} from the phone for "$search"', name: 'odoo');
+      return all.isEmpty && search.trim().isEmpty ? result : Right(offline);
     } catch (e) {
       developer.log('Customer book not readable: $e', name: 'odoo');
       return result;
@@ -466,14 +486,19 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
   /// Offline, products come from the catalogue saved by [downloadProducts] (else the first page
   /// seen online), searched by name or code.
   @override
-  Future<Either<Failure, List<Product>>> getProducts({String search = ''}) async {
-    final result = await _productsFrom(search);
+  Future<Either<Failure, List<Product>>> getProducts({String search = '', int offset = 0, int limit = 20}) async {
+    final result = await _productsFrom(search, limit: limit, offset: offset);
     if (result.isRight() || result.fold((f) => f is! NetworkFailure, (_) => true)) return result;
+    // Offline: the saved catalogue, searched and paged on the phone.
     final q = search.trim().toLowerCase();
     var saved = await _productsFrom('', limit: _catalogueSize);
     if (saved.isLeft()) saved = await _productsFrom('');
     if (saved.isLeft()) return result;
-    return saved.map((all) => [for (final p in all) if (q.isEmpty || '${p.name} ${p.code}'.toLowerCase().contains(q)) p]);
+    return saved.map(
+      (all) => [
+        for (final p in all) if (q.isEmpty || '${p.name} ${p.code}'.toLowerCase().contains(q)) p,
+      ].skip(offset).take(limit).toList(),
+    );
   }
 
   /// Customers from the server: [search] by name or code; [mine] for every customer whose
@@ -483,6 +508,8 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
     bool mine = false,
     bool everyone = false,
     RegionType? region,
+    int offset = 0,
+    int? limit,
   }) => _guard('customers', () async {
     final partnerFields = await _fields('res.partner');
     final customerTypeField = await _customerTypeField();
@@ -502,15 +529,24 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
         if (partnerFields.containsKey('deprecated')) ['deprecated', '=', false],
         if (region != null && partnerFields.containsKey('supplier_type')) ['supplier_type', '=', region.name],
         if (uid != null && uid > 0) ['user_id', '=', uid],
+        // Name, code or phone, as the web's search.
+        // Name, code (also the code the web shows in front of the name) or phone.
         if (query.isNotEmpty) ...[
+          '|',
+          '|',
           '|',
           ['name', 'ilike', query],
           ['ref', 'ilike', query],
+          ['display_name', 'ilike', query],
+          [partnerFields.containsKey('mobile') ? 'mobile' : 'phone', 'ilike', query],
         ],
       ],
       fields: await _existing('res.partner', [
         'name',
+        'display_name',
         'ref',
+        'customer_code',
+        'partner_code',
         'phone',
         'mobile',
         'credit',
@@ -524,8 +560,9 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
         'supplier_type',
         ?customerTypeField,
       ]),
-      limit: mine || everyone ? 2000 : 60,
-      order: 'name',
+      limit: limit ?? (mine || everyone ? 2000 : 20),
+      offset: offset > 0 ? offset : null,
+      order: 'name, id',
     );
     if (rows.isEmpty) return const <Customer>[];
 
@@ -541,6 +578,16 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
     return _customersOf(customerTypeField, rows, children);
   });
 
+  /// The customer's code as the web shows it ("ADR-0828-A"): the Reference (`ref`), else a custom
+  /// code field, else what the web puts in brackets in front of the name.
+  static String _customerCode(Map<String, dynamic> r) {
+    for (final f in const ['ref', 'customer_code', 'partner_code', 'code']) {
+      if (_str(r[f]).trim().isNotEmpty) return _str(r[f]).trim();
+    }
+    final shown = RegExp(r'^\s*\[([^\]]+)\]').firstMatch(_str(r['display_name']));
+    return shown?.group(1)?.trim() ?? '';
+  }
+
   List<Customer> _customersOf(
     String? customerTypeField,
     List<Map<String, dynamic>> rows,
@@ -552,7 +599,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
       for (final r in rows)
         Customer(
           id: r['id'] as int,
-          code: _str(r['ref']),
+          code: _customerCode(r),
           name: _str(r['name']),
           customerType: switch (customerTypeField == null ? null : r[customerTypeField]) {
             final List<dynamic> m2o => _name(m2o),
@@ -581,7 +628,8 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
     ];
   }
 
-  Future<Either<Failure, List<Product>>> _productsFrom(String search, {int limit = 80}) => _guard('products', () async {
+  Future<Either<Failure, List<Product>>> _productsFrom(String search, {int limit = 80, int offset = 0}) =>
+      _guard('products', () async {
     final query = search.trim();
     final rows = await _odoo.searchRead(
       'product.product',
@@ -608,6 +656,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
         'type',
       ]),
       limit: limit,
+      offset: offset > 0 ? offset : null,
       order: 'default_code, name',
     );
 
@@ -2185,6 +2234,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
           'customer_balance',
           'credit_limit',
           'sales_program_ids',
+          'sale_channel_id',
         ])
           if (schema.hasOrder(f)) f,
         if (schema.order(OrderFieldKey.operatingUnit)?.name case final f?) f,
@@ -2260,6 +2310,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
         invoiceAddressId: value.containsKey('partner_invoice_id') ? idOf(value['partner_invoice_id']) : null,
         deliveryAddressId: value.containsKey('partner_shipping_id') ? idOf(value['partner_shipping_id']) : null,
         typeId: value.containsKey('type_id') ? idOf(value['type_id']) : null,
+        salesChannelId: value.containsKey('sale_channel_id') ? idOf(value['sale_channel_id']) : null,
         operatingUnitId: opField != null && value.containsKey(opField) ? idOf(value[opField]) : null,
         balance: numOf(value['customer_balance']),
         creditLimit: numOf(value['credit_limit']),
@@ -2424,6 +2475,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
       final schema = await _loadSchema();
       String? nameOf(LineFieldKey key) => schema.line(key)?.name;
       final names = <LineField, String?>{
+        LineField.product: 'product_id',
         LineField.qty: 'product_uom_qty',
         LineField.price: 'price_unit',
         LineField.commissionPercent: nameOf(LineFieldKey.commissionPercent),
@@ -2443,15 +2495,19 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
         ..._customOrderValues(schema, header),
       };
       await _fillFromChannel(schema, parent);
+      final picking = changed == LineField.product;
       final values = <String, dynamic>{
         'order_id': parent,
         'product_id': line.product.id,
-        'product_uom_qty': line.qty,
-        'price_unit': line.unitPrice,
-        if (names[LineField.commissionPercent] case final n?) n: line.commissionPercent,
-        if (names[LineField.commissionUnit] case final n?) n: line.commissionUnit,
-        if (names[LineField.discAmount] case final n?) n: line.discAmount,
-        if (names[LineField.finalDisc] case final n?) n: line.finalDisc,
+        'product_uom_qty': line.qty > 0 ? line.qty : 1,
+        // A product just picked: Odoo fills its price, as when picked on the web.
+        if (!picking) 'price_unit': line.unitPrice,
+        if (!picking) ...{
+          if (names[LineField.commissionPercent] case final n?) n: line.commissionPercent,
+          if (names[LineField.commissionUnit] case final n?) n: line.commissionUnit,
+          if (names[LineField.discAmount] case final n?) n: line.discAmount,
+          if (names[LineField.finalDisc] case final n?) n: line.finalDisc,
+        },
         if (names[LineField.packing] case final n? when line.packing != null) n: line.packing!.id,
       };
       final spec = <String, dynamic>{

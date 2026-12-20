@@ -9,10 +9,21 @@ class OrderOption extends Equatable {
   /// the form only offers the channels of the customer's functional units.
   final List<int> groups;
 
-  const OrderOption({required this.id, required this.name, this.groups = const []});
+  /// For a sales channel: the customer type it is for ("Retail" / "Corporate") and its region
+  /// (`local` / `foreign`); '' when not known.
+  final String customerType;
+  final String region;
+
+  const OrderOption({
+    required this.id,
+    required this.name,
+    this.groups = const [],
+    this.customerType = '',
+    this.region = '',
+  });
 
   @override
-  List<Object?> get props => [id, name, groups];
+  List<Object?> get props => [id, name, groups, customerType, region];
 }
 
 /// A file going with an order (a PO photo, a document): kept on the phone until the order reaches
@@ -154,7 +165,7 @@ class Customer extends Equatable {
   bool get isNone => id == 0;
 
   /// "[AXC-0007] AARON DENIM LTD."
-  String get display => isNone ? '' : '[$code] $name';
+  String get display => isNone ? '' : (code.isEmpty ? name : '[$code] $name');
 
   bool get overCreditLimit => creditLimit > 0 && balance > creditLimit;
 
@@ -199,7 +210,7 @@ class Product extends Equatable {
   });
 
   /// "[01-027] Sequestering Agent …"
-  String get display => '[$code] $name';
+  String get display => code.isEmpty ? name : '[$code] $name';
 
   @override
   List<Object?> get props => [id, code, name, description, uom, packings, freeQty];
@@ -322,9 +333,10 @@ class OrderHeader extends Equatable {
     String? poReference,
     DateTime? Function()? poDate,
     String? note,
+    bool clearSalesChannel = false,
   }) => OrderHeader(
     customer: customer ?? this.customer,
-    salesChannel: salesChannel ?? this.salesChannel,
+    salesChannel: clearSalesChannel ? null : salesChannel ?? this.salesChannel,
     type: type ?? this.type,
     pricelist: pricelist ?? this.pricelist,
     invoiceAddress: invoiceAddress ?? this.invoiceAddress,
@@ -776,6 +788,7 @@ class OrderSuggestion extends Equatable {
   final int? invoiceAddressId;
   final int? deliveryAddressId;
   final int? typeId;
+  final int? salesChannelId;
   final int? operatingUnitId;
   final double? balance;
   final double? creditLimit;
@@ -796,6 +809,7 @@ class OrderSuggestion extends Equatable {
     this.invoiceAddressId,
     this.deliveryAddressId,
     this.typeId,
+    this.salesChannelId,
     this.operatingUnitId,
     this.balance,
     this.creditLimit,
@@ -812,6 +826,7 @@ class OrderSuggestion extends Equatable {
     invoiceAddressId,
     deliveryAddressId,
     typeId,
+    salesChannelId,
     operatingUnitId,
     balance,
     creditLimit,
@@ -925,4 +940,4 @@ class LineChange extends Equatable {
 }
 
 /// A line field the rep can change, as the line editor names it.
-enum LineField { qty, price, commissionPercent, commissionUnit, discAmount, finalDisc, packing }
+enum LineField { product, qty, price, commissionPercent, commissionUnit, discAmount, finalDisc, packing }
