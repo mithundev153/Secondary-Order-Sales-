@@ -785,6 +785,9 @@ class OrderSuggestion extends Equatable {
 
   /// Each line's unit price, by product id.
   final Map<int, double> prices;
+
+  /// Each line's other values Odoo filled in (commission, discounts, packing), by product id.
+  final Map<int, OdooLineValues> lineValues;
   final List<OrderSuggestionLine> extraLines;
 
   const OrderSuggestion({
@@ -798,6 +801,7 @@ class OrderSuggestion extends Equatable {
     this.creditLimit,
     this.programIds,
     this.prices = const {},
+    this.lineValues = const {},
     this.extraLines = const [],
   });
 
@@ -813,6 +817,7 @@ class OrderSuggestion extends Equatable {
     creditLimit,
     programIds,
     prices,
+    lineValues,
     extraLines,
   ];
 }
@@ -846,3 +851,78 @@ class SalesProgram extends Equatable {
   @override
   List<Object?> get props => [id, name, until, unit, customerType, freeProduct, forThisCustomer];
 }
+
+/// One line's values as Odoo's form fills them in; null: Odoo left it.
+class OdooLineValues extends Equatable {
+  final double? price;
+  final double? commissionPercent;
+  final double? commissionUnit;
+  final double? discAmount;
+  final double? finalDisc;
+  final int? packingId;
+
+  const OdooLineValues({
+    this.price,
+    this.commissionPercent,
+    this.commissionUnit,
+    this.discAmount,
+    this.finalDisc,
+    this.packingId,
+  });
+
+  @override
+  List<Object?> get props => [price, commissionPercent, commissionUnit, discAmount, finalDisc, packingId];
+}
+
+/// A product's approved sales price, from Odoo's custom price list (`product.sale.history.line`,
+/// module gbs_product_sales_pricelist): per functional unit and customer type, for one customer or
+/// all, optionally per payment term.
+class ApprovedPrice extends Equatable {
+  final int productId;
+  final double price;
+
+  /// The most discount allowed on it (0: none set).
+  final double maxDiscount;
+  final double commissionPerUnit;
+
+  /// Made for this customer by name (else for every customer of the type).
+  final bool forCustomer;
+  final DateTime? approvedOn;
+
+  /// Prices approved for one packing unit (packing id → price), when they differ by packing.
+  final Map<int, double> packingPrices;
+
+  const ApprovedPrice({
+    required this.productId,
+    required this.price,
+    this.maxDiscount = 0,
+    this.commissionPerUnit = 0,
+    this.forCustomer = false,
+    this.approvedOn,
+    this.packingPrices = const {},
+  });
+
+  /// The price for a line in [packingId]: that packing's own when approved, else the general one.
+  double priceFor(int? packingId) => (packingId == null ? null : packingPrices[packingId]) ?? price;
+
+  @override
+  List<Object?> get props => [productId, price, maxDiscount, commissionPerUnit, forCustomer, approvedOn, packingPrices];
+}
+
+/// What Odoo's form does when one field of a line changes: the line's values after its onchange,
+/// and the warning the web shows as a dialog (e.g. commission without a unit price).
+class LineChange extends Equatable {
+  final OdooLineValues values;
+  final String? warningTitle;
+  final String? warningMessage;
+
+  const LineChange({required this.values, this.warningTitle, this.warningMessage});
+
+  bool get hasWarning => (warningMessage ?? '').trim().isNotEmpty;
+
+  @override
+  List<Object?> get props => [values, warningTitle, warningMessage];
+}
+
+/// A line field the rep can change, as the line editor names it.
+enum LineField { qty, price, commissionPercent, commissionUnit, discAmount, finalDisc, packing }

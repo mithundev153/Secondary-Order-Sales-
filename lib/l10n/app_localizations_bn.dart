@@ -1987,4 +1987,21 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get salesOffersHint =>
       'অফারের প্রোডাক্ট যোগ করুন: অর্ডার সেভ হলে Odoo অফার প্রয়োগ করে ফ্রি প্রোডাক্ট যোগ করবে।';
+
+  @override
+  String salesMaxDiscount(String amount) {
+    return 'সর্বোচ্চ ডিসকাউন্ট: $amount';
+  }
+
+  @override
+  String get salesAutoFromOdoo => 'Odoo থেকে ভরা হয়েছে। দরকার হলে যেকোনো ঘর বদলান।';
+
+  @override
+  String get salesPriceFirstTitle => 'আগে ইউনিট প্রাইস';
+
+  @override
+  String get salesPriceFirstMessage => 'কমিশনের আগে ইউনিট প্রাইস দিন। কমিশন প্রাইস থেকে হিসাব হয়।';
+
+  @override
+  String get salesOdooSays => 'Odoo';
 }

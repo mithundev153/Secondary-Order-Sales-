@@ -1988,4 +1988,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get salesOffersHint =>
       'Add the offer\'s products: Odoo applies the offer and adds its free products when the order is saved.';
+
+  @override
+  String salesMaxDiscount(String amount) {
+    return 'Max discount allowed: $amount';
+  }
+
+  @override
+  String get salesAutoFromOdoo => 'Filled in from Odoo. Change any field if needed.';
+
+  @override
+  String get salesPriceFirstTitle => 'Unit price first';
+
+  @override
+  String get salesPriceFirstMessage =>
+      'Enter the unit price before the commission. The commission is worked out from the price.';
+
+  @override
+  String get salesOdooSays => 'Odoo';
 }

@@ -148,6 +148,10 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
       listPrice: _cubit.state.listPriceOf(line.product),
       isNew: isNew,
       currency: _cubit.state.header.type?.currency ?? 'BDT',
+      // Price, commission and discounts as Odoo's form fills them in.
+      autoFill: _cubit.autoFill,
+      maxDiscount: _cubit.state.approved[line.product.id]?.maxDiscount,
+      lineChange: _cubit.lineChange,
     );
     switch (result) {
       case LineSaved(:final line):

@@ -3631,6 +3631,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add the offer\'s products: Odoo applies the offer and adds its free products when the order is saved.'**
   String get salesOffersHint;
+
+  /// No description provided for @salesMaxDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Max discount allowed: {amount}'**
+  String salesMaxDiscount(String amount);
+
+  /// No description provided for @salesAutoFromOdoo.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled in from Odoo. Change any field if needed.'**
+  String get salesAutoFromOdoo;
+
+  /// No description provided for @salesPriceFirstTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit price first'**
+  String get salesPriceFirstTitle;
+
+  /// No description provided for @salesPriceFirstMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the unit price before the commission. The commission is worked out from the price.'**
+  String get salesPriceFirstMessage;
+
+  /// No description provided for @salesOdooSays.
+  ///
+  /// In en, this message translates to:
+  /// **'Odoo'**
+  String get salesOdooSays;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

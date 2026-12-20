@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -24,7 +26,12 @@ Future<T?> showSalesSheet<T>(BuildContext context, {required Widget Function(Bui
 
 /// The product's stock as a tag: "In stock: 120 kg", "Only 20 kg in stock" (when [qty] is more),
 /// "Out of stock". Null for a product that isn't stocked (or whose stock Odoo didn't give).
-DashboardTag? stockTag(AppLocalizations l, Product product, {double qty = 0, DashboardTagSize size = DashboardTagSize.medium}) {
+DashboardTag? stockTag(
+  AppLocalizations l,
+  Product product, {
+  double qty = 0,
+  DashboardTagSize size = DashboardTagSize.medium,
+}) {
   final free = product.freeQty;
   if (free == null) return null;
   final amount = '${qtyText(free)} ${product.uom}';
@@ -67,7 +74,8 @@ class SalesSheetHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     TitleSmall(title, maxLines: 2, overflow: TextOverflow.ellipsis),
-                    if (subtitle case final text?) Caption(text, color: AppColors.fgMuted, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    if (subtitle case final text?)
+                      Caption(text, color: AppColors.fgMuted, maxLines: 1, overflow: TextOverflow.ellipsis),
                   ],
                 ),
               ),
@@ -134,10 +142,7 @@ class SalesLineTile extends StatelessWidget {
                     children: [
                       Label(product.name, maxLines: 2, overflow: TextOverflow.ellipsis),
                       Caption(
-                        [
-                          product.code,
-                          if (line.packing case final p?) p.name,
-                        ].join(' · '),
+                        [product.code, if (line.packing case final p?) p.name].join(' · '),
                         color: AppColors.fgMuted,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -177,7 +182,11 @@ class SalesLineTile extends StatelessWidget {
                 ],
               ),
             ),
-            if (line.commission > 0 || line.discAmount > 0 || line.finalDisc > 0 || needsAcceptance || shortOfStock(line)) ...[
+            if (line.commission > 0 ||
+                line.discAmount > 0 ||
+                line.finalDisc > 0 ||
+                needsAcceptance ||
+                shortOfStock(line)) ...[
               const SizedBox(height: UISpace.space2),
               Wrap(
                 spacing: UISpace.space1Half,
@@ -190,7 +199,10 @@ class SalesLineTile extends StatelessWidget {
                       tone: DashboardTone.danger,
                     ),
                   if (line.commission > 0)
-                    DashboardTag.tone(text: l.salesCommissionTag(money(line.commission, currency)), tone: DashboardTone.brand),
+                    DashboardTag.tone(
+                      text: l.salesCommissionTag(money(line.commission, currency)),
+                      tone: DashboardTone.brand,
+                    ),
                   if (line.discAmount + line.finalDisc > 0)
                     DashboardTag.tone(
                       text: l.salesDiscountTag(money(line.discAmount + line.finalDisc, currency)),
@@ -306,7 +318,10 @@ class _ProductPickerSheetState extends State<ProductPickerSheet> {
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 if (price != null)
-                                  LabelBold(money(price, widget.cubit.state.header.type?.currency ?? 'BDT'), color: AppColors.primary)
+                                  LabelBold(
+                                    money(price, widget.cubit.state.header.type?.currency ?? 'BDT'),
+                                    color: AppColors.primary,
+                                  )
                                 else
                                   DashboardTag.tone(text: l.salesNoListPrice, tone: DashboardTone.danger),
                                 if (added) ...[
@@ -355,12 +370,27 @@ class LineEditorSheet extends StatefulWidget {
   /// The order's currency ("BDT" / "USD").
   final String currency;
 
+  /// Asks Odoo how its form fills the line in (price, commission, discounts, packing); the sheet
+  /// puts that in every field the rep hasn't typed in, on opening and when quantity or packing
+  /// change.
+  final Future<OdooLineValues?> Function(OrderLineDraft line)? autoFill;
+
+  /// The approved price's discount limit (Odoo's "Max Discount Limit"); null or 0: none set.
+  final double? maxDiscount;
+
+  /// Odoo's onchange for the line after a field changed (as the web: final discount worked out
+  /// from commission and discount, a warning when commission comes before the unit price).
+  final Future<LineChange?> Function(OrderLineDraft line, LineField field)? lineChange;
+
   const LineEditorSheet({
     super.key,
     required this.line,
     required this.listPrice,
     required this.isNew,
     this.currency = 'BDT',
+    this.autoFill,
+    this.maxDiscount,
+    this.lineChange,
   });
 
   static Future<LineEditResult?> show(
@@ -369,9 +399,20 @@ class LineEditorSheet extends StatefulWidget {
     required double? listPrice,
     required bool isNew,
     String currency = 'BDT',
+    Future<OdooLineValues?> Function(OrderLineDraft line)? autoFill,
+    double? maxDiscount,
+    Future<LineChange?> Function(OrderLineDraft line, LineField field)? lineChange,
   }) => showSalesSheet<LineEditResult>(
     context,
-    builder: (_) => LineEditorSheet(line: line, listPrice: listPrice, isNew: isNew, currency: currency),
+    builder: (_) => LineEditorSheet(
+      line: line,
+      listPrice: listPrice,
+      isNew: isNew,
+      currency: currency,
+      autoFill: autoFill,
+      maxDiscount: maxDiscount,
+      lineChange: lineChange,
+    ),
   );
 
   @override
@@ -393,12 +434,148 @@ class _LineEditorSheetState extends State<LineEditorSheet> {
 
   static double _value(String text) => double.tryParse(text.replaceAll(',', '').trim()) ?? 0;
 
+  /// Fields the rep typed in: Odoo's values don't overwrite them.
+  final Set<TextEditingController> _typed = {};
+
+  /// Odoo is being asked; the wait before asking while the quantity is typed; the latest question.
+  bool _filling = false;
+  bool _filled = false;
+  Timer? _fillDelay;
+  int _fillRun = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _askOdoo(now: true);
+  }
+
+  Timer? _lineDelay;
+  int _lineRun = 0;
+
+  LineField? _fieldOf(TextEditingController c) => switch (c) {
+    _ when identical(c, _price) => LineField.price,
+    _ when identical(c, _commissionPercent) => LineField.commissionPercent,
+    _ when identical(c, _commissionUnit) => LineField.commissionUnit,
+    _ when identical(c, _disc) => LineField.discAmount,
+    _ when identical(c, _finalDisc) => LineField.finalDisc,
+    _ => null,
+  };
+
+  /// A commission, discount or price changed: as the web, Odoo works out the rest of the line
+  /// (final discount…) and may warn. Offline the one rule known here is checked on the phone.
+  void _askLine(TextEditingController c) {
+    final field = _fieldOf(c);
+    if (field == null) return;
+    _lineDelay?.cancel();
+    _lineDelay = Timer(const Duration(milliseconds: 500), () => _runLine(c, field));
+  }
+
+  Future<void> _runLine(TextEditingController c, LineField field) async {
+    final run = ++_lineRun;
+    final r = await widget.lineChange?.call(_line, field);
+    if (!mounted || run != _lineRun) return;
+    if (r == null) {
+      _checkOnPhone(c, field);
+      return;
+    }
+    setState(() {
+      void put(TextEditingController t, double? v) {
+        if (v == null) return;
+        // The field being typed in stays, unless Odoo refused it (a warning).
+        if (identical(t, c) && !r.hasWarning) return;
+        if (_value(t.text) != v) t.text = _text(v);
+      }
+
+      // Odoo refused the change outright (its error dialog): the value typed is undone.
+      if (r.hasWarning && r.values == const OdooLineValues()) c.text = '';
+      if ((r.values.price ?? 0) > 0 && _value(_price.text) <= 0) put(_price, r.values.price);
+      put(_commissionPercent, r.values.commissionPercent);
+      put(_commissionUnit, r.values.commissionUnit);
+      put(_disc, r.values.discAmount);
+      put(_finalDisc, r.values.finalDisc);
+      _line = _line.copyWith(
+        unitPrice: _value(_price.text),
+        commissionPercent: _value(_commissionPercent.text),
+        commissionUnit: _value(_commissionUnit.text),
+        discAmount: _value(_disc.text),
+        finalDisc: _value(_finalDisc.text),
+      );
+    });
+    if (r.hasWarning) await _warn(r.warningTitle, r.warningMessage!);
+  }
+
+  /// Without Odoo: commission needs the unit price first, as the web says.
+  void _checkOnPhone(TextEditingController c, LineField field) {
+    final commission = field == LineField.commissionPercent || field == LineField.commissionUnit;
+    if (!commission || _value(c.text) <= 0 || _value(_price.text) > 0) return;
+    final l = AppLocalizations.of(context)!;
+    setState(() {
+      c.text = '';
+      _changed();
+    });
+    _warn(l.salesPriceFirstTitle, l.salesPriceFirstMessage);
+  }
+
+  /// The web's warning dialog.
+  Future<void> _warn(String? title, String message) => showDialog<void>(
+    context: context,
+    builder: (dialog) => AlertDialog(
+      title: Text((title ?? '').trim().isEmpty ? AppLocalizations.of(context)!.salesOdooSays : title!),
+      content: Text(message),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(dialog).pop(), child: Text(AppLocalizations.of(context)!.okay)),
+      ],
+    ),
+  );
+
   @override
   void dispose() {
+    _lineDelay?.cancel();
+    _fillDelay?.cancel();
     for (final c in [_qty, _price, _commissionPercent, _commissionUnit, _disc, _finalDisc]) {
       c.dispose();
     }
     super.dispose();
+  }
+
+  void _askOdoo({bool now = false}) {
+    if (widget.autoFill == null) return;
+    _fillDelay?.cancel();
+    _fillDelay = Timer(now ? Duration.zero : const Duration(milliseconds: 600), _fill);
+  }
+
+  /// Puts Odoo's price, commission and discounts in the fields the rep hasn't typed in. A new line
+  /// without a quantity yet is asked for 1.
+  Future<void> _fill() async {
+    final run = ++_fillRun;
+    setState(() => _filling = true);
+    final asked = _line.qty > 0 ? _line : _line.copyWith(qty: 1);
+    final v = await widget.autoFill!(asked);
+    if (!mounted || run != _fillRun) return;
+    setState(() {
+      _filling = false;
+      if (v == null) return;
+      _filled = true;
+      void put(TextEditingController c, double? value) {
+        // A 0 from Odoo is "nothing to say": it doesn't empty a field.
+        if (value != null && value > 0 && !_typed.contains(c)) c.text = _text(value);
+      }
+
+      put(_price, v.price);
+      put(_commissionPercent, v.commissionPercent);
+      put(_commissionUnit, v.commissionUnit);
+      put(_disc, v.discAmount);
+      put(_finalDisc, v.finalDisc);
+      final packing = v.packingId == null ? null : _line.product.packings.where((p) => p.id == v.packingId).firstOrNull;
+      _line = _line.copyWith(
+        packing: packing == null ? null : () => packing,
+        unitPrice: _value(_price.text),
+        commissionPercent: _value(_commissionPercent.text),
+        commissionUnit: _value(_commissionUnit.text),
+        discAmount: _value(_disc.text),
+        finalDisc: _value(_finalDisc.text),
+      );
+    });
   }
 
   void _changed() => setState(
@@ -429,22 +606,40 @@ class _LineEditorSheetState extends State<LineEditorSheet> {
     Navigator.of(context).pop(LineSaved(_line));
   }
 
-  Widget _field(String label, TextEditingController controller, {String? prefix, String? suffix, bool mandatory = false}) {
+  /// One number box. Every box has the same end mark (unit, ৳, %) in the same slot with the same
+  /// size limits, so boxes side by side are the same height whatever they show. ([prefix] is
+  /// shown in that slot too.)
+  Widget _field(
+    String label,
+    TextEditingController controller, {
+    String? prefix,
+    String? suffix,
+    bool mandatory = false,
+  }) {
+    final mark = suffix ?? prefix?.trim();
     return CompactTextFieldWidget(
       controller: controller,
       labelText: label,
-      prefixText: prefix,
       isRequired: mandatory,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       inputFormatters: _number,
       textInputAction: TextInputAction.next,
-      onChanged: (_) => _changed(),
-      suffixIcon: suffix == null
-          ? null
-          : Padding(
-              padding: const EdgeInsets.only(right: UISpace.space3),
-              child: Center(widthFactor: 1, child: Caption(suffix, color: AppColors.fgMuted)),
-            ),
+      onChanged: (_) {
+        _typed.add(controller);
+        _changed();
+        // Odoo's price, commission and discount can follow the quantity; the rest of the line
+        // follows commission, discount and price (Odoo's line onchange).
+        if (identical(controller, _qty)) {
+          _askOdoo();
+        } else {
+          _askLine(controller);
+        }
+      },
+      suffixIconConstraints: const BoxConstraints(minWidth: 40, minHeight: 40, maxHeight: 40),
+      suffixIcon: Padding(
+        padding: const EdgeInsets.only(right: UISpace.space3),
+        child: Center(widthFactor: 1, heightFactor: 1, child: Caption(mark ?? '', color: AppColors.fgMuted)),
+      ),
     );
   }
 
@@ -465,7 +660,9 @@ class _LineEditorSheetState extends State<LineEditorSheet> {
           SalesSheetHeader(title: product.name, subtitle: '${product.code} · ${product.uom}'),
           Flexible(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(UISpace.paddingM, 0, UISpace.paddingM, UISpace.space3),
+              // Room on top for the first boxes' labels: once a box has a value its label floats
+              // up over the border, and with no padding the scroll view cut it off.
+              padding: const EdgeInsets.fromLTRB(UISpace.paddingM, UISpace.space3, UISpace.paddingM, UISpace.space3),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -477,6 +674,13 @@ class _LineEditorSheetState extends State<LineEditorSheet> {
                       Expanded(child: _field(l.salesUnitPrice, _price, prefix: '৳ ', mandatory: true)),
                     ],
                   ),
+                  if (_filling) ...[
+                    const SizedBox(height: UISpace.space2),
+                    const LinearProgressIndicator(minHeight: 2),
+                  ] else if (_filled) ...[
+                    const SizedBox(height: UISpace.space1),
+                    Caption(l.salesAutoFromOdoo, color: AppColors.fgMuted),
+                  ],
                   const SizedBox(height: UISpace.space2),
                   DetailFooterNote(
                     icon: needsAcceptance ? AssetIcons.triangleAlert : AssetIcons.circleCheck,
@@ -505,10 +709,11 @@ class _LineEditorSheetState extends State<LineEditorSheet> {
                     PrimaryDropdownWidget<PackingUnit>(
                       labelText: l.salesPackingUnit,
                       value: _line.packing,
-                      items: [
-                        for (final p in product.packings) DropdownMenuItem(value: p, child: BodySmall(p.name)),
-                      ],
-                      onChanged: (p) => setState(() => _line = _line.copyWith(packing: () => p)),
+                      items: [for (final p in product.packings) DropdownMenuItem(value: p, child: BodySmall(p.name))],
+                      onChanged: (p) {
+                        setState(() => _line = _line.copyWith(packing: () => p));
+                        _askOdoo();
+                      },
                     ),
                     if (packs != null && _line.qty > 0) ...[
                       const SizedBox(height: UISpace.space1),
@@ -525,6 +730,10 @@ class _LineEditorSheetState extends State<LineEditorSheet> {
                     ],
                   ),
                   const SizedBox(height: UISpace.space3),
+                  if (widget.maxDiscount case final max? when max > 0) ...[
+                    Caption(l.salesMaxDiscount(qtyText(max)), color: AppColors.fgMuted),
+                    const SizedBox(height: UISpace.space1),
+                  ],
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

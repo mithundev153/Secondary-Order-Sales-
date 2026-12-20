@@ -1018,5 +1018,12 @@
   "salesOfferUntil": "until {date}",
   "@salesOfferUntil": {"placeholders": {"date": {"type": "String"}}},
   "salesOfferApplied": "Applied",
-  "salesOffersHint": "Add the offer's products: Odoo applies the offer and adds its free products when the order is saved."
+  "salesOffersHint": "Add the offer's products: Odoo applies the offer and adds its free products when the order is saved.",
+  "salesMaxDiscount": "Max discount allowed: {amount}",
+  "@salesMaxDiscount": {"placeholders": {"amount": {"type": "String"}}},
+  "salesAutoFromOdoo": "Filled in from Odoo. Change any field if needed.",
+  "salesPriceFirstTitle": "Unit price first",
+  "salesPriceFirstMessage": "Enter the unit price before the commission. The commission is worked out from the price.",
+  "salesOdooSays": "Odoo"
+
 }

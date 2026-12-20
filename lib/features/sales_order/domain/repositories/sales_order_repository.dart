@@ -90,6 +90,21 @@ abstract class SalesOrderRepository {
     required List<String> changed,
   });
 
+  /// The approved prices for an order of [customer] in functional unit [unitId] and customer type
+  /// [customerType] ('retail' / 'corporate'), in [currency], by product id: the customer's own
+  /// price before the general one, the payment term's before none, the latest approved first.
+  Future<Either<Failure, Map<int, ApprovedPrice>>> approvedPrices({
+    required Customer customer,
+    required int unitId,
+    required String customerType,
+    int? paymentTermId,
+    String? currency,
+  });
+
+  /// Odoo's onchange for one line after [changed]: commission, discounts and final discount as the
+  /// web works them out, and the warning it would show. Null offline or without an answer.
+  Future<LineChange?> lineChange({required OrderHeader header, required OrderLineDraft line, required LineField changed});
+
   /// The sales programs (trade offers) running for [customer] today; or exactly [ids].
   Future<Either<Failure, List<SalesProgram>>> programsFor({required Customer customer, List<int> ids = const []});
 }

@@ -2189,6 +2189,17 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
           if (schema.hasOrder(f)) f,
         if (schema.order(OrderFieldKey.operatingUnit)?.name case final f?) f,
       ];
+      // The line fields the web form fills in besides the price: commission, discounts, packing.
+      final lineExtra = <LineFieldKey, String>{
+        for (final key in const [
+          LineFieldKey.commissionPercent,
+          LineFieldKey.commissionUnit,
+          LineFieldKey.discAmount,
+          LineFieldKey.finalDisc,
+          LineFieldKey.packing,
+        ])
+          if (schema.line(key)?.name case final name?) key: name,
+      };
       final result = await _odoo.call('sale.order', 'onchange', params: {
         'values': values,
         'field_names': changed,
@@ -2200,6 +2211,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
               'product_id': <String, dynamic>{},
               'product_uom_qty': <String, dynamic>{},
               'price_unit': <String, dynamic>{},
+              for (final f in lineExtra.values) f: <String, dynamic>{},
             },
           },
         },
@@ -2216,6 +2228,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
       // Lines: Odoo answers per virtual id; a line it adds (a sales program's free product) has
       // its own.
       final prices = <int, double>{};
+      final lineValues = <int, OdooLineValues>{};
       final extra = <OrderSuggestionLine>[];
       if (value['order_line'] case final List<dynamic> commands) {
         for (final c in commands) {
@@ -2224,7 +2237,17 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
           final ref = '${c[1]}';
           final at = ref.startsWith('virtual_') ? (int.tryParse(ref.substring(8)) ?? 0) - 1 : -1;
           if (at >= 0 && at < kept.length) {
-            if (numOf(v['price_unit']) case final p?) prices[kept[at].product.id] = p;
+            final pid = kept[at].product.id;
+            if (numOf(v['price_unit']) case final p?) prices[pid] = p;
+            double? extraNum(LineFieldKey key) => lineExtra[key] == null ? null : numOf(v[lineExtra[key]]);
+            lineValues[pid] = OdooLineValues(
+              price: numOf(v['price_unit']),
+              commissionPercent: extraNum(LineFieldKey.commissionPercent),
+              commissionUnit: extraNum(LineFieldKey.commissionUnit),
+              discAmount: extraNum(LineFieldKey.discAmount),
+              finalDisc: extraNum(LineFieldKey.finalDisc),
+              packingId: lineExtra[LineFieldKey.packing] == null ? null : idOf(v[lineExtra[LineFieldKey.packing]]),
+            );
           } else if (idOf(v['product_id']) case final pid?) {
             extra.add(OrderSuggestionLine(productId: pid, qty: numOf(v['product_uom_qty']) ?? 0, price: numOf(v['price_unit']) ?? 0));
           }
@@ -2245,6 +2268,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
           _ => null,
         },
         prices: prices,
+        lineValues: lineValues,
         extraLines: extra,
       );
       developer.log('Onchange $changed → $suggestion', name: 'odoo');
@@ -2305,4 +2329,171 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
             ),
         ];
       });
+
+  // --- Approved prices (gbs_product_sales_pricelist) ------------------------------------------
+
+  @override
+  Future<Either<Failure, Map<int, ApprovedPrice>>> approvedPrices({
+    required Customer customer,
+    required int unitId,
+    required String customerType,
+    int? paymentTermId,
+    String? currency,
+  }) => _guard('approved prices', () async {
+    const model = 'product.sale.history.line';
+    final fields = await _fields(model);
+    if (fields.isEmpty) return <int, ApprovedPrice>{};
+    final rows = await _odoo.searchRead(
+      model,
+      domain: [
+        // Active lines are the prices in force (a newer approval archives the old one).
+        ['functional_unit', '=', unitId],
+        ['customer_type', '=', customerType],
+        '|',
+        ['partner_id', '=', false],
+        ['partner_id', '=', customer.id],
+      ],
+      fields: await _existing(model, const [
+        'product_id',
+        'partner_id',
+        'new_price',
+        'discount',
+        'commission_per_unit',
+        'payment_term_id',
+        'currency_id',
+        'approve_price_date',
+        'product_package_mode',
+      ]),
+      order: 'approve_price_date desc, id desc',
+      limit: 10000,
+    );
+
+    // The best line per product: for this customer > for everyone; this payment term > none (a
+    // line for another term doesn't apply); no packing mode before one; then the latest.
+    int score(Map<String, dynamic> r) =>
+        (_id(r['partner_id']) == customer.id ? 4 : 0) +
+        (paymentTermId != null && _id(r['payment_term_id']) == paymentTermId ? 2 : 0) +
+        (_id(r['product_package_mode']) == null ? 1 : 0);
+    final best = <int, (int, Map<String, dynamic>)>{};
+    // Per product and packing unit: the best price for that packing.
+    final byPacking = <int, Map<int, (int, double)>>{};
+    for (final r in rows) {
+      final pid = _id(r['product_id']);
+      if (pid == null) continue;
+      final term = _id(r['payment_term_id']);
+      if (term != null && term != paymentTermId) continue;
+      final cur = _name(r['currency_id']);
+      if (currency != null && cur.isNotEmpty && cur.toUpperCase() != currency.toUpperCase()) continue;
+      final sc = score(r);
+      final seen = best[pid];
+      if (seen == null || sc > seen.$1) best[pid] = (sc, r);
+      if (_id(r['product_package_mode']) case final pack?) {
+        final perPack = byPacking[pid] ??= {};
+        final had = perPack[pack];
+        if (had == null || sc > had.$1) perPack[pack] = (sc, _num(r['new_price']));
+      }
+    }
+    developer.log(
+      'Approved prices: ${best.length} products for ${customer.name} (unit $unitId, $customerType, term $paymentTermId, $currency)',
+      name: 'odoo',
+    );
+    return {
+      for (final e in best.entries)
+        e.key: ApprovedPrice(
+          productId: e.key,
+          price: _num(e.value.$2['new_price']),
+          maxDiscount: _num(e.value.$2['discount']),
+          commissionPerUnit: _num(e.value.$2['commission_per_unit']),
+          forCustomer: _id(e.value.$2['partner_id']) == customer.id,
+          approvedOn: _date(e.value.$2['approve_price_date']),
+          packingPrices: {for (final p in (byPacking[e.key] ?? const <int, (int, double)>{}).entries) p.key: p.value.$2},
+        ),
+    };
+  });
+
+  // --- One line's onchange (as the web's line editing) ----------------------------------------
+
+  @override
+  Future<LineChange?> lineChange({
+    required OrderHeader header,
+    required OrderLineDraft line,
+    required LineField changed,
+  }) async {
+    if (header.customer.isNone) return null;
+    try {
+      final schema = await _loadSchema();
+      String? nameOf(LineFieldKey key) => schema.line(key)?.name;
+      final names = <LineField, String?>{
+        LineField.qty: 'product_uom_qty',
+        LineField.price: 'price_unit',
+        LineField.commissionPercent: nameOf(LineFieldKey.commissionPercent),
+        LineField.commissionUnit: nameOf(LineFieldKey.commissionUnit),
+        LineField.discAmount: nameOf(LineFieldKey.discAmount),
+        LineField.finalDisc: nameOf(LineFieldKey.finalDisc),
+        LineField.packing: nameOf(LineFieldKey.packing),
+      };
+      final changedName = names[changed];
+      if (changedName == null) return null;
+
+      // The order, as the web sends it with a line: under the line's order_id.
+      final parent = <String, dynamic>{
+        'partner_id': header.customer.id,
+        if (header.pricelist case final p?) 'pricelist_id': p.id,
+        if (header.paymentTerm case final t? when schema.hasOrder('payment_term_id')) 'payment_term_id': t.id,
+        ..._customOrderValues(schema, header),
+      };
+      await _fillFromChannel(schema, parent);
+      final values = <String, dynamic>{
+        'order_id': parent,
+        'product_id': line.product.id,
+        'product_uom_qty': line.qty,
+        'price_unit': line.unitPrice,
+        if (names[LineField.commissionPercent] case final n?) n: line.commissionPercent,
+        if (names[LineField.commissionUnit] case final n?) n: line.commissionUnit,
+        if (names[LineField.discAmount] case final n?) n: line.discAmount,
+        if (names[LineField.finalDisc] case final n?) n: line.finalDisc,
+        if (names[LineField.packing] case final n? when line.packing != null) n: line.packing!.id,
+      };
+      final spec = <String, dynamic>{
+        for (final n in names.values) ?n: <String, dynamic>{},
+        'product_id': <String, dynamic>{},
+      };
+      final result = await _odoo.call('sale.order.line', 'onchange', params: {
+        'values': values,
+        'field_names': [changedName],
+        'fields_spec': spec,
+      });
+      final value = result is Map && result['value'] is Map ? result['value'] as Map : const {};
+      final warning = result is Map && result['warning'] is Map ? result['warning'] as Map : null;
+      double? numOf(String? n) => n != null && value[n] is num ? (value[n] as num).toDouble() : null;
+      int? idOf(String? n) => switch (n == null ? null : value[n]) {
+        final int id => id,
+        [final int id, ...] => id,
+        {'id': final int id} => id,
+        _ => null,
+      };
+      final change = LineChange(
+        values: OdooLineValues(
+          price: numOf('price_unit'),
+          commissionPercent: numOf(names[LineField.commissionPercent]),
+          commissionUnit: numOf(names[LineField.commissionUnit]),
+          discAmount: numOf(names[LineField.discAmount]),
+          finalDisc: numOf(names[LineField.finalDisc]),
+          packingId: idOf(names[LineField.packing]),
+        ),
+        warningTitle: warning == null ? null : _str(warning['title']),
+        warningMessage: warning == null ? null : _str(warning['message']),
+      );
+      developer.log('Line onchange $changedName → ${value.keys.toList()}${change.hasWarning ? ' warning: ${change.warningMessage}' : ''}', name: 'odoo');
+      return change;
+    } on OdooException catch (e) {
+      // A refusal (UserError / ValidationError) is the web's error dialog too.
+      if (OdooClient.isUnreachable(e) || e.status == 0) return null;
+      developer.log('Line onchange refused: $e', name: 'odoo');
+      return LineChange(values: const OdooLineValues(), warningTitle: '', warningMessage: e.message);
+    } catch (e) {
+      developer.log('Line onchange not answered: $e', name: 'odoo');
+      return null;
+    }
+  }
 }

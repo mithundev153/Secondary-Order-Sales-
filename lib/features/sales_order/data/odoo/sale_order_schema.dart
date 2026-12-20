@@ -139,9 +139,12 @@ class SaleOrderSchema {
   /// one of [types] when given.
   static OdooField? _find(Map<String, OdooField> fields, List<String> labels, List<String> names, Set<String> types) {
     bool fits(OdooField f) => types.isEmpty || types.contains(f.type);
-    final wanted = {for (final label in labels) _norm(label)};
-    for (final f in fields.values) {
-      if (fits(f) && wanted.contains(_norm(f.label))) return f;
+    // Labels in order of preference: "Packing Unit" wins over a standard "Packaging" field.
+    for (final label in labels) {
+      final want = _norm(label);
+      for (final f in fields.values) {
+        if (fits(f) && _norm(f.label) == want) return f;
+      }
     }
     for (final name in names) {
       final f = fields[name];
@@ -218,8 +221,8 @@ class SaleOrderSchema {
   static const Map<LineFieldKey, (List<String>, List<String>, Set<String>)> _lineHints = {
     LineFieldKey.uom: (['Unit of Measure', 'UoM'], ['product_uom_id', 'product_uom'], {'many2one'}),
     LineFieldKey.packing: (
-      ['Packing Unit', 'Packaging', 'Packing'],
-      ['packing_unit_id', 'product_packaging_id', 'x_packing_unit_id'],
+      ['Packing Unit', 'Packing', 'Packaging'],
+      ['product_package_mode', 'packing_unit_id', 'x_packing_unit_id', 'product_packaging_id'],
       {'many2one'},
     ),
     LineFieldKey.commissionPercent: (
