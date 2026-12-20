@@ -2128,4 +2128,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get approvalsYourLevels => 'আপনি অনুমোদন করেন:';
+
+  @override
+  String get tabCustomers => 'কাস্টমার';
 }

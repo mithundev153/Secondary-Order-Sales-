@@ -2130,4 +2130,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get approvalsYourLevels => 'You approve at:';
+
+  @override
+  String get tabCustomers => 'Customers';
 }

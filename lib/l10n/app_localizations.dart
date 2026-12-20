@@ -3871,6 +3871,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You approve at:'**
   String get approvalsYourLevels;
+
+  /// No description provided for @tabCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get tabCustomers;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
