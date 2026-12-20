@@ -42,14 +42,19 @@ class SalesOrderFormPage extends StatefulWidget {
   /// "Order again": the earlier order the form starts from (its customer, choices and products).
   final SalesOrderDetail? repeatOf;
 
-  const SalesOrderFormPage({super.key, this.customer, this.repeatOf});
+  /// A draft order opened for editing: saving writes it back.
+  final SalesOrderDetail? editOf;
+
+  const SalesOrderFormPage({super.key, this.customer, this.repeatOf, this.editOf});
 
   @override
   State<SalesOrderFormPage> createState() => _SalesOrderFormPageState();
 }
 
 class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
-  late final SalesOrderFormCubit _cubit = sl<SalesOrderFormCubit>(param1: widget.customer ?? widget.repeatOf?.header.customer);
+  late final SalesOrderFormCubit _cubit = sl<SalesOrderFormCubit>(
+    param1: widget.customer ?? widget.editOf?.header.customer ?? widget.repeatOf?.header.customer,
+  );
 
   @override
   void initState() {
@@ -63,7 +68,11 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
   Future<void> _begin() async {
     await _cubit.start();
     if (!mounted) return;
-    if (widget.repeatOf case final earlier?) {
+    if (widget.editOf case final draft?) {
+      _cubit.editFrom(draft);
+      // Editing a saved draft: no phone draft for it.
+      return;
+    } else if (widget.repeatOf case final earlier?) {
       _cubit.repeatFrom(earlier);
     } else if (widget.customer == null) {
       final draft = await _cubit.savedDraft();
@@ -177,6 +186,7 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
         SalesOrderFormMissing.pricelist => l.salesFillRequired(l.salesPricelist),
         SalesOrderFormMissing.vat => l.salesFillRequired(l.salesVatApplicable),
         SalesOrderFormMissing.bond => l.salesFillRequired(l.salesBondedApplicable),
+        SalesOrderFormMissing.documents => l.salesDocumentsRequired,
       };
       AppSnackBar.showWarning(context: context, message: message);
       return;
@@ -636,4 +646,11 @@ class _ProgramsBox extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The route argument that opens a draft order for editing.
+class EditOrderArgs {
+  final SalesOrderDetail detail;
+
+  const EditOrderArgs(this.detail);
 }

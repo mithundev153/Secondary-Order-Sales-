@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:gbserp/core/common/domain/entities/document_report.dart';
 import 'package:gbserp/core/di/service_locator.dart';
 import 'package:gbserp/core/error/error_text.dart';
@@ -12,10 +11,14 @@ import 'package:gbserp/core/utils/asset_icons.dart';
 import 'package:gbserp/core/utils/ui_spacing.dart';
 import 'package:gbserp/features/sales_order/domain/entities/sales_order_entities.dart';
 import 'package:gbserp/features/sales_order/domain/pricing/sales_order_math.dart';
+import 'package:gbserp/features/sales_order/domain/repositories/sales_order_repository.dart';
 import 'package:gbserp/features/sales_order/presentation/cubit/sales_order_detail_cubit.dart';
+import 'package:gbserp/features/sales_order/presentation/pages/sales_order_form_page.dart';
 import 'package:gbserp/features/sales_order/presentation/pages/sales_order_review_page.dart';
+import 'package:gbserp/features/sales_order/presentation/widgets/order_log_sheet.dart';
 import 'package:gbserp/features/sales_order/presentation/widgets/sales_order_widgets.dart';
 import 'package:gbserp/l10n/app_localizations.dart';
+import 'package:intl/intl.dart';
 
 /// One sales order, as the web's order page laid out for a phone: the gradient header with its
 /// status and total amount due; the status bar (Draft › Sales Approval › Approved) with its
@@ -35,6 +38,7 @@ class SalesOrderDetailPage extends StatefulWidget {
 
 class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
   late final SalesOrderDetailCubit _cubit = sl<SalesOrderDetailCubit>()..load(widget.orderId);
+  final SalesOrderRepository _repository = sl<SalesOrderRepository>();
   bool _changed = false;
 
   @override
@@ -128,9 +132,7 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
     DocumentReportsSheet.show(
       context: context,
       documentName: order.number,
-      reports: [
-        DocumentReportEntity(type: 'sale-order', name: l.salesDetailTitle, filename: '${order.number}.pdf'),
-      ],
+      reports: [DocumentReportEntity(type: 'sale-order', name: l.salesDetailTitle, filename: '${order.number}.pdf')],
       download: (_) => _cubit.downloadPdf(),
     );
   }
@@ -147,6 +149,14 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
   /// change and save — offline too.
   void _orderAgain(SalesOrderDetail detail) =>
       Navigator.of(context).pushNamed(AppRoutes.salesOrderForm, arguments: detail);
+
+  /// A draft opened in the form, as on the web; back here it is read again.
+  Future<void> _edit(SalesOrderDetail detail) async {
+    await Navigator.of(context).pushNamed(AppRoutes.salesOrderForm, arguments: EditOrderArgs(detail));
+    if (!mounted) return;
+    _changed = true;
+    await _cubit.load(widget.orderId);
+  }
 
   Future<void> _after(Failure? failure, String done) async {
     if (!mounted) return;
@@ -240,11 +250,16 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
             if (detail.vatAmount > 0) DetailHeroFigure(label: l.salesVat, value: money(detail.vatAmount, currency)),
           ],
         ),
-        party: DetailHeroPartyCard(icon: AssetIcons.store, name: customer.name, subtitle: '${customer.code} · ${customer.customerType}'),
+        party: DetailHeroPartyCard(
+          icon: AssetIcons.store,
+          name: customer.name,
+          subtitle: '${customer.code} · ${customer.customerType}',
+        ),
       ),
       cards: [
         _StatusCard(key: const ValueKey('status'), detail: detail),
-        if (detail.causes.isNotEmpty) AcceptanceBanner(key: const ValueKey('causes'), causes: detail.causes, currency: currency),
+        if (detail.causes.isNotEmpty)
+          AcceptanceBanner(key: const ValueKey('causes'), causes: detail.causes, currency: currency),
         DashboardSectionCard(
           key: const ValueKey('lines'),
           title: l.salesOrderLines,
@@ -268,22 +283,71 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
             ),
           ],
         ),
+        // The trade offers the order got (its free lines say which product).
+        if (detail.appliedPrograms.isNotEmpty)
+          DashboardSectionCard(
+            key: const ValueKey('programs'),
+            title: l.salesProgramsApplied,
+            spacing: UISpace.space2,
+            children: [
+              for (final p in detail.appliedPrograms)
+                Row(
+                  children: [
+                    const Icon(Icons.local_offer_outlined, size: 18, color: AppColors.success700),
+                    const SizedBox(width: UISpace.space2),
+                    Expanded(child: BodySmall(p)),
+                  ],
+                ),
+            ],
+          ),
         DetailPaymentSummaryCard(
           key: const ValueKey('summary'),
           title: l.salesTotals,
           rows: [
             if (discount > 0)
-              DetailSummaryRow(label: l.salesDiscount, value: '− ${money(discount, currency)}', valueColor: AppColors.success700),
+              DetailSummaryRow(
+                label: l.salesDiscount,
+                value: '− ${money(discount, currency)}',
+                valueColor: AppColors.success700,
+              ),
             DetailSummaryRow(label: l.salesTaxable, value: money(detail.taxable, currency)),
             if (detail.vatAmount > 0)
-              DetailSummaryRow(label: l.salesVatAmount(qtyText(SalesOrderMath.vatRate)), value: money(detail.vatAmount, currency)),
+              DetailSummaryRow(
+                label: l.salesVatAmount(qtyText(SalesOrderMath.vatRate)),
+                value: money(detail.vatAmount, currency),
+              ),
             if (detail.commission > 0)
-              DetailSummaryRow(label: l.salesCommission, note: l.salesCommissionNote, value: money(detail.commission, currency)),
+              DetailSummaryRow(
+                label: l.salesCommission,
+                note: l.salesCommissionNote,
+                value: money(detail.commission, currency),
+              ),
           ],
           totalLabel: l.salesTotalDue,
           total: money(detail.total, currency),
         ),
-        if (header.note.isNotEmpty) DetailNoteCard(key: const ValueKey('note'), title: l.salesNoteTitle, note: header.note),
+        if (header.note.isNotEmpty)
+          DetailNoteCard(key: const ValueKey('note'), title: l.salesNoteTitle, note: header.note),
+        // The web's chatter: messages, notes and tracked changes, opened on demand.
+        if (order.id > 0)
+          DashboardSectionCard(
+            key: const ValueKey('log'),
+            title: l.salesLog,
+            spacing: UISpace.space2,
+            children: [
+              Caption(l.salesLogHint, color: AppColors.fgMuted),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: SmartButton.ghost(
+                  label: l.salesLogOpen,
+                  icon: Icons.forum_outlined,
+                  size: SmartButtonSize.sm,
+                  onPressed: () =>
+                      OrderLogSheet.show(context, number: order.number, load: () => _repository.orderLog(order.id)),
+                ),
+              ),
+            ],
+          ),
         DetailInfoCard(
           key: const ValueKey('info'),
           rows: [
@@ -298,7 +362,8 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
               if (detail.deliveryStatus.isNotEmpty) (l.salesDeliveryStatus, detail.deliveryStatus),
               if (detail.deliveryCount > 0) (l.salesDeliveries, '${detail.deliveryCount}'),
               if (detail.amountInvoiced case final billed?) (l.salesAmountInvoiced, money(billed, currency)),
-              if (detail.amountToInvoice case final left? when left > 0) (l.salesAmountToInvoice, money(left, currency)),
+              if (detail.amountToInvoice case final left? when left > 0)
+                (l.salesAmountToInvoice, money(left, currency)),
               // Money in: from the posted invoices.
               if (detail.amountPaid != null) (l.salesPaymentStatus, _paymentLabel(l, detail)),
               if (detail.amountPaid case final paid? when paid > 0) (l.salesAmountPaid, money(paid, currency)),
@@ -360,26 +425,43 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
             ],
           ),
         ),
+        // Three actions don't fit in one row on a phone: Submit full width on top, Edit and Cancel
+        // side by side under it.
         SalesOrderStatus.draft => DetailStickyFooter(
-          child: Row(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: DangerButtonWidget(
-                  text: l.salesCancelShort,
-                  size: ButtonSize.lg,
-                  isLoading: busy,
-                  onPressed: () => _cancel(detail),
-                ),
+              PrimaryButtonWidget(
+                text: l.salesSubmit,
+                width: double.infinity,
+                size: ButtonSize.lg,
+                isLoading: busy,
+                onPressed: () => _submit(detail),
               ),
-              const SizedBox(width: UISpace.space3),
-              Expanded(
-                flex: 2,
-                child: PrimaryButtonWidget(
-                  text: l.salesSubmit,
-                  size: ButtonSize.lg,
-                  isLoading: busy,
-                  onPressed: () => _submit(detail),
-                ),
+              const SizedBox(height: UISpace.space2),
+              Row(
+                children: [
+                  // Edit the draft (lines, qty, prices, choices), as on the web.
+                  if (detail.order.id > 0) ...[
+                    Expanded(
+                      child: SecondaryButtonWidget(
+                        text: l.salesEdit,
+                        size: ButtonSize.md,
+                        onPressed: busy ? null : () => _edit(detail),
+                      ),
+                    ),
+                    const SizedBox(width: UISpace.space2),
+                  ],
+                  Expanded(
+                    child: DangerButtonWidget(
+                      text: l.salesCancelShort,
+                      size: ButtonSize.md,
+                      isLoading: busy,
+                      onPressed: () => _cancel(detail),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -430,7 +512,11 @@ class _StatusCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(salesStatusIcon(event.status), size: UISpace.iconS, color: salesStatusLabel(l, event.status).$2.strong),
+              Icon(
+                salesStatusIcon(event.status),
+                size: UISpace.iconS,
+                color: salesStatusLabel(l, event.status).$2.strong,
+              ),
               const SizedBox(width: UISpace.space2),
               Expanded(
                 child: Column(
@@ -483,7 +569,12 @@ class _LineTile extends StatelessWidget {
         quantity: '${qtyText(line.qty)} ${line.uom}',
         rate: '× ${money(line.unitPrice, currency)}',
         total: money(line.subtotal, currency),
-        footer: discount > 0 ? Align(alignment: Alignment.centerLeft, child: DetailDiscountBadge(text: money(discount, currency))) : null,
+        footer: discount > 0
+            ? Align(
+                alignment: Alignment.centerLeft,
+                child: DetailDiscountBadge(text: money(discount, currency)),
+              )
+            : null,
       ),
       footer: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -497,7 +588,9 @@ class _LineTile extends StatelessWidget {
               if (line.packing.isNotEmpty) DashboardTag.tone(text: line.packing, tone: DashboardTone.brand),
               if (line.priceNeedsAcceptance)
                 DashboardTag.tone(
-                  text: line.listPrice == null ? l.salesNoListPrice : l.salesBelowList(money(line.listPrice!, currency)),
+                  text: line.listPrice == null
+                      ? l.salesNoListPrice
+                      : l.salesBelowList(money(line.listPrice!, currency)),
                   tone: DashboardTone.danger,
                 ),
             ],
@@ -508,9 +601,21 @@ class _LineTile extends StatelessWidget {
           ],
           if (showProgress) ...[
             const SizedBox(height: UISpace.space2),
-            _Progress(label: l.salesDelivered, done: line.delivered, of: line.qty, uom: line.uom, color: AppColors.success),
+            _Progress(
+              label: l.salesDelivered,
+              done: line.delivered,
+              of: line.qty,
+              uom: line.uom,
+              color: AppColors.success,
+            ),
             const SizedBox(height: UISpace.space1Half),
-            _Progress(label: l.salesInvoiced, done: line.invoiced, of: line.qty, uom: line.uom, color: AppColors.primary),
+            _Progress(
+              label: l.salesInvoiced,
+              done: line.invoiced,
+              of: line.qty,
+              uom: line.uom,
+              color: AppColors.primary,
+            ),
           ],
         ],
       ),

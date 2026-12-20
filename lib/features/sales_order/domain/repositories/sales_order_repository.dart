@@ -30,6 +30,15 @@ abstract class SalesOrderRepository {
     List<OrderAttachment> attachments = const [],
   });
 
+  /// Saves changes to draft order [id] (its header and lines), and submits it when [submit].
+  Future<Either<Failure, SalesOrder>> update({
+    required int id,
+    required OrderHeader header,
+    required List<OrderLineDraft> lines,
+    required bool submit,
+    List<OrderAttachment> attachments = const [],
+  });
+
   /// [customer] with the balance and credit limit the server works out for a new order now.
   Future<Either<Failure, Customer>> refreshCredit(Customer customer);
 
@@ -111,6 +120,9 @@ abstract class SalesOrderRepository {
   /// Odoo's onchange for one line after [changed]: commission, discounts and final discount as the
   /// web works them out, and the warning it would show. Null offline or without an answer.
   Future<LineChange?> lineChange({required OrderHeader header, required OrderLineDraft line, required LineField changed});
+
+  /// Order [id]'s log as the web's chatter shows it, newest first.
+  Future<Either<Failure, List<OrderMessage>>> orderLog(int id);
 
   /// The sales programs (trade offers) running for [customer] today; or exactly [ids].
   Future<Either<Failure, List<SalesProgram>>> programsFor({required Customer customer, List<int> ids = const []});

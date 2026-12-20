@@ -2037,4 +2037,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get salesFreeLine => 'Free';
+
+  @override
+  String get salesDocumentsRequired =>
+      'This sales process needs a document (PO, photo…) before the order is sent. Add one under Documents.';
+
+  @override
+  String get salesProgramsApplied => 'Trade offers applied';
+
+  @override
+  String get salesLog => 'Log';
+
+  @override
+  String get salesLogHint => 'Messages, notes and changes on this order, as on the web.';
+
+  @override
+  String get salesLogOpen => 'Open log';
+
+  @override
+  String get salesLogEmpty => 'Nothing in the log yet';
+
+  @override
+  String get salesLogNote => 'Note';
 }

@@ -44,6 +44,7 @@ class AppPages {
       AppRoutes.approvals => const ApprovalsPage(),
       // A customer to start on, or an earlier order to order again.
       AppRoutes.salesOrderForm => switch (settings.arguments) {
+        final EditOrderArgs edit => SalesOrderFormPage(editOf: edit.detail),
         final SalesOrderDetail earlier => SalesOrderFormPage(repeatOf: earlier),
         final Customer? customer => SalesOrderFormPage(customer: customer),
         _ => const SalesOrderFormPage(),

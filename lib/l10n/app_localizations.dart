@@ -3703,6 +3703,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Free'**
   String get salesFreeLine;
+
+  /// No description provided for @salesDocumentsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This sales process needs a document (PO, photo…) before the order is sent. Add one under Documents.'**
+  String get salesDocumentsRequired;
+
+  /// No description provided for @salesProgramsApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Trade offers applied'**
+  String get salesProgramsApplied;
+
+  /// No description provided for @salesLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Log'**
+  String get salesLog;
+
+  /// No description provided for @salesLogHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages, notes and changes on this order, as on the web.'**
+  String get salesLogHint;
+
+  /// No description provided for @salesLogOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open log'**
+  String get salesLogOpen;
+
+  /// No description provided for @salesLogEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in the log yet'**
+  String get salesLogEmpty;
+
+  /// No description provided for @salesLogNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get salesLogNote;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

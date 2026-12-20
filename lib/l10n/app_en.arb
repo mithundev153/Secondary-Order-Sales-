@@ -1036,6 +1036,13 @@
   "@salesOfferYouGet": {"placeholders": {"qty": {"type": "String"}}},
   "salesOfferNeedMore": "add {qty} more for the offer",
   "@salesOfferNeedMore": {"placeholders": {"qty": {"type": "String"}}},
-  "salesFreeLine": "Free"
+  "salesFreeLine": "Free",
+  "salesDocumentsRequired": "This sales process needs a document (PO, photo…) before the order is sent. Add one under Documents.",
+  "salesProgramsApplied": "Trade offers applied",
+  "salesLog": "Log",
+  "salesLogHint": "Messages, notes and changes on this order, as on the web.",
+  "salesLogOpen": "Open log",
+  "salesLogEmpty": "Nothing in the log yet",
+  "salesLogNote": "Note"
 
 }

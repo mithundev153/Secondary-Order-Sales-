@@ -2035,4 +2035,26 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get salesFreeLine => 'ফ্রি';
+
+  @override
+  String get salesDocumentsRequired =>
+      'এই সেলস প্রসেসে অর্ডার পাঠানোর আগে একটি ডকুমেন্ট (PO, ছবি…) লাগবে। Documents-এ যোগ করুন।';
+
+  @override
+  String get salesProgramsApplied => 'প্রযোজ্য অফার';
+
+  @override
+  String get salesLog => 'লগ';
+
+  @override
+  String get salesLogHint => 'এই অর্ডারের মেসেজ, নোট ও পরিবর্তন, ওয়েবের মতো।';
+
+  @override
+  String get salesLogOpen => 'লগ দেখুন';
+
+  @override
+  String get salesLogEmpty => 'লগে এখনো কিছু নেই';
+
+  @override
+  String get salesLogNote => 'নোট';
 }

@@ -14,16 +14,21 @@ class OrderOption extends Equatable {
   final String customerType;
   final String region;
 
+  /// For a sales channel: its Sales Process (`sale.process.config`) asks for a document before
+  /// the order can be submitted (`document_required`).
+  final bool requiresDocuments;
+
   const OrderOption({
     required this.id,
     required this.name,
     this.groups = const [],
     this.customerType = '',
     this.region = '',
+    this.requiresDocuments = false,
   });
 
   @override
-  List<Object?> get props => [id, name, groups, customerType, region];
+  List<Object?> get props => [id, name, groups, customerType, region, requiresDocuments];
 }
 
 /// A file going with an order (a PO photo, a document): kept on the phone until the order reaches
@@ -160,15 +165,7 @@ class Customer extends Equatable {
       functionalUnitIds.isEmpty || channel.groups.isEmpty || channel.groups.any(functionalUnitIds.contains);
 
   /// No customer picked yet: a new order's form starts on this.
-  static const none = Customer(
-    id: 0,
-    code: '',
-    name: '',
-    customerType: '',
-    salesChannelId: 0,
-    pricelistId: 0,
-    paymentTermId: 0,
-  );
+  static const none = Customer(id: 0, code: '', name: '', customerType: '', salesChannelId: 0, pricelistId: 0, paymentTermId: 0);
 
   bool get isNone => id == 0;
 
@@ -280,16 +277,7 @@ class OrderLineDraft extends Equatable {
   );
 
   @override
-  List<Object?> get props => [
-    product,
-    qty,
-    packing,
-    unitPrice,
-    commissionPercent,
-    commissionUnit,
-    discAmount,
-    finalDisc,
-  ];
+  List<Object?> get props => [product, qty, packing, unitPrice, commissionPercent, commissionUnit, discAmount, finalDisc];
 }
 
 /// The order's header as filled in on the form.
@@ -609,17 +597,7 @@ class SalesOrderLine extends Equatable {
   bool get priceNeedsAcceptance => !isFree && (listPrice == null || unitPrice < listPrice!);
 
   @override
-  List<Object?> get props => [
-    productCode,
-    qty,
-    delivered,
-    invoiced,
-    unitPrice,
-    listPrice,
-    discAmount,
-    finalDisc,
-    isFree,
-  ];
+  List<Object?> get props => [productCode, qty, delivered, invoiced, unitPrice, listPrice, discAmount, finalDisc, isFree];
 }
 
 /// One step of an order's history.
@@ -668,6 +646,9 @@ class SalesOrderDetail extends Equatable {
   final double? amountPaid;
   final double? amountDue;
 
+  /// The sales programs (trade offers) whose rewards the order's lines got.
+  final List<String> appliedPrograms;
+
   const SalesOrderDetail({
     required this.order,
     required this.header,
@@ -688,6 +669,7 @@ class SalesOrderDetail extends Equatable {
     this.amountToInvoice,
     this.amountPaid,
     this.amountDue,
+    this.appliedPrograms = const [],
   });
 
   SalesOrderEvent? eventOf(SalesOrderStatus status) {
@@ -772,15 +754,7 @@ class CustomerDues extends Equatable {
     final out = List<double>.filled(5, 0);
     for (final i in invoices) {
       final late = i.daysLate(today);
-      final at = late == 0
-          ? 0
-          : late <= 30
-          ? 1
-          : late <= 60
-          ? 2
-          : late <= 90
-          ? 3
-          : 4;
+      final at = late == 0 ? 0 : late <= 30 ? 1 : late <= 60 ? 2 : late <= 90 ? 3 : 4;
       out[at] += i.due;
     }
     return out;
@@ -961,17 +935,7 @@ class ProgramReward extends Equatable {
   }
 
   @override
-  List<Object?> get props => [
-    productIds,
-    minQty,
-    eachQty,
-    giftQty,
-    freeProductId,
-    maxFree,
-    isFreeProduct,
-    discountPercent,
-    discountAmount,
-  ];
+  List<Object?> get props => [productIds, minQty, eachQty, giftQty, freeProductId, maxFree, isFreeProduct, discountPercent, discountAmount];
 }
 
 /// One line's values as Odoo's form fills them in; null: Odoo left it.
@@ -1048,3 +1012,21 @@ class LineChange extends Equatable {
 
 /// A line field the rep can change, as the line editor names it.
 enum LineField { product, qty, price, commissionPercent, commissionUnit, discAmount, finalDisc, packing }
+
+/// One entry of an order's log (Odoo's chatter): a message or note, or tracked changes.
+class OrderMessage extends Equatable {
+  final DateTime at;
+  final String author;
+
+  /// The text, without HTML.
+  final String body;
+
+  /// Changes Odoo tracked: "Status: To Submit → Sales Approval".
+  final List<String> changes;
+  final bool isNote;
+
+  const OrderMessage({required this.at, this.author = '', this.body = '', this.changes = const [], this.isNote = false});
+
+  @override
+  List<Object?> get props => [at, author, body, changes, isNote];
+}

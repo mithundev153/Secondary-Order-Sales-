@@ -170,6 +170,25 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
       final extra = await _existing(relation, const ['customer_type', 'region_type']);
       final rows = await _odoo.searchRead(relation, domain: const [], fields: [unitField, ...extra], limit: 200, order: 'id');
       final info = {for (final r in rows) r['id'] as int: r};
+
+      // Which Sales Processes (functional unit + customer type) ask for a document on submit.
+      final needsDocs = <String>{};
+      try {
+        final processFields = await _fields('sale.process.config');
+        if (processFields.containsKey('document_required')) {
+          for (final p in await _odoo.searchRead(
+            'sale.process.config',
+            fields: const ['branch_id', 'customer_type_id', 'document_required', 'state'],
+          )) {
+            if (p['document_required'] == true && p['state'] != 'cancel') {
+              needsDocs.add('${_id(p['branch_id'])}/${_norm(_name(p['customer_type_id']))}');
+            }
+          }
+        }
+      } on OdooException catch (e) {
+        if (OdooClient.isUnreachable(e)) rethrow;
+        developer.log('Sales processes not readable: $e', name: 'odoo');
+      }
       final units = {
         for (final r in rows)
           r['id'] as int: switch (r[unitField]) {
@@ -188,6 +207,10 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
                 ? _name(info[c.id]?['customer_type'])
                 : _str(info[c.id]?['customer_type']),
             region: _str(info[c.id]?['region_type']),
+            requiresDocuments: [
+              for (final unit in units[c.id] ?? const <int>[])
+                '$unit/${_norm(_name(info[c.id]?['customer_type']).isNotEmpty ? _name(info[c.id]?['customer_type']) : _str(info[c.id]?['customer_type']))}',
+            ].any(needsDocs.contains),
           ),
       ];
     } on OdooException {
@@ -777,19 +800,11 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
 
   // --- Saving ---------------------------------------------------------------------------------
 
-  @override
-  Future<Either<Failure, SalesOrder>> save({
-    required OrderHeader header,
-    required List<OrderLineDraft> lines,
-    required bool submit,
-    List<OrderAttachment> attachments = const [],
-  }) => _guard('save', () async {
-    final kept = lines.where((line) => line.qty > 0).toList();
-    if (kept.isEmpty) throw const OdooException(status: 422, message: 'Add at least one product');
-
+  /// The order's values as Odoo's create / write takes them: header and lines.
+  Future<Map<String, dynamic>> _orderValues(OrderHeader header, List<OrderLineDraft> kept) async {
     final schema = await _loadSchema();
     final uid = await _uid();
-    final values = <String, dynamic>{
+    return <String, dynamic>{
       'partner_id': header.customer.id,
       if (header.invoiceAddress case final a? when schema.hasOrder('partner_invoice_id')) 'partner_invoice_id': a.id,
       if (header.deliveryAddress case final a? when schema.hasOrder('partner_shipping_id')) 'partner_shipping_id': a.id,
@@ -813,6 +828,47 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
           ],
       ],
     };
+  }
+
+  @override
+  Future<Either<Failure, SalesOrder>> update({
+    required int id,
+    required OrderHeader header,
+    required List<OrderLineDraft> lines,
+    required bool submit,
+    List<OrderAttachment> attachments = const [],
+  }) => _guard('update', () async {
+    final kept = lines.where((line) => line.qty > 0).toList();
+    if (kept.isEmpty) throw const OdooException(status: 422, message: 'Add at least one product');
+    final schema = await _loadSchema();
+    final values = await _orderValues(header, kept);
+    // The lines are written anew (as the web's form saves them); free lines come back from the
+    // offers below.
+    values['order_line'] = [
+      [5, 0, 0],
+      ...(values['order_line'] as List),
+    ];
+    values.remove('user_id');
+    await _fillFromChannel(schema, values);
+    await _odoo.call('sale.order', 'write', ids: [id], params: {'vals': values});
+    developer.log('Order $id updated (${kept.length} lines)', name: 'odoo');
+    await _attach(id, attachments);
+    await _freeLines(id);
+    if (submit) await _submit(id);
+    return (await _orderDetail(id)).order;
+  });
+
+  @override
+  Future<Either<Failure, SalesOrder>> save({
+    required OrderHeader header,
+    required List<OrderLineDraft> lines,
+    required bool submit,
+    List<OrderAttachment> attachments = const [],
+  }) => _guard('save', () async {
+    final kept = lines.where((line) => line.qty > 0).toList();
+    if (kept.isEmpty) throw const OdooException(status: 422, message: 'Add at least one product');
+
+    final values = await _orderValues(header, kept);
 
     // Online: straight to Odoo. Offline (or the server out of reach): kept on the phone. Both
     // carry the same tag, so an answer lost on the way can't end in two orders.
@@ -1692,6 +1748,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
         'display_type',
         'free_product',
         'sale_type',
+        'program_reward_line_ids',
         ...lineFields,
       ]),
       order: 'sequence, id',
@@ -1821,7 +1878,23 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
     final changed = _date(row['write_date']) ?? created;
     final logs = await _approvalEvents(schema, row['approval_log_line_ids']);
     final payment = await _payment(row['invoice_ids']);
+    // The offers the lines got: the programs of their applied reward rules.
+    final rewardIds = {
+      for (final item in lineRows)
+        for (final x in (item['program_reward_line_ids'] as List? ?? const [])) if (x is int) x,
+    };
+    var applied = <String>[];
+    if (rewardIds.isNotEmpty) {
+      try {
+        final rules = await _odoo.read('sales.program.reward.line', rewardIds.toList(), fields: const ['parent_id']);
+        applied = {for (final r in rules) if (_name(r['parent_id']).isNotEmpty) _name(r['parent_id'])}.toList();
+      } on OdooException catch (e) {
+        if (OdooClient.isUnreachable(e)) rethrow;
+      }
+    }
+
     return SalesOrderDetail(
+      appliedPrograms: applied,
       order: order,
       header: header,
       quotationDate: created,
@@ -2633,4 +2706,82 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
       return null;
     }
   }
+
+  // --- The order's log (chatter) --------------------------------------------------------------
+
+  @override
+  Future<Either<Failure, List<OrderMessage>>> orderLog(int id) => _guard('order log', () async {
+    final messages = await _odoo.searchRead(
+      'mail.message',
+      domain: [
+        ['model', '=', 'sale.order'],
+        ['res_id', '=', id],
+        ['message_type', 'in', ['comment', 'notification', 'email']],
+      ],
+      fields: await _existing('mail.message', const [
+        'date',
+        'author_id',
+        'body',
+        'subtype_id',
+        'tracking_value_ids',
+        'is_internal',
+        'message_type',
+      ]),
+      order: 'date desc, id desc',
+      limit: 80,
+    );
+    // Tracked changes: field, old → new.
+    final trackingIds = [
+      for (final m in messages) ...[for (final t in (m['tracking_value_ids'] as List? ?? const [])) if (t is int) t],
+    ];
+    final tracked = <int, String>{};
+    if (trackingIds.isNotEmpty) {
+      try {
+        final fields = await _fields('mail.tracking.value');
+        String valueOf(Map<String, dynamic> t, String side) {
+          for (final kind in const ['char', 'float', 'integer', 'monetary', 'datetime']) {
+            final v = t['${side}_value_$kind'];
+            if (v != null && v != false && '$v'.isNotEmpty) return '$v';
+          }
+          return '—';
+        }
+
+        final rows = await _odoo.read(
+          'mail.tracking.value',
+          trackingIds,
+          fields: [
+            for (final f in fields.keys)
+              if (f == 'field_id' || f == 'field_desc' || f.startsWith('old_value_') || f.startsWith('new_value_')) f,
+          ],
+        );
+        for (final t in rows) {
+          final label = _str(t['field_desc']).isNotEmpty ? _str(t['field_desc']) : _name(t['field_id']);
+          tracked[t['id'] as int] = '$label: ${valueOf(t, 'old')} → ${valueOf(t, 'new')}';
+        }
+      } on OdooException catch (e) {
+        if (OdooClient.isUnreachable(e)) rethrow;
+        developer.log('Tracked changes not readable: $e', name: 'odoo');
+      }
+    }
+    String plain(String html) => html
+        .replaceAll(RegExp(r'<br\s*/?>|</p>|</li>', caseSensitive: false), '\n')
+        .replaceAll(RegExp(r'<[^>]+>'), '')
+        .replaceAll('&nbsp;', ' ')
+        .replaceAll('&amp;', '&')
+        .replaceAll('&lt;', '<')
+        .replaceAll('&gt;', '>')
+        .replaceAll(RegExp(r'\n{2,}'), '\n')
+        .trim();
+    return [
+      for (final m in messages)
+        if (plain(_str(m['body'])).isNotEmpty || (m['tracking_value_ids'] as List? ?? const []).isNotEmpty)
+          OrderMessage(
+            at: _date(m['date']) ?? DateTime.now(),
+            author: _name(m['author_id']),
+            body: plain(_str(m['body'])),
+            changes: [for (final t in (m['tracking_value_ids'] as List? ?? const [])) if (tracked[t] case final c?) c],
+            isNote: m['is_internal'] == true || _name(m['subtype_id']).toLowerCase().contains('note'),
+          ),
+    ];
+  });
 }

@@ -33,6 +33,11 @@ class _SalesOrderReviewPageState extends State<SalesOrderReviewPage> {
     final l = AppLocalizations.of(context)!;
     final cubit = context.read<SalesOrderFormCubit>();
     final navigator = Navigator.of(context);
+    // The Sales Process asks for a document before submitting (a draft can do without).
+    if (submit && cubit.state.needsDocumentToSubmit) {
+      AppSnackBar.showWarning(context: context, message: l.salesDocumentsRequired);
+      return;
+    }
 
     if (submit) {
       final causes = cubit.state.causes;

@@ -131,6 +131,10 @@ class SalesOrderFormState extends Equatable {
 
   OrderLineDraft? lineOf(int productId) => lines.where((line) => line.product.id == productId).firstOrNull;
 
+  /// The channel's Sales Process asks for a document before submitting (Odoo checks it then; a
+  /// draft can be saved without).
+  bool get needsDocumentToSubmit => header.salesChannel?.requiresDocuments == true && attachments.isEmpty;
+
   /// What still has to be filled in before the order can be saved; empty when it is ready.
   List<SalesOrderFormMissing> get missing => [
     if (header.customer.isNone) SalesOrderFormMissing.customer,
@@ -144,6 +148,7 @@ class SalesOrderFormState extends Equatable {
     if (header.vat == null) SalesOrderFormMissing.vat,
     if (header.bond == null) SalesOrderFormMissing.bond,
     if (!lines.any((line) => line.qty > 0)) SalesOrderFormMissing.lines,
+
     if (lines.any((line) => line.qty > 0 && line.unitPrice <= 0)) SalesOrderFormMissing.price,
   ];
 
@@ -214,7 +219,7 @@ class SalesOrderFormState extends Equatable {
 }
 
 /// A field the order cannot be saved without.
-enum SalesOrderFormMissing { customer, salesChannel, type, pricelist, vat, bond, lines, price }
+enum SalesOrderFormMissing { customer, salesChannel, type, pricelist, vat, bond, lines, price, documents }
 
 /// A new sales order, the way the web's "New" opens it: the form first, the customer picked on it
 /// ([setCustomer], which fills in what the customer decides), the lines, and saving it as a draft
@@ -425,7 +430,8 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
 
     for (final line in earlier.lines) {
       final id = line.productId;
-      if (id == null || line.qty <= 0) continue;
+      // Free lines come from the offers again, not from the earlier order.
+      if (id == null || line.qty <= 0 || line.isFree) continue;
       final product = state.products.where((p) => p.id == id).firstOrNull ??
           Product(id: id, code: line.productCode, name: line.productName, description: line.description, uom: line.uom);
       putLine(
@@ -441,6 +447,36 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
         ),
       );
     }
+  }
+
+  /// The draft order being edited (null: a new order).
+  int? _editingId;
+  int? get editingId => _editingId;
+
+  /// Opens draft order [earlier] for editing, as the web's form: its choices, products, prices
+  /// (as saved), PO reference and date, note. Saving writes it back ([save]). Call after [start].
+  void editFrom(SalesOrderDetail earlier) {
+    _editingId = earlier.order.id;
+    repeatFrom(earlier);
+    final old = earlier.header;
+    emit(
+      state.copyWith(
+        header: state.header.copyWith(
+          poReference: old.poReference,
+          poDate: () => old.poDate,
+          note: old.note,
+          expiration: old.expiration,
+          demo: old.demo,
+        ),
+        lines: [
+          for (final line in state.lines)
+            switch (earlier.lines.where((x) => x.productId == line.product.id && !x.isFree).firstOrNull) {
+              final saved? => line.copyWith(unitPrice: saved.unitPrice),
+              null => line,
+            },
+        ],
+      ),
+    );
   }
 
   // --- Header ---------------------------------------------------------------------------------
@@ -931,12 +967,21 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
   Future<SalesOrder?> save({required bool submit}) async {
     if (state.saving) return null;
     emit(state.copyWith(saving: true, saveFailure: () => null));
-    final result = await _repository.save(
-      header: state.header,
-      lines: state.lines,
-      submit: submit,
-      attachments: state.attachments,
-    );
+    final editing = _editingId;
+    final result = editing != null
+        ? await _repository.update(
+            id: editing,
+            header: state.header,
+            lines: state.lines,
+            submit: submit,
+            attachments: state.attachments,
+          )
+        : await _repository.save(
+            header: state.header,
+            lines: state.lines,
+            submit: submit,
+            attachments: state.attachments,
+          );
     if (isClosed) return null;
     return result.fold(
       (failure) {

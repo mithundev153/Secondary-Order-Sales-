@@ -612,5 +612,12 @@
   "salesOfferEarned": "+{qty} ফ্রি",
   "salesOfferYouGet": "এই পরিমাণে {qty}টি ফ্রি (সেভ করলে Odoo যোগ করবে)",
   "salesOfferNeedMore": "অফারের জন্য আরও {qty} লাগবে",
-  "salesFreeLine": "ফ্রি"
+  "salesFreeLine": "ফ্রি",
+  "salesDocumentsRequired": "এই সেলস প্রসেসে অর্ডার পাঠানোর আগে একটি ডকুমেন্ট (PO, ছবি…) লাগবে। Documents-এ যোগ করুন।",
+  "salesProgramsApplied": "প্রযোজ্য অফার",
+  "salesLog": "লগ",
+  "salesLogHint": "এই অর্ডারের মেসেজ, নোট ও পরিবর্তন, ওয়েবের মতো।",
+  "salesLogOpen": "লগ দেখুন",
+  "salesLogEmpty": "লগে এখনো কিছু নেই",
+  "salesLogNote": "নোট"
 }
