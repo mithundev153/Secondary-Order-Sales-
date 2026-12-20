@@ -3745,6 +3745,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Note'**
   String get salesLogNote;
+
+  /// No description provided for @salesNoPi.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer has no confirmed proforma invoice (PI). An L/C, TT or contract order needs one: ask for it on the web.'**
+  String get salesNoPi;
+
+  /// No description provided for @salesPriceNotApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Odoo: this unit price is not the approved one; the order will need acceptance.'**
+  String get salesPriceNotApproved;
+
+  /// No description provided for @salesCommissionOutOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Odoo: the commission is outside its allowed range (+/-).'**
+  String get salesCommissionOutOfRange;
+
+  /// No description provided for @salesPriceNotApprovedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Price not approved'**
+  String get salesPriceNotApprovedShort;
+
+  /// No description provided for @salesCommissionOutOfRangeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission out of range'**
+  String get salesCommissionOutOfRangeShort;
+
+  /// No description provided for @salesOfferDiscountLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer discount'**
+  String get salesOfferDiscountLine;
+
+  /// No description provided for @salesDaQty.
+  ///
+  /// In en, this message translates to:
+  /// **'DA {qty}'**
+  String salesDaQty(String qty);
+
+  /// No description provided for @salesBlockedQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked {qty}'**
+  String salesBlockedQty(String qty);
+
+  /// No description provided for @salesPendingSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'To schedule {qty}'**
+  String salesPendingSchedule(String qty);
+
+  /// No description provided for @salesLcReference.
+  ///
+  /// In en, this message translates to:
+  /// **'LC'**
+  String get salesLcReference;
+
+  /// No description provided for @salesDiscountButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get salesDiscountButton;
+
+  /// No description provided for @salesDiscountLines.
+  ///
+  /// In en, this message translates to:
+  /// **'% on every line'**
+  String get salesDiscountLines;
+
+  /// No description provided for @salesDiscountOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'% on the order'**
+  String get salesDiscountOrder;
+
+  /// No description provided for @salesDiscountAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed amount'**
+  String get salesDiscountAmount;
+
+  /// No description provided for @salesApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get salesApply;
+
+  /// No description provided for @salesDiscountApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount applied'**
+  String get salesDiscountApplied;
+
+  /// No description provided for @salesDocumentsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No files on this order yet.'**
+  String get salesDocumentsNone;
+
+  /// No description provided for @salesDocumentsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a file to open it. Pictures open full screen.'**
+  String get salesDocumentsHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

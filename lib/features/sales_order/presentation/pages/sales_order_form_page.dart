@@ -187,6 +187,7 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
         SalesOrderFormMissing.vat => l.salesFillRequired(l.salesVatApplicable),
         SalesOrderFormMissing.bond => l.salesFillRequired(l.salesBondedApplicable),
         SalesOrderFormMissing.documents => l.salesDocumentsRequired,
+        SalesOrderFormMissing.pi => l.salesFillRequired(l.salesPiReference),
       };
       AppSnackBar.showWarning(context: context, message: message);
       return;
@@ -365,6 +366,17 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
               items: items(options.types, (t) => t.name),
               onChanged: (v) => _cubit.update((h) => h.copyWith(type: v)),
             ),
+            // L/C, TT or contract sales: the proforma invoice (PI), required as on the web.
+            if (header.needsPi)
+              PrimaryDropdownWidget<OrderOption>(
+                labelText: l.salesPiReference,
+                isRequired: true,
+                value: state.pis.contains(header.pi) ? header.pi : null,
+                items: items(state.pis, (o) => o.name),
+                onChanged: (v) => _cubit.update((h) => h.copyWith(pi: () => v)),
+              ),
+            if (header.needsPi && state.pis.isEmpty && !customer.isNone)
+              Caption(l.salesNoPi, color: AppColors.warning700),
             PrimaryDropdownWidget<Pricelist>(
               labelText: l.salesPricelist,
               isRequired: true,

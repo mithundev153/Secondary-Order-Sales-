@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:gbserp/core/common/domain/entities/document_report.dart';
 import 'package:gbserp/core/di/service_locator.dart';
 import 'package:gbserp/core/error/error_text.dart';
@@ -11,14 +12,14 @@ import 'package:gbserp/core/utils/asset_icons.dart';
 import 'package:gbserp/core/utils/ui_spacing.dart';
 import 'package:gbserp/features/sales_order/domain/entities/sales_order_entities.dart';
 import 'package:gbserp/features/sales_order/domain/pricing/sales_order_math.dart';
-import 'package:gbserp/features/sales_order/domain/repositories/sales_order_repository.dart';
 import 'package:gbserp/features/sales_order/presentation/cubit/sales_order_detail_cubit.dart';
-import 'package:gbserp/features/sales_order/presentation/pages/sales_order_form_page.dart';
 import 'package:gbserp/features/sales_order/presentation/pages/sales_order_review_page.dart';
+import 'package:gbserp/features/sales_order/domain/repositories/sales_order_repository.dart';
+import 'package:gbserp/features/sales_order/presentation/pages/sales_order_form_page.dart';
+import 'package:gbserp/features/sales_order/presentation/widgets/order_documents_card.dart';
 import 'package:gbserp/features/sales_order/presentation/widgets/order_log_sheet.dart';
 import 'package:gbserp/features/sales_order/presentation/widgets/sales_order_widgets.dart';
 import 'package:gbserp/l10n/app_localizations.dart';
-import 'package:intl/intl.dart';
 
 /// One sales order, as the web's order page laid out for a phone: the gradient header with its
 /// status and total amount due; the status bar (Draft › Sales Approval › Approved) with its
@@ -132,7 +133,9 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
     DocumentReportsSheet.show(
       context: context,
       documentName: order.number,
-      reports: [DocumentReportEntity(type: 'sale-order', name: l.salesDetailTitle, filename: '${order.number}.pdf')],
+      reports: [
+        DocumentReportEntity(type: 'sale-order', name: l.salesDetailTitle, filename: '${order.number}.pdf'),
+      ],
       download: (_) => _cubit.downloadPdf(),
     );
   }
@@ -149,6 +152,86 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
   /// change and save — offline too.
   void _orderAgain(SalesOrderDetail detail) =>
       Navigator.of(context).pushNamed(AppRoutes.salesOrderForm, arguments: detail);
+
+  /// The web's Discount wizard: a % on every line, a % on the whole order, or an amount.
+  Future<void> _orderDiscount() async {
+    final l = AppLocalizations.of(context)!;
+    var kind = OrderDiscountKind.linePercent;
+    final value = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => StatefulBuilder(
+        builder: (dialog, setDialog) => AlertDialog(
+          title: Text(l.salesDiscountButton),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: UISpace.space2,
+                runSpacing: UISpace.space2,
+                children: [
+                  for (final (k, label) in [
+                    (OrderDiscountKind.linePercent, l.salesDiscountLines),
+                    (OrderDiscountKind.orderPercent, l.salesDiscountOrder),
+                    (OrderDiscountKind.amount, l.salesDiscountAmount),
+                  ])
+                    ChoiceChip(label: Text(label), selected: kind == k, onSelected: (_) => setDialog(() => kind = k)),
+                ],
+              ),
+              const SizedBox(height: UISpace.space3),
+              SmartTextField(
+                controller: value,
+                label: kind == OrderDiscountKind.amount ? l.salesDiscountAmount : '%',
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(dialog).pop(false), child: Text(l.cancel)),
+            TextButton(onPressed: () => Navigator.of(dialog).pop(true), child: Text(l.salesApply)),
+          ],
+        ),
+      ),
+    );
+    final amount = double.tryParse(value.text.replaceAll(',', '').trim()) ?? 0;
+    value.dispose();
+    if (!(ok ?? false) || amount <= 0 || !mounted) return;
+    await _after(await _cubit.discount(kind, amount), l.salesDiscountApplied);
+  }
+
+  /// The web's Final Disc. wizard on one line.
+  Future<void> _finalDiscount(SalesOrderLine line) async {
+    final l = AppLocalizations.of(context)!;
+    final value = TextEditingController(text: line.finalDisc > 0 ? qtyText(line.finalDisc) : '');
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(l.salesFinalDisc),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            BodySmall(line.productName, color: AppColors.fgMuted),
+            const SizedBox(height: UISpace.space3),
+            SmartTextField(
+              controller: value,
+              label: l.salesFinalDisc,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialog).pop(false), child: Text(l.cancel)),
+          TextButton(onPressed: () => Navigator.of(dialog).pop(true), child: Text(l.salesApply)),
+        ],
+      ),
+    );
+    final amount = double.tryParse(value.text.replaceAll(',', '').trim()) ?? 0;
+    value.dispose();
+    if (!(ok ?? false) || !mounted || line.id == null) return;
+    await _after(await _cubit.finalDiscount(line.id!, amount), l.salesDiscountApplied);
+  }
 
   /// A draft opened in the form, as on the web; back here it is read again.
   Future<void> _edit(SalesOrderDetail detail) async {
@@ -250,16 +333,11 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
             if (detail.vatAmount > 0) DetailHeroFigure(label: l.salesVat, value: money(detail.vatAmount, currency)),
           ],
         ),
-        party: DetailHeroPartyCard(
-          icon: AssetIcons.store,
-          name: customer.name,
-          subtitle: '${customer.code} · ${customer.customerType}',
-        ),
+        party: DetailHeroPartyCard(icon: AssetIcons.store, name: customer.name, subtitle: '${customer.code} · ${customer.customerType}'),
       ),
       cards: [
         _StatusCard(key: const ValueKey('status'), detail: detail),
-        if (detail.causes.isNotEmpty)
-          AcceptanceBanner(key: const ValueKey('causes'), causes: detail.causes, currency: currency),
+        if (detail.causes.isNotEmpty) AcceptanceBanner(key: const ValueKey('causes'), causes: detail.causes, currency: currency),
         DashboardSectionCard(
           key: const ValueKey('lines'),
           title: l.salesOrderLines,
@@ -268,6 +346,17 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
           elevated: true,
           children: [
             DetailUnitChips.totals([for (final line in detail.lines) (line.qty, line.uom)]),
+            // The web's Discount button (whole order), while the order can still change.
+            if (order.status == SalesOrderStatus.draft && order.id > 0)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: SmartButton.ghost(
+                  label: l.salesDiscountButton,
+                  icon: Icons.percent_rounded,
+                  size: SmartButtonSize.sm,
+                  onPressed: busy ? null : () => _orderDiscount(),
+                ),
+              ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -278,6 +367,10 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
                     isFirst: i == 0,
                     isLast: i == detail.lines.length - 1,
                     currency: currency,
+                    // The web's Final Disc. wizard, on a draft's own lines.
+                    onFinalDiscount: order.status == SalesOrderStatus.draft && line.id != null && !line.isFree && !busy
+                        ? () => _finalDiscount(line)
+                        : null,
                   ),
               ],
             ),
@@ -305,29 +398,24 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
           title: l.salesTotals,
           rows: [
             if (discount > 0)
-              DetailSummaryRow(
-                label: l.salesDiscount,
-                value: '− ${money(discount, currency)}',
-                valueColor: AppColors.success700,
-              ),
+              DetailSummaryRow(label: l.salesDiscount, value: '− ${money(discount, currency)}', valueColor: AppColors.success700),
             DetailSummaryRow(label: l.salesTaxable, value: money(detail.taxable, currency)),
             if (detail.vatAmount > 0)
-              DetailSummaryRow(
-                label: l.salesVatAmount(qtyText(SalesOrderMath.vatRate)),
-                value: money(detail.vatAmount, currency),
-              ),
+              DetailSummaryRow(label: l.salesVatAmount(qtyText(SalesOrderMath.vatRate)), value: money(detail.vatAmount, currency)),
             if (detail.commission > 0)
-              DetailSummaryRow(
-                label: l.salesCommission,
-                note: l.salesCommissionNote,
-                value: money(detail.commission, currency),
-              ),
+              DetailSummaryRow(label: l.salesCommission, note: l.salesCommissionNote, value: money(detail.commission, currency)),
           ],
           totalLabel: l.salesTotalDue,
           total: money(detail.total, currency),
         ),
-        if (header.note.isNotEmpty)
-          DetailNoteCard(key: const ValueKey('note'), title: l.salesNoteTitle, note: header.note),
+        if (header.note.isNotEmpty) DetailNoteCard(key: const ValueKey('note'), title: l.salesNoteTitle, note: header.note),
+        // The files uploaded with the order (app or web): pictures as thumbnails, others to open.
+        if (order.id > 0)
+          OrderDocumentsCard(
+            key: ValueKey('documents-${order.id}-${detail.documentCount}'),
+            load: () => _repository.orderDocuments(order.id),
+            file: _repository.documentFile,
+          ),
         // The web's chatter: messages, notes and tracked changes, opened on demand.
         if (order.id > 0)
           DashboardSectionCard(
@@ -342,8 +430,7 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
                   label: l.salesLogOpen,
                   icon: Icons.forum_outlined,
                   size: SmartButtonSize.sm,
-                  onPressed: () =>
-                      OrderLogSheet.show(context, number: order.number, load: () => _repository.orderLog(order.id)),
+                  onPressed: () => OrderLogSheet.show(context, number: order.number, load: () => _repository.orderLog(order.id)),
                 ),
               ),
             ],
@@ -353,6 +440,8 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
           rows: [
             ...salesHeaderRows(l, header, orderDate: order.date, number: order.number),
             if (detail.piReference.isNotEmpty) (l.salesPiReference, detail.piReference),
+            if (detail.lcReference.isNotEmpty) (l.salesLcReference, detail.lcReference),
+            if (detail.daStatus.isNotEmpty) (l.salesDaStatus, detail.daStatus),
             if (order.approvedAt case final approved?)
               (l.salesApprovalDate, DateFormat('MMM d, yyyy, h:mm a', l.localeName).format(approved)),
             (l.salesDaStatus, deliveryAuth?.$1 ?? '—'),
@@ -362,15 +451,13 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
               if (detail.deliveryStatus.isNotEmpty) (l.salesDeliveryStatus, detail.deliveryStatus),
               if (detail.deliveryCount > 0) (l.salesDeliveries, '${detail.deliveryCount}'),
               if (detail.amountInvoiced case final billed?) (l.salesAmountInvoiced, money(billed, currency)),
-              if (detail.amountToInvoice case final left? when left > 0)
-                (l.salesAmountToInvoice, money(left, currency)),
+              if (detail.amountToInvoice case final left? when left > 0) (l.salesAmountToInvoice, money(left, currency)),
               // Money in: from the posted invoices.
               if (detail.amountPaid != null) (l.salesPaymentStatus, _paymentLabel(l, detail)),
               if (detail.amountPaid case final paid? when paid > 0) (l.salesAmountPaid, money(paid, currency)),
               if (detail.amountDue case final due? when due > 0) (l.salesAmountDue, money(due, currency)),
             ],
             (l.salesQuotationDate, DateFormat('MMM d, yyyy, h:mm a', l.localeName).format(detail.quotationDate)),
-            (l.salesDocuments, '${detail.documentCount}'),
             (l.salesInvoices, '${detail.invoiceCount}'),
           ],
         ),
@@ -512,11 +599,7 @@ class _StatusCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                salesStatusIcon(event.status),
-                size: UISpace.iconS,
-                color: salesStatusLabel(l, event.status).$2.strong,
-              ),
+              Icon(salesStatusIcon(event.status), size: UISpace.iconS, color: salesStatusLabel(l, event.status).$2.strong),
               const SizedBox(width: UISpace.space2),
               Expanded(
                 child: Column(
@@ -548,12 +631,16 @@ class _LineTile extends StatelessWidget {
 
   final String currency;
 
+  /// Opens the Final Disc. wizard for this line; null when it can't change.
+  final VoidCallback? onFinalDiscount;
+
   const _LineTile({
     required this.line,
     required this.showProgress,
     required this.isFirst,
     required this.isLast,
     this.currency = 'BDT',
+    this.onFinalDiscount,
   });
 
   @override
@@ -569,12 +656,7 @@ class _LineTile extends StatelessWidget {
         quantity: '${qtyText(line.qty)} ${line.uom}',
         rate: '× ${money(line.unitPrice, currency)}',
         total: money(line.subtotal, currency),
-        footer: discount > 0
-            ? Align(
-                alignment: Alignment.centerLeft,
-                child: DetailDiscountBadge(text: money(discount, currency)),
-              )
-            : null,
+        footer: discount > 0 ? Align(alignment: Alignment.centerLeft, child: DetailDiscountBadge(text: money(discount, currency))) : null,
       ),
       footer: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -583,39 +665,44 @@ class _LineTile extends StatelessWidget {
             spacing: UISpace.space1Half,
             runSpacing: UISpace.space1Half,
             children: [
-              // A trade offer's free product: marked, with what it was given for.
+              // A trade offer's free product / discount: marked, with what it was given for.
               if (line.isFree) DashboardTag.tone(text: l.salesFreeLine, tone: DashboardTone.success),
+              if (line.isOfferDiscount) DashboardTag.tone(text: l.salesOfferDiscountLine, tone: DashboardTone.success),
+              // Odoo's own checks (red on the web).
+              if (line.priceNotApproved) DashboardTag.tone(text: l.salesPriceNotApprovedShort, tone: DashboardTone.danger),
+              if (line.commissionOutOfRange) DashboardTag.tone(text: l.salesCommissionOutOfRangeShort, tone: DashboardTone.danger),
+              // Delivery: authorised, blocked, scheduled.
+              if (line.daQty > 0) DashboardTag.tone(text: l.salesDaQty(qtyText(line.daQty)), tone: DashboardTone.info),
+              if (line.blockedQty > 0) DashboardTag.tone(text: l.salesBlockedQty(qtyText(line.blockedQty)), tone: DashboardTone.warning),
+              if (line.pendingScheduleQty case final p? when p > 0)
+                DashboardTag.tone(text: l.salesPendingSchedule(qtyText(p)), tone: DashboardTone.warning),
               if (line.packing.isNotEmpty) DashboardTag.tone(text: line.packing, tone: DashboardTone.brand),
               if (line.priceNeedsAcceptance)
                 DashboardTag.tone(
-                  text: line.listPrice == null
-                      ? l.salesNoListPrice
-                      : l.salesBelowList(money(line.listPrice!, currency)),
+                  text: line.listPrice == null ? l.salesNoListPrice : l.salesBelowList(money(line.listPrice!, currency)),
                   tone: DashboardTone.danger,
                 ),
             ],
           ),
+          if (onFinalDiscount != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: SmartButton.ghost(
+                label: line.finalDisc > 0 ? '${l.salesFinalDisc}: ${money(line.finalDisc, currency)}' : l.salesFinalDisc,
+                icon: Icons.edit_outlined,
+                size: SmartButtonSize.sm,
+                onPressed: onFinalDiscount,
+              ),
+            ),
           if (line.offerNote.isNotEmpty) ...[
             const SizedBox(height: UISpace.space1),
             Caption(line.offerNote, color: AppColors.success700),
           ],
           if (showProgress) ...[
             const SizedBox(height: UISpace.space2),
-            _Progress(
-              label: l.salesDelivered,
-              done: line.delivered,
-              of: line.qty,
-              uom: line.uom,
-              color: AppColors.success,
-            ),
+            _Progress(label: l.salesDelivered, done: line.delivered, of: line.qty, uom: line.uom, color: AppColors.success),
             const SizedBox(height: UISpace.space1Half),
-            _Progress(
-              label: l.salesInvoiced,
-              done: line.invoiced,
-              of: line.qty,
-              uom: line.uom,
-              color: AppColors.primary,
-            ),
+            _Progress(label: l.salesInvoiced, done: line.invoiced, of: line.qty, uom: line.uom, color: AppColors.primary),
           ],
         ],
       ),

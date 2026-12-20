@@ -121,8 +121,23 @@ abstract class SalesOrderRepository {
   /// web works them out, and the warning it would show. Null offline or without an answer.
   Future<LineChange?> lineChange({required OrderHeader header, required OrderLineDraft line, required LineField changed});
 
+  /// The web's Discount button on order [id]: a % on every line, a % on the order, or an amount.
+  Future<Either<Failure, SalesOrderDetail>> applyOrderDiscount(int id, OrderDiscountKind kind, double value);
+
+  /// The web's Final Disc. wizard on one line of order [orderId].
+  Future<Either<Failure, SalesOrderDetail>> setFinalDiscount({required int orderId, required int lineId, required double amount});
+
+  /// The customer's confirmed proforma invoices (PI), for an L/C, TT or contract order.
+  Future<Either<Failure, List<OrderOption>>> proformaInvoices(Customer customer);
+
   /// Order [id]'s log as the web's chatter shows it, newest first.
   Future<Either<Failure, List<OrderMessage>>> orderLog(int id);
+
+  /// The files on order [id] in Odoo (documents and pictures uploaded with it).
+  Future<Either<Failure, List<OrderDocument>>> orderDocuments(int id);
+
+  /// Downloads [document] to the phone (once) and gives its path, to show or open.
+  Future<Either<Failure, String>> documentFile(OrderDocument document);
 
   /// The sales programs (trade offers) running for [customer] today; or exactly [ids].
   Future<Either<Failure, List<SalesProgram>>> programsFor({required Customer customer, List<int> ids = const []});

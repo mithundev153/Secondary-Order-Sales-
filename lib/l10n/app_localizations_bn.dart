@@ -2057,4 +2057,65 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get salesLogNote => 'নোট';
+
+  @override
+  String get salesNoPi =>
+      'এই কাস্টমারের কোনো কনফার্মড প্রফর্মা ইনভয়েস (PI) নেই। L/C, TT বা কন্ট্রাক্ট অর্ডারে PI লাগে: ওয়েবে করে নিন।';
+
+  @override
+  String get salesPriceNotApproved => 'Odoo: এই ইউনিট প্রাইস অনুমোদিত দাম নয়; অর্ডারে অনুমোদন লাগবে।';
+
+  @override
+  String get salesCommissionOutOfRange => 'Odoo: কমিশন অনুমোদিত সীমার (+/-) বাইরে।';
+
+  @override
+  String get salesPriceNotApprovedShort => 'দাম অনুমোদিত নয়';
+
+  @override
+  String get salesCommissionOutOfRangeShort => 'কমিশন সীমার বাইরে';
+
+  @override
+  String get salesOfferDiscountLine => 'অফার ডিসকাউন্ট';
+
+  @override
+  String salesDaQty(String qty) {
+    return 'DA $qty';
+  }
+
+  @override
+  String salesBlockedQty(String qty) {
+    return 'ব্লকড $qty';
+  }
+
+  @override
+  String salesPendingSchedule(String qty) {
+    return 'শিডিউল বাকি $qty';
+  }
+
+  @override
+  String get salesLcReference => 'LC';
+
+  @override
+  String get salesDiscountButton => 'ডিসকাউন্ট';
+
+  @override
+  String get salesDiscountLines => 'প্রতি লাইনে %';
+
+  @override
+  String get salesDiscountOrder => 'পুরো অর্ডারে %';
+
+  @override
+  String get salesDiscountAmount => 'নির্দিষ্ট টাকা';
+
+  @override
+  String get salesApply => 'প্রয়োগ';
+
+  @override
+  String get salesDiscountApplied => 'ডিসকাউন্ট দেওয়া হয়েছে';
+
+  @override
+  String get salesDocumentsNone => 'এই অর্ডারে এখনো কোনো ফাইল নেই।';
+
+  @override
+  String get salesDocumentsHint => 'ফাইল খুলতে ট্যাপ করুন। ছবি পুরো স্ক্রিনে খুলবে।';
 }

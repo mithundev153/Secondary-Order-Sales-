@@ -48,6 +48,9 @@ class SalesOrderFormState extends Equatable {
   /// type and payment term, by product id.
   final Map<int, ApprovedPrice> approved;
 
+  /// The customer's confirmed proforma invoices, for an L/C, TT or contract order's PI.
+  final List<OrderOption> pis;
+
   /// The sales programs (trade offers) running for the customer, and those Odoo applies to this
   /// order now.
   final List<SalesProgram> programs;
@@ -73,6 +76,7 @@ class SalesOrderFormState extends Equatable {
     this.approved = const {},
     this.programs = const [],
     this.appliedPrograms = const [],
+    this.pis = const [],
   });
 
   static String _norm(String s) => s.toLowerCase().replaceAll(RegExp(r'[^a-z]'), '');
@@ -150,6 +154,8 @@ class SalesOrderFormState extends Equatable {
     if (!lines.any((line) => line.qty > 0)) SalesOrderFormMissing.lines,
 
     if (lines.any((line) => line.qty > 0 && line.unitPrice <= 0)) SalesOrderFormMissing.price,
+    // As the web: an L/C, TT or contract order needs its proforma invoice.
+    if (header.needsPi && header.pi == null) SalesOrderFormMissing.pi,
   ];
 
   SalesOrderFormState copyWith({
@@ -172,6 +178,7 @@ class SalesOrderFormState extends Equatable {
     Map<int, ApprovedPrice>? approved,
     List<SalesProgram>? programs,
     List<int>? appliedPrograms,
+    List<OrderOption>? pis,
   }) => SalesOrderFormState(
     header: header ?? this.header,
     options: options ?? this.options,
@@ -192,6 +199,7 @@ class SalesOrderFormState extends Equatable {
     approved: approved ?? this.approved,
     programs: programs ?? this.programs,
     appliedPrograms: appliedPrograms ?? this.appliedPrograms,
+    pis: pis ?? this.pis,
   );
 
   @override
@@ -215,11 +223,12 @@ class SalesOrderFormState extends Equatable {
       approved,
       programs,
       appliedPrograms,
+      pis,
   ];
 }
 
 /// A field the order cannot be saved without.
-enum SalesOrderFormMissing { customer, salesChannel, type, pricelist, vat, bond, lines, price, documents }
+enum SalesOrderFormMissing { customer, salesChannel, type, pricelist, vat, bond, lines, price, documents, pi }
 
 /// A new sales order, the way the web's "New" opens it: the form first, the customer picked on it
 /// ([setCustomer], which fills in what the customer decides), the lines, and saving it as a draft
@@ -499,6 +508,8 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
         before.type?.id != after.type?.id) {
       unawaited(_loadApproved());
     }
+    // An L/C, TT or contract type: the customer's PIs to pick from.
+    if (before.type?.id != after.type?.id && after.needsPi) unawaited(_loadPis());
     _sync([
       if (before.type?.id != after.type?.id) 'type_id',
       if (before.paymentTerm?.id != after.paymentTerm?.id) 'payment_term_id',
@@ -580,6 +591,16 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
     _sync(['partner_id']);
     unawaited(_loadPrograms(customer));
     unawaited(_loadApproved());
+    emit(state.copyWith(pis: const []));
+    if (state.header.needsPi) unawaited(_loadPis());
+  }
+
+  Future<void> _loadPis() async {
+    final customer = state.header.customer;
+    if (customer.isNone) return;
+    final result = await _repository.proformaInvoices(customer);
+    if (isClosed || state.header.customer.id != customer.id) return;
+    result.fold((_) {}, (pis) => emit(state.copyWith(pis: pis)));
   }
 
   int _approvedRun = 0;

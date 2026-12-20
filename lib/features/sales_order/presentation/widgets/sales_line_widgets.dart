@@ -522,6 +522,10 @@ class _LineEditorSheetState extends State<LineEditorSheet> {
   Timer? _lineDelay;
   int _lineRun = 0;
 
+  /// Odoo's checks on the line after the last change (red on the web).
+  bool _commissionOutOfRange = false;
+  bool _priceNotApproved = false;
+
   LineField? _fieldOf(TextEditingController c) => switch (c) {
     _ when identical(c, _price) => LineField.price,
     _ when identical(c, _commissionPercent) => LineField.commissionPercent,
@@ -549,6 +553,8 @@ class _LineEditorSheetState extends State<LineEditorSheet> {
       return;
     }
     setState(() {
+      _commissionOutOfRange = r.commissionOutOfRange;
+      _priceNotApproved = r.priceNotApproved;
       void put(TextEditingController t, double? v) {
         if (v == null) return;
         // The field being typed in stays, unless Odoo refused it (a warning).
@@ -679,12 +685,20 @@ class _LineEditorSheetState extends State<LineEditorSheet> {
   /// One number box. Every box has the same end mark (unit, ৳, %) in the same slot with the same
   /// size limits, so boxes side by side are the same height whatever they show. ([prefix] is
   /// shown in that slot too.)
-  Widget _field(String label, TextEditingController controller, {String? prefix, String? suffix, bool mandatory = false}) {
+  Widget _field(
+    String label,
+    TextEditingController controller, {
+    String? prefix,
+    String? suffix,
+    bool mandatory = false,
+    bool readOnly = false,
+  }) {
     final mark = suffix ?? prefix?.trim();
     return CompactTextFieldWidget(
       controller: controller,
       labelText: label,
       isRequired: mandatory,
+      readOnly: readOnly,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       inputFormatters: _number,
       textInputAction: TextInputAction.next,
@@ -755,6 +769,15 @@ class _LineEditorSheetState extends State<LineEditorSheet> {
                         : l.salesListPriceNote(money(listPrice, widget.currency)),
                     iconColor: needsAcceptance ? AppColors.danger : AppColors.success700,
                   ),
+                  // Odoo's own checks, as the web marks them red.
+                  if (_priceNotApproved) ...[
+                    const SizedBox(height: UISpace.space2),
+                    DetailFooterNote(icon: AssetIcons.triangleAlert, text: l.salesPriceNotApproved, iconColor: AppColors.danger),
+                  ],
+                  if (_commissionOutOfRange) ...[
+                    const SizedBox(height: UISpace.space2),
+                    DetailFooterNote(icon: AssetIcons.triangleAlert, text: l.salesCommissionOutOfRange, iconColor: AppColors.danger),
+                  ],
                   // Trade offer: the rule, and what this quantity earns (Odoo adds the free line on
                   // saving).
                   for (final offer in widget.offers.take(2)) ...[
@@ -821,7 +844,8 @@ class _LineEditorSheetState extends State<LineEditorSheet> {
                     children: [
                       Expanded(child: _field(l.salesDiscAmount, _disc, prefix: '৳ ')),
                       const SizedBox(width: UISpace.space3),
-                      Expanded(child: _field(l.salesFinalDisc, _finalDisc, prefix: '৳ ')),
+                      // Readonly as on the web: Odoo works it out from commission and discount.
+                      Expanded(child: _field(l.salesFinalDisc, _finalDisc, prefix: '৳ ', readOnly: true)),
                     ],
                   ),
                   const SizedBox(height: UISpace.space4),

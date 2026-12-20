@@ -67,6 +67,14 @@ class SalesOrderDetailCubit extends Cubit<SalesOrderDetailState> {
     if (!isClosed) emit(SalesOrderDetailState(canApprove: _approver, detail: detail));
   }
 
+  /// The web's Discount button: returns why it failed, or null when applied.
+  Future<Failure?> discount(OrderDiscountKind kind, double value) =>
+      _act((id) => _repository.applyOrderDiscount(id, kind, value));
+
+  /// The web's Final Disc. wizard on one line.
+  Future<Failure?> finalDiscount(int lineId, double amount) =>
+      _act((id) => _repository.setFinalDiscount(orderId: id, lineId: lineId, amount: amount));
+
   /// Returns why it failed, or null when the order is approved (moved on to its next step).
   Future<Failure?> approve() => _act((id) => _repository.approveOrder(id));
 

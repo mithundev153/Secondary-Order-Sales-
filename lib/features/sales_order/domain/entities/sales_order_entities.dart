@@ -51,6 +51,34 @@ class OrderAttachment extends Equatable {
   List<Object?> get props => [path, name, size];
 }
 
+/// A file already on the order in Odoo (`ir.attachment`): what was uploaded with it, from the app
+/// or the web.
+class OrderDocument extends Equatable {
+  final int id;
+  final String name;
+  final String mimetype;
+  final int size;
+  final DateTime? at;
+  final String author;
+
+  const OrderDocument({
+    required this.id,
+    required this.name,
+    this.mimetype = '',
+    this.size = 0,
+    this.at,
+    this.author = '',
+  });
+
+  bool get isImage =>
+      mimetype.startsWith('image/') || RegExp(r'\.(jpe?g|png|webp|gif|heic)$', caseSensitive: false).hasMatch(name);
+
+  bool get isPdf => mimetype == 'application/pdf' || name.toLowerCase().endsWith('.pdf');
+
+  @override
+  List<Object?> get props => [id, name, mimetype, size, at, author];
+}
+
 /// The order's type, e.g. "Cash(BDT-Local)". A credit type is checked against the customer's
 /// credit limit.
 class OrderType extends Equatable {
@@ -300,6 +328,9 @@ class OrderHeader extends Equatable {
   final DateTime? poDate;
   final String note;
 
+  /// The proforma invoice (PI) an L/C, TT or contract order is for; required on those.
+  final OrderOption? pi;
+
   const OrderHeader({
     required this.customer,
     this.salesChannel,
@@ -318,7 +349,11 @@ class OrderHeader extends Equatable {
     this.poReference = '',
     this.poDate,
     this.note = '',
+    this.pi,
   });
+
+  /// L/C, TT or contract sales (by the type's name): a PI is required, as on the web.
+  bool get needsPi => RegExp(r'l/c|\blc\b|\btt\b|contract', caseSensitive: false).hasMatch(type?.name ?? '');
 
   OrderHeader copyWith({
     Customer? customer,
@@ -339,6 +374,7 @@ class OrderHeader extends Equatable {
     DateTime? Function()? poDate,
     String? note,
     bool clearSalesChannel = false,
+    OrderOption? Function()? pi,
   }) => OrderHeader(
     customer: customer ?? this.customer,
     salesChannel: clearSalesChannel ? null : salesChannel ?? this.salesChannel,
@@ -357,10 +393,12 @@ class OrderHeader extends Equatable {
     poReference: poReference ?? this.poReference,
     poDate: poDate != null ? poDate() : this.poDate,
     note: note ?? this.note,
+    pi: pi != null ? pi() : this.pi,
   );
 
   @override
   List<Object?> get props => [
+    pi,
     customer,
     salesChannel,
     type,
@@ -569,8 +607,33 @@ class SalesOrderLine extends Equatable {
   /// What Odoo wrote on the free line: "Free Product applied for …".
   final String offerNote;
 
+  /// The line's Odoo id (for its Final Discount wizard); null for a line still on the phone.
+  final int? id;
+
+  /// A discount line a sales program added (Odoo: discount_product).
+  final bool isOfferDiscount;
+
+  /// Delivery: authorised (DA qty), blocked, still to schedule / scheduled.
+  final double daQty;
+  final double blockedQty;
+  final double? scheduledQty;
+  final double? pendingScheduleQty;
+
+  /// Odoo's own checks on the line (shown red on the web): commission outside its tolerance,
+  /// price not the approved one.
+  final bool commissionOutOfRange;
+  final bool priceNotApproved;
+
   const SalesOrderLine({
     this.productId,
+    this.id,
+    this.isOfferDiscount = false,
+    this.daQty = 0,
+    this.blockedQty = 0,
+    this.scheduledQty,
+    this.pendingScheduleQty,
+    this.commissionOutOfRange = false,
+    this.priceNotApproved = false,
     required this.productCode,
     required this.productName,
     this.description = '',
@@ -594,7 +657,7 @@ class SalesOrderLine extends Equatable {
 
   /// The asked price is not the pricelist's (no price, or below it): shown in red. A free line is
   /// meant to cost nothing.
-  bool get priceNeedsAcceptance => !isFree && (listPrice == null || unitPrice < listPrice!);
+  bool get priceNeedsAcceptance => !isFree && !isOfferDiscount && (listPrice == null || unitPrice < listPrice!);
 
   @override
   List<Object?> get props => [productCode, qty, delivered, invoiced, unitPrice, listPrice, discAmount, finalDisc, isFree];
@@ -649,6 +712,15 @@ class SalesOrderDetail extends Equatable {
   /// The sales programs (trade offers) whose rewards the order's lines got.
   final List<String> appliedPrograms;
 
+  /// Delivery Authorization status in the server's words ("Approved"); '' when none.
+  final String daStatus;
+
+  /// The L/C of an L/C order ("LC Ref. No."); '' when none.
+  final String lcReference;
+
+  /// The order's Sales Type (cash / credit_sales / lc_sales / tt_sales / contract_sales).
+  final String salesType;
+
   const SalesOrderDetail({
     required this.order,
     required this.header,
@@ -670,6 +742,9 @@ class SalesOrderDetail extends Equatable {
     this.amountPaid,
     this.amountDue,
     this.appliedPrograms = const [],
+    this.daStatus = '',
+    this.lcReference = '',
+    this.salesType = '',
   });
 
   SalesOrderEvent? eventOf(SalesOrderStatus status) {
@@ -1002,12 +1077,23 @@ class LineChange extends Equatable {
   final String? warningTitle;
   final String? warningMessage;
 
-  const LineChange({required this.values, this.warningTitle, this.warningMessage});
+  /// Odoo's checks on the line (red on the web): commission outside its tolerance (+/-), unit
+  /// price not the approved one.
+  final bool commissionOutOfRange;
+  final bool priceNotApproved;
+
+  const LineChange({
+    required this.values,
+    this.warningTitle,
+    this.warningMessage,
+    this.commissionOutOfRange = false,
+    this.priceNotApproved = false,
+  });
 
   bool get hasWarning => (warningMessage ?? '').trim().isNotEmpty;
 
   @override
-  List<Object?> get props => [values, warningTitle, warningMessage];
+  List<Object?> get props => [values, warningTitle, warningMessage, commissionOutOfRange, priceNotApproved];
 }
 
 /// A line field the rep can change, as the line editor names it.
@@ -1030,3 +1116,7 @@ class OrderMessage extends Equatable {
   @override
   List<Object?> get props => [at, author, body, changes, isNote];
 }
+
+/// How the order-level Discount wizard (`sale.order.discount`) applies: a % on every line, a %
+/// on the whole order (as a discount line), or a fixed amount.
+enum OrderDiscountKind { linePercent, orderPercent, amount }

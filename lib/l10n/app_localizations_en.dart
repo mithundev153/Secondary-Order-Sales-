@@ -2059,4 +2059,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get salesLogNote => 'Note';
+
+  @override
+  String get salesNoPi =>
+      'This customer has no confirmed proforma invoice (PI). An L/C, TT or contract order needs one: ask for it on the web.';
+
+  @override
+  String get salesPriceNotApproved => 'Odoo: this unit price is not the approved one; the order will need acceptance.';
+
+  @override
+  String get salesCommissionOutOfRange => 'Odoo: the commission is outside its allowed range (+/-).';
+
+  @override
+  String get salesPriceNotApprovedShort => 'Price not approved';
+
+  @override
+  String get salesCommissionOutOfRangeShort => 'Commission out of range';
+
+  @override
+  String get salesOfferDiscountLine => 'Offer discount';
+
+  @override
+  String salesDaQty(String qty) {
+    return 'DA $qty';
+  }
+
+  @override
+  String salesBlockedQty(String qty) {
+    return 'Blocked $qty';
+  }
+
+  @override
+  String salesPendingSchedule(String qty) {
+    return 'To schedule $qty';
+  }
+
+  @override
+  String get salesLcReference => 'LC';
+
+  @override
+  String get salesDiscountButton => 'Discount';
+
+  @override
+  String get salesDiscountLines => '% on every line';
+
+  @override
+  String get salesDiscountOrder => '% on the order';
+
+  @override
+  String get salesDiscountAmount => 'Fixed amount';
+
+  @override
+  String get salesApply => 'Apply';
+
+  @override
+  String get salesDiscountApplied => 'Discount applied';
+
+  @override
+  String get salesDocumentsNone => 'No files on this order yet.';
+
+  @override
+  String get salesDocumentsHint => 'Tap a file to open it. Pictures open full screen.';
 }

@@ -1043,6 +1043,27 @@
   "salesLogHint": "Messages, notes and changes on this order, as on the web.",
   "salesLogOpen": "Open log",
   "salesLogEmpty": "Nothing in the log yet",
-  "salesLogNote": "Note"
+  "salesLogNote": "Note",
+  "salesNoPi": "This customer has no confirmed proforma invoice (PI). An L/C, TT or contract order needs one: ask for it on the web.",
+  "salesPriceNotApproved": "Odoo: this unit price is not the approved one; the order will need acceptance.",
+  "salesCommissionOutOfRange": "Odoo: the commission is outside its allowed range (+/-).",
+  "salesPriceNotApprovedShort": "Price not approved",
+  "salesCommissionOutOfRangeShort": "Commission out of range",
+  "salesOfferDiscountLine": "Offer discount",
+  "salesDaQty": "DA {qty}",
+  "@salesDaQty": {"placeholders": {"qty": {"type": "String"}}},
+  "salesBlockedQty": "Blocked {qty}",
+  "@salesBlockedQty": {"placeholders": {"qty": {"type": "String"}}},
+  "salesPendingSchedule": "To schedule {qty}",
+  "@salesPendingSchedule": {"placeholders": {"qty": {"type": "String"}}},
+  "salesLcReference": "LC",
+  "salesDiscountButton": "Discount",
+  "salesDiscountLines": "% on every line",
+  "salesDiscountOrder": "% on the order",
+  "salesDiscountAmount": "Fixed amount",
+  "salesApply": "Apply",
+  "salesDiscountApplied": "Discount applied",
+  "salesDocumentsNone": "No files on this order yet.",
+  "salesDocumentsHint": "Tap a file to open it. Pictures open full screen."
 
 }
