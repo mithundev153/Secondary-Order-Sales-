@@ -1,13 +1,13 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:gbserp/core/presentation/smart/smart.dart';
 import 'package:gbserp/core/theme/app_colors.dart';
 import 'package:gbserp/core/utils/ui_spacing.dart';
 import 'package:gbserp/features/sales_order/domain/entities/sales_order_entities.dart';
 import 'package:gbserp/features/sales_order/presentation/widgets/sales_order_widgets.dart';
 import 'package:gbserp/l10n/app_localizations.dart';
-import 'package:intl/intl.dart';
 
 /// Money in a few characters for a small tile: ৳950, ৳12.5k, ৳3.2L.
 String compactMoney(double amount) {
@@ -46,9 +46,7 @@ class SalesDashboardStats {
     for (var i = 6; i >= 0; i--) {
       final start = today.subtract(Duration(days: i));
       final end = start.add(const Duration(days: 1));
-      final total = live
-          .where((o) => !o.date.isBefore(start) && o.date.isBefore(end))
-          .fold(0.0, (sum, o) => sum + o.total);
+      final total = live.where((o) => !o.date.isBefore(start) && o.date.isBefore(end)).fold(0.0, (sum, o) => sum + o.total);
       week.add((start, total));
     }
 
@@ -69,9 +67,7 @@ class SalesDashboardStats {
     for (var i = 5; i >= 0; i--) {
       final start = DateTime(_now.year, _now.month - i);
       final end = DateTime(_now.year, _now.month - i + 1);
-      final total = live
-          .where((o) => !o.date.isBefore(start) && o.date.isBefore(end))
-          .fold(0.0, (sum, o) => sum + o.total);
+      final total = live.where((o) => !o.date.isBefore(start) && o.date.isBefore(end)).fold(0.0, (sum, o) => sum + o.total);
       months.add((start, total));
     }
   }
@@ -168,14 +164,13 @@ class SalesMonthHero extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Expanded(child: Label(l.salesDashMonthValue(month), color: Colors.white70)),
+                      Expanded(
+                        child: Label(l.salesDashMonthValue(month), color: Colors.white70),
+                      ),
                       if (change != null)
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: UISpace.space2, vertical: UISpace.space0),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.18),
-                            borderRadius: UIRadius.pill,
-                          ),
+                          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: UIRadius.pill),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -185,10 +180,7 @@ class SalesMonthHero extends StatelessWidget {
                                 color: Colors.white,
                               ),
                               const SizedBox(width: UISpace.space1),
-                              CaptionBold(
-                                '${change >= 0 ? '+' : ''}${change.toStringAsFixed(1)}%',
-                                color: Colors.white,
-                              ),
+                              CaptionBold('${change >= 0 ? '+' : ''}${change.toStringAsFixed(1)}%', color: Colors.white),
                             ],
                           ),
                         ),
@@ -201,7 +193,13 @@ class SalesMonthHero extends StatelessWidget {
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
-                      child: HeadlineLarge(money(stats.monthTotal), color: Colors.white),
+                      // Counts up from 0 on landing, then glides to each new total.
+                      child: DashboardCountUp(
+                        value: stats.monthTotal,
+                        delay: const Duration(milliseconds: 150),
+                        format: money,
+                        builder: (text) => HeadlineLarge(text, color: Colors.white),
+                      ),
                     ),
                   ),
                   const SizedBox(height: UISpace.space4),
@@ -285,10 +283,7 @@ class SalesWeekCard extends StatelessWidget {
                                   child: Container(
                                     decoration: BoxDecoration(
                                       color: i == days.length - 1 ? AppColors.primary : AppColors.brand100,
-                                      borderRadius: const BorderRadius.vertical(
-                                        top: Radius.circular(6),
-                                        bottom: Radius.circular(2),
-                                      ),
+                                      borderRadius: const BorderRadius.vertical(top: Radius.circular(6), bottom: Radius.circular(2)),
                                     ),
                                   ),
                                 ),
@@ -437,13 +432,8 @@ class SalesTrendCard extends StatelessWidget {
                               i == months.length - 1 ? AppColors.primary : AppColors.brand300,
                               strength: 1.4,
                             ),
-                            borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(8),
-                              bottom: Radius.circular(3),
-                            ),
-                            boxShadow: i == months.length - 1
-                                ? Smart3D.glow(AppColors.primary, alpha: 0.25, blur: 10)
-                                : null,
+                            borderRadius: const BorderRadius.vertical(top: Radius.circular(8), bottom: Radius.circular(3)),
+                            boxShadow: i == months.length - 1 ? Smart3D.glow(AppColors.primary, alpha: 0.25, blur: 10) : null,
                           ),
                         ),
                       ),

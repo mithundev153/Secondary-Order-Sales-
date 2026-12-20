@@ -5,6 +5,7 @@ import 'package:gbserp/core/common/connectivity/connectivity_state.dart';
 import 'package:gbserp/core/offline/presentation/widgets/offline_download_banner.dart';
 import 'package:gbserp/core/offline/presentation/widgets/offline_status_banner.dart';
 import 'package:gbserp/core/offline/sync/sync_cubit.dart';
+import 'package:gbserp/core/presentation/smart/smart.dart';
 import 'package:gbserp/core/theme/app_colors.dart';
 import 'package:gbserp/core/utils/ui_spacing.dart';
 import 'package:gbserp/features/auth/presentation/bloc/auth_bloc.dart';
@@ -58,10 +59,14 @@ class HomeTab extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  HomeTopBar(
-                    name: auth.user.name,
-                    offline: offline,
-                    onAvatarTap: () => Scaffold.of(context).openDrawer(),
+                  // Landing from the splash: the top bar, then each card, fade and rise in turn.
+                  DashboardEntrance(
+                    index: 0,
+                    child: HomeTopBar(
+                      name: auth.user.name,
+                      offline: offline,
+                      onAvatarTap: () => Scaffold.of(context).openDrawer(),
+                    ),
                   ),
                   const OfflineStatusBanner(padding: EdgeInsets.only(top: UISpace.space4)),
                   // First time online (and every 12 hours): everything for offline, with progress.
@@ -83,13 +88,13 @@ class HomeTab extends StatelessWidget {
                   // A little room on top, so the first card's shadow is not cut off.
                   padding: const EdgeInsets.fromLTRB(UISpace.paddingM, UISpace.space2, UISpace.paddingM, UISpace.space8),
                   children: [
-                    SalesMonthHero(stats: stats, loading: sales.loading),
+                    DashboardEntrance(index: 1, child: SalesMonthHero(stats: stats, loading: sales.loading)),
                     const SizedBox(height: UISpace.space5),
-                    SalesWeekCard(days: stats.week),
+                    DashboardEntrance(index: 2, child: SalesWeekCard(days: stats.week)),
                     const SizedBox(height: UISpace.space5),
-                    SalesTopCustomersCard(customers: stats.topCustomers),
+                    DashboardEntrance(index: 3, child: SalesTopCustomersCard(customers: stats.topCustomers)),
                     const SizedBox(height: UISpace.space5),
-                    SalesTrendCard(months: stats.months),
+                    DashboardEntrance(index: 4, child: SalesTrendCard(months: stats.months)),
                   ],
                 ),
               ),

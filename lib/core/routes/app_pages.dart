@@ -64,6 +64,18 @@ class AppPages {
       _ => const SplashPage(),
     };
 
+    // Leaving the splash (or sign-in) for the dashboard, or for sign-in: a soft fade out of the
+    // brand blue instead of the platform's slide, so the cards' own entrance reads cleanly.
+    if (settings.name == AppRoutes.dashboard || settings.name == AppRoutes.signIn) {
+      return PageRouteBuilder<dynamic>(
+        settings: settings,
+        transitionDuration: const Duration(milliseconds: 380),
+        reverseTransitionDuration: const Duration(milliseconds: 250),
+        pageBuilder: (_, _, _) => page,
+        transitionsBuilder: (_, animation, _, child) =>
+            FadeTransition(opacity: CurvedAnimation(parent: animation, curve: Curves.easeOutCubic), child: child),
+      );
+    }
     return MaterialPageRoute(builder: (_) => page, settings: settings);
   }
 }

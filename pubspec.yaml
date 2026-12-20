@@ -104,12 +104,15 @@ flutter:
 # the logo, instead of a white screen with the Flutter logo. After changing it run:
 #   dart run flutter_native_splash:create
 flutter_native_splash:
+  # One picture, one size on every phone: the tile is 96dp wide (the image is 960 px = 240dp at
+  # 4x), the size Android 12+ draws its splash icon at. The wordmark sits at the foot on both.
   color: "#004A9C"
-  image: assets/images/splash_android12.png
+  image: assets/images/splash_icon.png
   branding: assets/images/splash_branding.png
+  branding_mode: bottom
   android_12:
     color: "#004A9C"
-    image: assets/images/splash_android12.png
+    image: assets/images/splash_icon.png
     icon_background_color: "#004A9C"
     branding: assets/images/splash_branding.png
   android: true
