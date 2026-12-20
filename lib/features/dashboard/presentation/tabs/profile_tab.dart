@@ -127,9 +127,7 @@ class _ProfileTabState extends State<ProfileTab> {
                         tone: SmartTone.brand,
                         title: l.profileEditTitle,
                         subtitle: l.profileEditHint,
-                        onTap: profile == null
-                            ? null
-                            : () => EditProfilePage.open(context, context.read<ProfileCubit>()),
+                        onTap: profile == null ? null : () => EditProfilePage.open(context, context.read<ProfileCubit>()),
                       ),
                     ],
                   ),
@@ -239,9 +237,7 @@ class _ProfileTabState extends State<ProfileTab> {
                           icon: Icons.info_outline_rounded,
                           tone: SmartTone.neutral,
                           title: l.profileVersion,
-                          value: snapshot.data == null
-                              ? ''
-                              : '${snapshot.data!.version} (${snapshot.data!.buildNumber})',
+                          value: snapshot.data == null ? '' : snapshot.data!.version,
                         ),
                       ),
                       // Smart UI kit — kept for later; uncomment to show it again.
