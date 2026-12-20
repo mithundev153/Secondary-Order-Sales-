@@ -90,6 +90,9 @@ abstract class SalesOrderRepository {
   /// Orders waiting for the signed-in user's approval, oldest first.
   Future<Either<Failure, List<SalesOrder>>> getApprovals();
 
+  /// Where the signed-in user approves, as "sales channel · state" (empty: at no level).
+  Future<Either<Failure, List<String>>> myApprovalLevels();
+
   /// Whether the signed-in user is one of the order's approvers.
   Future<Either<Failure, bool>> isApproverOf(int id);
 

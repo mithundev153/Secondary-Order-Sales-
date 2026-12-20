@@ -3853,6 +3853,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap a file to open it. Pictures open full screen.'**
   String get salesDocumentsHint;
+
+  /// No description provided for @approvalsNotApprover.
+  ///
+  /// In en, this message translates to:
+  /// **'You approve at no level'**
+  String get approvalsNotApprover;
+
+  /// No description provided for @approvalsNotApproverHint.
+  ///
+  /// In en, this message translates to:
+  /// **'In Odoo, your user is not in the approval group of any sales channel level (e.g. Sales Zonal Manager, Head of Sale, Head of Account). Ask the admin to add you to the right group.'**
+  String get approvalsNotApproverHint;
+
+  /// No description provided for @approvalsYourLevels.
+  ///
+  /// In en, this message translates to:
+  /// **'You approve at:'**
+  String get approvalsYourLevels;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

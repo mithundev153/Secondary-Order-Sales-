@@ -2120,4 +2120,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get salesDocumentsHint => 'Tap a file to open it. Pictures open full screen.';
+
+  @override
+  String get approvalsNotApprover => 'You approve at no level';
+
+  @override
+  String get approvalsNotApproverHint =>
+      'In Odoo, your user is not in the approval group of any sales channel level (e.g. Sales Zonal Manager, Head of Sale, Head of Account). Ask the admin to add you to the right group.';
+
+  @override
+  String get approvalsYourLevels => 'You approve at:';
 }

@@ -26,9 +26,15 @@ class _ApprovalsPageState extends State<ApprovalsPage> {
   final SalesOrderRepository _repository = sl<SalesOrderRepository>();
   late Future<Either<Failure, List<SalesOrder>>> _orders = _repository.getApprovals();
 
+  /// Where this user approves, to say why the list is empty.
+  late Future<Either<Failure, List<String>>> _levels = _repository.myApprovalLevels();
+
   Future<void> _reload() async {
     final next = _repository.getApprovals();
-    setState(() => _orders = next);
+    setState(() {
+      _orders = next;
+      _levels = _repository.myApprovalLevels();
+    });
     await next;
   }
 
@@ -60,10 +66,27 @@ class _ApprovalsPageState extends State<ApprovalsPage> {
                           SizedBox(
                             height: box.maxHeight,
                             child: Center(
-                              child: SmartEmptyState(
-                                icon: Icons.task_alt_rounded,
-                                title: l.approvalsEmpty,
-                                message: l.approvalsEmptyHint,
+                              // Why it is empty: nothing waiting at the user's levels, or the user
+                              // approves at no level in Odoo.
+                              child: FutureBuilder<Either<Failure, List<String>>>(
+                                future: _levels,
+                                builder: (context, levelsSnap) {
+                                  final levels = levelsSnap.data?.fold((_) => null, (v) => v);
+                                  if (levels != null && levels.isEmpty) {
+                                    return SmartEmptyState(
+                                      icon: Icons.lock_outline_rounded,
+                                      title: l.approvalsNotApprover,
+                                      message: l.approvalsNotApproverHint,
+                                    );
+                                  }
+                                  return SmartEmptyState(
+                                    icon: Icons.task_alt_rounded,
+                                    title: l.approvalsEmpty,
+                                    message: levels == null
+                                        ? l.approvalsEmptyHint
+                                        : '${l.approvalsEmptyHint}\n\n${l.approvalsYourLevels}\n${levels.join('\n')}',
+                                  );
+                                },
                               ),
                             ),
                           ),

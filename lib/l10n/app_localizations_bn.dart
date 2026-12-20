@@ -2118,4 +2118,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get salesDocumentsHint => 'ফাইল খুলতে ট্যাপ করুন। ছবি পুরো স্ক্রিনে খুলবে।';
+
+  @override
+  String get approvalsNotApprover => 'আপনি কোনো লেভেলে অনুমোদনকারী নন';
+
+  @override
+  String get approvalsNotApproverHint =>
+      'Odoo-তে আপনার ইউজার কোনো সেলস চ্যানেলের অনুমোদন গ্রুপে নেই (যেমন Sales Zonal Manager, Head of Sale, Head of Account)। সঠিক গ্রুপে যোগ করতে অ্যাডমিনকে বলুন।';
+
+  @override
+  String get approvalsYourLevels => 'আপনি অনুমোদন করেন:';
 }

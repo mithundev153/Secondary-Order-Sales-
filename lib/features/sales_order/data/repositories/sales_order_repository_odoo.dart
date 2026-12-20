@@ -1371,7 +1371,6 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
   /// through the zone's retail submit, others through the zone's sale-order submit, then the
   /// approval module's own. Only those the order form really shows count, when it can be read.
   Future<String> _submitMethodFor(int id) async {
-    final schema = await _loadSchema();
     final shown = _formMethods ??= await () async {
       try {
         return {for (final b in await _formButtons('sale.order')) b.$1};
@@ -1380,12 +1379,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
       }
     }();
 
-    var retail = false;
-    if (schema.order(OrderFieldKey.customerType) case final f?) {
-      final row = (await _odoo.read('sale.order', [id], fields: [f.name])).firstOrNull;
-      final value = row?[f.name];
-      retail = '${value is List ? _name(value) : value}'.toLowerCase().contains('retail');
-    }
+    final retail = await _isRetail(id);
     final preferred = [
       if (retail) 'action_retail_submit',
       'action_sale_order_submit',
@@ -1399,6 +1393,16 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
   }
 
   Set<String>? _formMethods;
+
+  /// Whether order [id] is a retail order (its customer type), which picks the retail submit.
+  Future<bool> _isRetail(int id) async {
+    final schema = await _loadSchema();
+    final f = schema.order(OrderFieldKey.customerType);
+    if (f == null) return false;
+    final row = (await _odoo.read('sale.order', [id], fields: [f.name])).firstOrNull;
+    final value = row?[f.name];
+    return '${value is List ? _name(value) : value}'.toLowerCase().contains('retail');
+  }
 
   Future<String> _findSubmitMethod(
     String model, {
@@ -2170,9 +2174,12 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
 
   /// The (sales channel, order state) pairs the signed-in user approves at: from each channel's
   /// approval levels (`sale.order.channel.line`), a level whose group the user is in. The first
-  /// level (the salesperson's own submit) and the final one are not approvals; nor is a state whose
-  /// name says draft / quotation.
-  Future<Set<(int, String)>> _myApprovalSteps() async {
+  /// level (the salesperson's own submit) and the final one are not approvals. A `draft` level is
+  /// one (e.g. Head of Sale after the zone), so it is kept.
+  Future<Set<(int, String)>> _myApprovalSteps() async => (await _myApprovalStepsNamed()).keys.toSet();
+
+  /// [_myApprovalSteps] with a label for each: "Adhesive Retail · Zone".
+  Future<Map<(int, String), String>> _myApprovalStepsNamed() async {
     final uid = await _uid();
     if (uid == null || uid <= 0) return {};
     const lineModel = 'sale.order.channel.line';
@@ -2198,24 +2205,28 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
       if (ch != null && level < (firstLevel[ch] ?? 1 << 30)) firstLevel[ch] = level;
     }
     final schema = await _loadSchema();
-    bool isDraftLike(String state) {
-      final label = (schema.states.where((x) => x.$1 == state).map((x) => x.$2).firstOrNull ?? state).toLowerCase();
-      return label.contains('draft') || label.contains('quotation');
-    }
+    String stateLabel(String state) => schema.states.where((x) => x.$1 == state).map((x) => x.$2).firstOrNull ?? state;
 
-    final steps = <(int, String)>{};
+    final steps = <(int, String), String>{};
     for (final l in lines) {
       final ch = _id(l['sale_order_channel_id']);
       final group = _id(l['approval_group']);
       final state = _str(l['sale_order_state']);
       final level = (l['level'] as num?)?.toInt() ?? 0;
       if (ch == null || group == null || state.isEmpty || l['is_final_state'] == true) continue;
-      if (level == firstLevel[ch] || isDraftLike(state) || !groups.contains(group)) continue;
-      steps.add((ch, state));
+      if (level == firstLevel[ch] || !groups.contains(group)) continue;
+      steps[(ch, state)] = '${_name(l['sale_order_channel_id'])} · ${stateLabel(state)}';
     }
-    developer.log('Approval steps of user $uid: $steps', name: 'odoo');
+    developer.log('Approval steps of user $uid (${groups.length} groups, ${lines.length} channel lines): $steps', name: 'odoo');
     return steps;
   }
+
+  @override
+  Future<Either<Failure, List<String>>> myApprovalLevels() => _guard('approval levels', () async {
+    final schema = await _loadSchema();
+    final steps = schema.hasOrder('sale_channel_id') ? await _myApprovalStepsNamed() : <(int, String), String>{};
+    return steps.values.toSet().toList()..sort();
+  });
 
   @override
   Future<Either<Failure, List<SalesOrder>>> getApprovals() => _guard('approvals', () async {
@@ -2273,7 +2284,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
 
   /// The order form's approve (or reject) button for an order in [status]: by its name and label;
   /// at the zone's level the zone's own button first.
-  Future<String?> _approvalButton(String state, {required bool approve}) async {
+  Future<String?> _approvalButton(String state, {required bool approve, bool retail = false}) async {
     // Only the buttons the web shows for this state: zonal_approve at "zone", action_confirm at
     // "validate", action_done at "sale"…
     final buttons = await _buttonsShownIn(state);
@@ -2283,6 +2294,17 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
       for (final b in buttons)
         if (b.$1.isNotEmpty && want.hasMatch('${b.$1} ${b.$2}') && !avoid.hasMatch('${b.$1} ${b.$2}')) b,
     ];
+    // At the "draft" level (Head of Sale, after the zone) the web's button is a Submit: retail
+    // orders `action_sale_order_submit`, corporate `action_submit`. Never the salesperson's own
+    // `action_to_submit`.
+    if (hits.isEmpty && approve) {
+      final submits = [
+        for (final b in buttons)
+          if (b.$1 != 'action_to_submit' && RegExp(r'submit').hasMatch('${b.$1} ${b.$2}') && !RegExp(r'reset|cancel|reject').hasMatch(b.$1)) b,
+      ];
+      final mine = retail ? 'action_sale_order_submit' : 'action_submit';
+      hits = [...submits.where((b) => b.$1 == mine), ...submits.where((b) => b.$1 != mine)];
+    }
     // No reject button on this form: the web turns an order down with its "Reset to Draft".
     if (hits.isEmpty && !approve) {
       hits = [for (final b in buttons) if (RegExp(r'reset').hasMatch('${b.$1} ${b.$2}')) b];
@@ -2307,7 +2329,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
       _guard(approve ? 'approve' : 'reject', () async {
         final schema = await _loadSchema();
         final before = (await _odoo.read('sale.order', [id], fields: const ['state'])).firstOrNull?['state'];
-        final method = await _approvalButton(_str(before), approve: approve);
+        final method = await _approvalButton(_str(before), approve: approve, retail: await _isRetail(id));
         if (method == null) {
           throw OdooException(
             status: 422,

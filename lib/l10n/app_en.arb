@@ -1064,6 +1064,9 @@
   "salesApply": "Apply",
   "salesDiscountApplied": "Discount applied",
   "salesDocumentsNone": "No files on this order yet.",
-  "salesDocumentsHint": "Tap a file to open it. Pictures open full screen."
+  "salesDocumentsHint": "Tap a file to open it. Pictures open full screen.",
+  "approvalsNotApprover": "You approve at no level",
+  "approvalsNotApproverHint": "In Odoo, your user is not in the approval group of any sales channel level (e.g. Sales Zonal Manager, Head of Sale, Head of Account). Ask the admin to add you to the right group.",
+  "approvalsYourLevels": "You approve at:"
 
 }

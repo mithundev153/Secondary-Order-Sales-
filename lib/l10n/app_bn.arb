@@ -637,5 +637,8 @@
   "salesApply": "প্রয়োগ",
   "salesDiscountApplied": "ডিসকাউন্ট দেওয়া হয়েছে",
   "salesDocumentsNone": "এই অর্ডারে এখনো কোনো ফাইল নেই।",
-  "salesDocumentsHint": "ফাইল খুলতে ট্যাপ করুন। ছবি পুরো স্ক্রিনে খুলবে।"
+  "salesDocumentsHint": "ফাইল খুলতে ট্যাপ করুন। ছবি পুরো স্ক্রিনে খুলবে।",
+  "approvalsNotApprover": "আপনি কোনো লেভেলে অনুমোদনকারী নন",
+  "approvalsNotApproverHint": "Odoo-তে আপনার ইউজার কোনো সেলস চ্যানেলের অনুমোদন গ্রুপে নেই (যেমন Sales Zonal Manager, Head of Sale, Head of Account)। সঠিক গ্রুপে যোগ করতে অ্যাডমিনকে বলুন।",
+  "approvalsYourLevels": "আপনি অনুমোদন করেন:"
 }
