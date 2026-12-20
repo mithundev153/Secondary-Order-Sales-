@@ -1,5 +1,5 @@
 {
-    "ODOO_URL": "http://192.168.1.115:8060",
-    "ODOO_DB": "sscl_live_2026_11_23",
-    "ODOO_API_KEY": "21fa6cff4cde28f0985e25b4ce3128feb5a99400"
+  "ODOO_URL": "http://192.168.1.115:8019",
+  "ODOO_DB": "sscllive20261217",
+  "ODOO_API_KEY": "7f7e1a217b40dd32b14d6907dbe8d9f949769095"
 }

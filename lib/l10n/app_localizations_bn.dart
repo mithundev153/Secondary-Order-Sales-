@@ -1955,4 +1955,36 @@ class AppLocalizationsBn extends AppLocalizations {
   String duesOf(String amount) {
     return 'of $amount';
   }
+
+  @override
+  String salesOffersTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'এই কাস্টমারের $countটি অফার',
+      one: 'এই কাস্টমারের ১টি অফার',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get salesOfferFree => 'ফ্রি প্রোডাক্ট';
+
+  @override
+  String get salesOfferDiscount => 'ডিসকাউন্ট';
+
+  @override
+  String get salesOfferForCustomer => 'শুধু এই কাস্টমারের জন্য';
+
+  @override
+  String salesOfferUntil(String date) {
+    return '$date পর্যন্ত';
+  }
+
+  @override
+  String get salesOfferApplied => 'প্রযোজ্য';
+
+  @override
+  String get salesOffersHint =>
+      'অফারের প্রোডাক্ট যোগ করুন: অর্ডার সেভ হলে Odoo অফার প্রয়োগ করে ফ্রি প্রোডাক্ট যোগ করবে।';
 }

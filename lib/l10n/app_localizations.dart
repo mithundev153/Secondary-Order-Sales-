@@ -3589,6 +3589,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'of {amount}'**
   String duesOf(String amount);
+
+  /// No description provided for @salesOffersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 offer for this customer} other{{count} offers for this customer}}'**
+  String salesOffersTitle(int count);
+
+  /// No description provided for @salesOfferFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free product'**
+  String get salesOfferFree;
+
+  /// No description provided for @salesOfferDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get salesOfferDiscount;
+
+  /// No description provided for @salesOfferForCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'For this customer'**
+  String get salesOfferForCustomer;
+
+  /// No description provided for @salesOfferUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'until {date}'**
+  String salesOfferUntil(String date);
+
+  /// No description provided for @salesOfferApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied'**
+  String get salesOfferApplied;
+
+  /// No description provided for @salesOffersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the offer\'s products: Odoo applies the offer and adds its free products when the order is saved.'**
+  String get salesOffersHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

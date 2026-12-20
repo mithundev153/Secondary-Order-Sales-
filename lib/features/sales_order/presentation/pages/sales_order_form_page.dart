@@ -317,6 +317,9 @@ class _SalesOrderFormPageState extends State<SalesOrderFormPage> {
                   onPressed: () => CustomerDuesSheet.show(context, customer: customer, load: _cubit.dues),
                 ),
               ),
+              // Trade offers (Odoo sales programs) running for this customer; those Odoo applies
+              // to this order are marked.
+              if (state.programs.isNotEmpty) _ProgramsBox(programs: state.programs, applied: state.appliedPrograms),
             ],
           ],
         ),
@@ -563,3 +566,64 @@ class _OfflineOrderNote extends StatelessWidget {
   }
 }
 
+/// The customer's trade offers (Odoo sales programs): name, until when, whether made for them by
+/// name, and "Applied" on those Odoo applies to this order (its free products are added by Odoo).
+class _ProgramsBox extends StatelessWidget {
+  final List<SalesProgram> programs;
+  final List<int> applied;
+
+  const _ProgramsBox({required this.programs, required this.applied});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    return Container(
+      padding: const EdgeInsets.all(UISpace.space3),
+      decoration: BoxDecoration(color: AppColors.tradeOfferBg, borderRadius: UIRadius.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.local_offer_outlined, size: 18, color: AppColors.tradeOfferFg),
+              const SizedBox(width: UISpace.space2),
+              Expanded(child: LabelBold(l.salesOffersTitle(programs.length), color: AppColors.tradeOfferFg)),
+            ],
+          ),
+          const SizedBox(height: UISpace.space2),
+          for (final p in programs.take(6))
+            Padding(
+              padding: const EdgeInsets.only(top: UISpace.space1),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        BodySmall(p.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+                        Caption(
+                          [
+                            if (p.freeProduct) l.salesOfferFree else l.salesOfferDiscount,
+                            if (p.forThisCustomer) l.salesOfferForCustomer,
+                            if (p.until case final d?) l.salesOfferUntil(DateTimeHelper.toDate(date: d)),
+                          ].join(' · '),
+                          color: AppColors.fgMuted,
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (applied.contains(p.id))
+                    DashboardTag.tone(text: l.salesOfferApplied, tone: DashboardTone.success, size: DashboardTagSize.small),
+                ],
+              ),
+            ),
+          if (applied.isEmpty) ...[
+            const SizedBox(height: UISpace.space2),
+            Caption(l.salesOffersHint, color: AppColors.tradeOfferFg),
+          ],
+        ],
+      ),
+    );
+  }
+}

@@ -83,197 +83,188 @@ class _ProfileTabState extends State<ProfileTab> {
           child: RefreshIndicator(
             onRefresh: () => context.read<ProfileCubit>().load(),
             child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(UISpace.paddingM, 0, UISpace.paddingM, UISpace.space8),
-            children: [
-              section(l.profileAccountTitle),
-              SmartCard(
-                padding: EdgeInsets.zero,
-                child: Column(
-                  children: [
-                    if (profile == null && profileState.failure != null)
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(UISpace.paddingM, 0, UISpace.paddingM, UISpace.space8),
+              children: [
+                section(l.profileAccountTitle),
+                SmartCard(
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    children: [
+                      if (profile == null && profileState.failure != null)
+                        SmartListTile(
+                          icon: Icons.cloud_off_rounded,
+                          tone: SmartTone.danger,
+                          title: l.profileLoadFailed,
+                          subtitle: l.profileTapToRetry,
+                          onTap: () => context.read<ProfileCubit>().load(),
+                          divider: true,
+                        ),
                       SmartListTile(
-                        icon: Icons.cloud_off_rounded,
-                        tone: SmartTone.danger,
-                        title: l.profileLoadFailed,
-                        subtitle: l.profileTapToRetry,
-                        onTap: () => context.read<ProfileCubit>().load(),
-                        divider: true,
-                      ),
-                    if (user.login.isNotEmpty)
-                      SmartListTile(
-                        icon: Icons.alternate_email_rounded,
-                        title: l.dashboardAccountLogin,
-                        subtitle: profile?.login.isNotEmpty == true ? profile!.login : user.login,
-                        divider: true,
-                      ),
-                    SmartListTile(
-                      icon: Icons.email_outlined,
-                      tone: SmartTone.info,
-                      title: l.profileEmail,
-                      subtitle: dash(profile?.email ?? ''),
-                      divider: true,
-                    ),
-                    SmartListTile(
-                      icon: Icons.phone_outlined,
-                      tone: SmartTone.success,
-                      title: l.dashboardAccountPhone,
-                      subtitle: dash(profile?.phone ?? user.phone),
-                      divider: true,
-                    ),
-                    if (profile?.hasMobile ?? true)
-                      SmartListTile(
-                        icon: Icons.phone_iphone_rounded,
-                        tone: SmartTone.success,
-                        title: l.profileMobile,
-                        subtitle: dash(profile?.mobile ?? ''),
-                        divider: true,
-                      ),
-                    SmartListTile(
-                      icon: Icons.edit_outlined,
-                      tone: SmartTone.brand,
-                      title: l.profileEditTitle,
-                      subtitle: l.profileEditHint,
-                      onTap: profile == null ? null : () => EditProfilePage.open(context, context.read<ProfileCubit>()),
-                    ),
-                  ],
-                ),
-              ),
-
-              section(l.profileWorkTitle),
-              SmartCard(
-                padding: EdgeInsets.zero,
-                child: Column(
-                  children: [
-                    SmartListTile(
-                      icon: Icons.badge_outlined,
-                      tone: SmartTone.info,
-                      title: l.dashboardAccountRole,
-                      subtitle: profile == null ? user.roleLabel : _roleLabel(l, profile.role),
-                      divider: true,
-                    ),
-                    if (profile != null && profile.jobTitle.isNotEmpty)
-                      SmartListTile(
-                        icon: Icons.work_outline_rounded,
+                        icon: Icons.email_outlined,
                         tone: SmartTone.info,
-                        title: l.profileJobTitle,
-                        subtitle: profile.jobTitle,
+                        title: l.profileEmail,
+                        subtitle: dash(profile?.email ?? ''),
                         divider: true,
                       ),
-                    SmartListTile(
-                      icon: Icons.apartment_rounded,
-                      tone: SmartTone.neutral,
-                      title: l.profileCompany,
-                      subtitle: dash(profile?.company ?? ''),
-                      divider: true,
-                    ),
-                    SmartListTile(
-                      icon: Icons.groups_2_outlined,
-                      tone: SmartTone.warning,
-                      title: l.profileSalesTeam,
-                      subtitle: dash(profile?.salesTeam ?? ''),
-                      divider: true,
-                    ),
-                    SmartListTile(
-                      icon: Icons.category_outlined,
-                      tone: SmartTone.brand,
-                      title: l.profileFunctionalUnits,
-                      subtitle: dash((profile?.functionalUnits ?? const []).join(', ')),
-                      divider: true,
-                    ),
-                    SmartListTile(
-                      icon: Icons.store_mall_directory_outlined,
-                      tone: SmartTone.brand,
-                      title: l.profileOperatingUnits,
-                      subtitle: dash((profile?.operatingUnits ?? const []).join(', ')),
-                      divider: true,
-                    ),
-                    SmartListTile(
-                      icon: Icons.tag_rounded,
-                      tone: SmartTone.neutral,
-                      title: l.profileUserId,
-                      subtitle: '#${user.id}',
-                    ),
-                  ],
-                ),
-              ),
-
-              section(l.drawerSettings),
-              SmartCard(
-                padding: EdgeInsets.zero,
-                child: Column(
-                  children: [
-                    SmartListTile(
-                      icon: Icons.translate_rounded,
-                      tone: SmartTone.info,
-                      title: l.quickLanguage,
-                      subtitle: english ? 'English' : 'বাংলা',
-                      trailing: SmartStatusChip(label: l.switchLanguage, tone: SmartTone.info),
-                      onTap: _switchLanguage,
-                      divider: true,
-                    ),
-                    SmartListTile(
-                      icon: Icons.lock_reset_rounded,
-                      tone: SmartTone.brand,
-                      title: l.passwordChangeTitle,
-                      subtitle: l.passwordChangeHint,
-                      onTap: () => Navigator.of(context).pushNamed(AppRoutes.changePassword),
-                      divider: true,
-                    ),
-                    SmartListTile(
-                      icon: Icons.cloud_sync_outlined,
-                      tone: sync.failed > 0
-                          ? SmartTone.danger
-                          : sync.pending > 0
-                          ? SmartTone.warning
-                          : SmartTone.success,
-                      title: l.syncTitle,
-                      subtitle: sync.failed > 0
-                          ? l.syncHintFailed(sync.failed)
-                          : sync.pending > 0
-                          ? l.syncHintPending(sync.pending)
-                          : l.syncHintClear,
-                      onTap: () => Navigator.of(context).pushNamed(AppRoutes.syncCenter),
-                    ),
-                  ],
-                ),
-              ),
-
-              section(l.profileAppTitle),
-              SmartCard(
-                padding: EdgeInsets.zero,
-                child: Column(
-                  children: [
-                    FutureBuilder<PackageInfo>(
-                      future: _packageInfo,
-                      builder: (context, snapshot) => SmartListTile(
-                        icon: Icons.info_outline_rounded,
-                        tone: SmartTone.neutral,
-                        title: l.profileVersion,
-                        value: snapshot.data == null ? '' : '${snapshot.data!.version} (${snapshot.data!.buildNumber})',
+                      SmartListTile(
+                        icon: Icons.phone_outlined,
+                        tone: SmartTone.success,
+                        title: l.dashboardAccountPhone,
+                        subtitle: dash(profile?.phone ?? user.phone),
+                        divider: true,
                       ),
-                    ),
-                    // Smart UI kit — kept for later; uncomment to show it again.
-                    // SmartListTile(
-                    //   icon: Icons.view_in_ar_rounded,
-                    //   tone: SmartTone.info,
-                    //   title: l.uiKitTitle,
-                    //   subtitle: l.uiKitHint,
-                    //   onTap: () => Navigator.of(context).pushNamed(AppRoutes.uiKit),
-                    // ),
-                  ],
+                      if (profile?.hasMobile ?? true)
+                        SmartListTile(
+                          icon: Icons.phone_iphone_rounded,
+                          tone: SmartTone.success,
+                          title: l.profileMobile,
+                          subtitle: dash(profile?.mobile ?? ''),
+                          divider: true,
+                        ),
+                      SmartListTile(
+                        icon: Icons.edit_outlined,
+                        tone: SmartTone.brand,
+                        title: l.profileEditTitle,
+                        subtitle: l.profileEditHint,
+                        onTap: profile == null
+                            ? null
+                            : () => EditProfilePage.open(context, context.read<ProfileCubit>()),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
 
-              const SizedBox(height: UISpace.space6),
-              SmartButton.danger(label: l.logout, icon: Icons.logout_rounded, onPressed: _logout),
-              const SizedBox(height: UISpace.space3),
-              Text(
-                l.logoutHint,
-                textAlign: TextAlign.center,
-                style: text.bodySmall?.copyWith(color: AppColors.fgMuted),
-              ),
-            ],
+                section(l.profileWorkTitle),
+                SmartCard(
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    children: [
+                      SmartListTile(
+                        icon: Icons.badge_outlined,
+                        tone: SmartTone.info,
+                        title: l.dashboardAccountRole,
+                        subtitle: profile == null ? user.roleLabel : _roleLabel(l, profile.role),
+                        divider: true,
+                      ),
+                      if (profile != null && profile.jobTitle.isNotEmpty)
+                        SmartListTile(
+                          icon: Icons.work_outline_rounded,
+                          tone: SmartTone.info,
+                          title: l.profileJobTitle,
+                          subtitle: profile.jobTitle,
+                          divider: true,
+                        ),
+                      SmartListTile(
+                        icon: Icons.apartment_rounded,
+                        tone: SmartTone.neutral,
+                        title: l.profileCompany,
+                        subtitle: dash(profile?.company ?? ''),
+                        divider: true,
+                      ),
+                      SmartListTile(
+                        icon: Icons.groups_2_outlined,
+                        tone: SmartTone.warning,
+                        title: l.profileSalesTeam,
+                        subtitle: dash(profile?.salesTeam ?? ''),
+                        divider: true,
+                      ),
+                      SmartListTile(
+                        icon: Icons.category_outlined,
+                        tone: SmartTone.brand,
+                        title: l.profileFunctionalUnits,
+                        subtitle: dash((profile?.functionalUnits ?? const []).join(', ')),
+                        divider: true,
+                      ),
+                      SmartListTile(
+                        icon: Icons.store_mall_directory_outlined,
+                        tone: SmartTone.brand,
+                        title: l.profileOperatingUnits,
+                        subtitle: dash((profile?.operatingUnits ?? const []).join(', ')),
+                        divider: true,
+                      ),
+                    ],
+                  ),
+                ),
+
+                section(l.drawerSettings),
+                SmartCard(
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    children: [
+                      SmartListTile(
+                        icon: Icons.translate_rounded,
+                        tone: SmartTone.info,
+                        title: l.quickLanguage,
+                        subtitle: english ? 'English' : 'বাংলা',
+                        trailing: SmartStatusChip(label: l.switchLanguage, tone: SmartTone.info),
+                        onTap: _switchLanguage,
+                        divider: true,
+                      ),
+                      SmartListTile(
+                        icon: Icons.lock_reset_rounded,
+                        tone: SmartTone.brand,
+                        title: l.passwordChangeTitle,
+                        subtitle: l.passwordChangeHint,
+                        onTap: () => Navigator.of(context).pushNamed(AppRoutes.changePassword),
+                        divider: true,
+                      ),
+                      SmartListTile(
+                        icon: Icons.cloud_sync_outlined,
+                        tone: sync.failed > 0
+                            ? SmartTone.danger
+                            : sync.pending > 0
+                            ? SmartTone.warning
+                            : SmartTone.success,
+                        title: l.syncTitle,
+                        subtitle: sync.failed > 0
+                            ? l.syncHintFailed(sync.failed)
+                            : sync.pending > 0
+                            ? l.syncHintPending(sync.pending)
+                            : l.syncHintClear,
+                        onTap: () => Navigator.of(context).pushNamed(AppRoutes.syncCenter),
+                      ),
+                    ],
+                  ),
+                ),
+
+                section(l.profileAppTitle),
+                SmartCard(
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    children: [
+                      FutureBuilder<PackageInfo>(
+                        future: _packageInfo,
+                        builder: (context, snapshot) => SmartListTile(
+                          icon: Icons.info_outline_rounded,
+                          tone: SmartTone.neutral,
+                          title: l.profileVersion,
+                          value: snapshot.data == null
+                              ? ''
+                              : '${snapshot.data!.version} (${snapshot.data!.buildNumber})',
+                        ),
+                      ),
+                      // Smart UI kit — kept for later; uncomment to show it again.
+                      // SmartListTile(
+                      //   icon: Icons.view_in_ar_rounded,
+                      //   tone: SmartTone.info,
+                      //   title: l.uiKitTitle,
+                      //   subtitle: l.uiKitHint,
+                      //   onTap: () => Navigator.of(context).pushNamed(AppRoutes.uiKit),
+                      // ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: UISpace.space6),
+                SmartButton.danger(label: l.logout, icon: Icons.logout_rounded, onPressed: _logout),
+                const SizedBox(height: UISpace.space3),
+                Text(
+                  l.logoutHint,
+                  textAlign: TextAlign.center,
+                  style: text.bodySmall?.copyWith(color: AppColors.fgMuted),
+                ),
+              ],
             ),
           ),
         ),

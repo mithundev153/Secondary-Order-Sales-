@@ -214,9 +214,8 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
 
   @override
   Future<Either<Failure, SalesOrderOptions>> getOptions() => _guard('options', () async {
-    final known = _options;
-    if (known != null) return known;
-
+    // Read each time the form opens (offline the client's cache answers), so a new pricelist,
+    // type or channel on the server shows without restarting the app.
     final types = await _choices(OrderFieldKey.type);
     final schema = await _loadSchema();
     final paymentTerms = schema.hasOrder('payment_term_id')
@@ -228,7 +227,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
       types: [for (final t in types) OrderType(id: t.id, name: t.name, isCredit: t.name.toLowerCase().contains('credit'))],
       pricelists: await _pricelists(),
       deliveryModes: await _choices(OrderFieldKey.deliveryMode),
-      operatingUnits: await _choices(OrderFieldKey.operatingUnit),
+      operatingUnits: await _myOperatingUnits(),
       paymentTerms: paymentTerms,
     );
   });
@@ -393,8 +392,8 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
   /// Offline (or the server out of reach), customers come from the phone's customer book: every
   /// customer seen online, searched by name or code.
   @override
-  Future<Either<Failure, List<Customer>>> getCustomers({String search = ''}) async {
-    final result = await _customersFrom(search);
+  Future<Either<Failure, List<Customer>>> getCustomers({String search = '', RegionType? region}) async {
+    final result = await _customersFrom(search, region: region);
     if (result.isRight() || result.fold((f) => f is! NetworkFailure, (_) => true)) return result;
     try {
       final offline = await _customersOffline(search);
@@ -479,8 +478,12 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
 
   /// Customers from the server: [search] by name or code; [mine] for every customer whose
   /// salesperson is the signed-in user (to fill the customer book). Each answer goes in the book.
-  Future<Either<Failure, List<Customer>>> _customersFrom(String search, {bool mine = false, bool everyone = false}) =>
-      _guard('customers', () async {
+  Future<Either<Failure, List<Customer>>> _customersFrom(
+    String search, {
+    bool mine = false,
+    bool everyone = false,
+    RegionType? region,
+  }) => _guard('customers', () async {
     final partnerFields = await _fields('res.partner');
     final customerTypeField = await _customerTypeField();
     final query = search.trim();
@@ -489,8 +492,15 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
     final rows = await _odoo.searchRead(
       'res.partner',
       domain: [
+        // As the web form's Customer field: customers, companies (no contacts), not deprecated,
+        // of the order's region (supplier_type = region_type).
         ['parent_id', '=', false],
-        if (partnerFields.containsKey('customer_rank')) ['customer_rank', '>', 0],
+        if (partnerFields.containsKey('customer'))
+          ['customer', '=', true]
+        else if (partnerFields.containsKey('customer_rank'))
+          ['customer_rank', '>', 0],
+        if (partnerFields.containsKey('deprecated')) ['deprecated', '=', false],
+        if (region != null && partnerFields.containsKey('supplier_type')) ['supplier_type', '=', region.name],
         if (uid != null && uid > 0) ['user_id', '=', uid],
         if (query.isNotEmpty) ...[
           '|',
@@ -511,6 +521,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
         'team_id',
         'street',
         'city',
+        'supplier_type',
         ?customerTypeField,
       ]),
       limit: mine || everyone ? 2000 : 60,
@@ -565,6 +576,7 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
           pricelistId: _id(r['property_product_pricelist']) ?? 0,
           paymentTermId: _id(r['property_payment_term_id']) ?? 0,
           functionalUnitIds: [if (r['branch_ids'] is List) for (final id in r['branch_ids'] as List) if (id is int) id],
+          region: r['supplier_type'] == 'foreign' ? RegionType.foreign : RegionType.local,
         ),
     ];
   }
@@ -574,7 +586,9 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
     final rows = await _odoo.searchRead(
       'product.product',
       domain: [
+        // As the web form's Product field: saleable, not deprecated.
         ['sale_ok', '=', true],
+        if ((await _fields('product.product')).containsKey('is_deprecated')) ['is_deprecated', '=', false],
         if (query.isNotEmpty) ...[
           '|',
           ['name', 'ilike', query],
@@ -2109,5 +2123,186 @@ class SalesOrderRepositoryOdoo implements SalesOrderRepository {
           developer.log('Approval note not posted: $e', name: 'odoo');
         }
         return _orderDetail(id);
+      });
+
+  /// The operating units the web form offers: the signed-in user's own (`user_ids = uid`).
+  Future<List<OrderOption>> _myOperatingUnits() async {
+    final field = (await _loadSchema()).order(OrderFieldKey.operatingUnit);
+    final relation = field?.relation;
+    if (field == null || relation == null || !field.isMany2one) return _choices(OrderFieldKey.operatingUnit);
+    final uid = await _uid();
+    final fields = await _fields(relation);
+    if (uid == null || uid <= 0 || !fields.containsKey('user_ids')) return _records(relation);
+    final mine = await _records(relation, domain: [
+      ['user_ids', '=', uid],
+    ]);
+    // Nobody set the user on any unit: rather all than none.
+    return mine.isNotEmpty ? mine : _records(relation);
+  }
+
+  // --- The web form's onchange ----------------------------------------------------------------
+
+  @override
+  Future<OrderSuggestion?> suggest({
+    required OrderHeader header,
+    required List<OrderLineDraft> lines,
+    required List<String> changed,
+  }) async {
+    if (header.customer.isNone) return null;
+    try {
+      final schema = await _loadSchema();
+      final kept = [for (final x in lines) if (x.qty > 0) x];
+      final values = <String, dynamic>{
+        'partner_id': header.customer.id,
+        if (header.invoiceAddress case final a? when schema.hasOrder('partner_invoice_id')) 'partner_invoice_id': a.id,
+        if (header.deliveryAddress case final a? when schema.hasOrder('partner_shipping_id')) 'partner_shipping_id': a.id,
+        if (header.pricelist case final p?) 'pricelist_id': p.id,
+        if (header.paymentTerm case final t? when schema.hasOrder('payment_term_id')) 'payment_term_id': t.id,
+        ..._customOrderValues(schema, header),
+        'order_line': [
+          for (final (i, line) in kept.indexed)
+            [
+              0,
+              'virtual_${i + 1}',
+              {
+                'product_id': line.product.id,
+                'product_uom_qty': line.qty,
+                ..._customLineValues(schema, line),
+              },
+            ],
+        ],
+      };
+      await _fillFromChannel(schema, values);
+
+      final header0 = [
+        for (final f in const [
+          'pricelist_id',
+          'payment_term_id',
+          'partner_invoice_id',
+          'partner_shipping_id',
+          'type_id',
+          'currency_id',
+          'customer_balance',
+          'credit_limit',
+          'sales_program_ids',
+        ])
+          if (schema.hasOrder(f)) f,
+        if (schema.order(OrderFieldKey.operatingUnit)?.name case final f?) f,
+      ];
+      final result = await _odoo.call('sale.order', 'onchange', params: {
+        'values': values,
+        'field_names': changed,
+        'fields_spec': {
+          for (final f in header0) f: <String, dynamic>{},
+          'partner_id': <String, dynamic>{},
+          'order_line': {
+            'fields': {
+              'product_id': <String, dynamic>{},
+              'product_uom_qty': <String, dynamic>{},
+              'price_unit': <String, dynamic>{},
+            },
+          },
+        },
+      });
+      final value = result is Map && result['value'] is Map ? result['value'] as Map : const {};
+      int? idOf(dynamic v) => switch (v) {
+        final int id => id,
+        [final int id, ...] => id,
+        {'id': final int id} => id,
+        _ => null,
+      };
+      double? numOf(dynamic v) => v is num ? v.toDouble() : null;
+
+      // Lines: Odoo answers per virtual id; a line it adds (a sales program's free product) has
+      // its own.
+      final prices = <int, double>{};
+      final extra = <OrderSuggestionLine>[];
+      if (value['order_line'] case final List<dynamic> commands) {
+        for (final c in commands) {
+          if (c is! List || c.length < 3 || c[2] is! Map) continue;
+          final v = c[2] as Map;
+          final ref = '${c[1]}';
+          final at = ref.startsWith('virtual_') ? (int.tryParse(ref.substring(8)) ?? 0) - 1 : -1;
+          if (at >= 0 && at < kept.length) {
+            if (numOf(v['price_unit']) case final p?) prices[kept[at].product.id] = p;
+          } else if (idOf(v['product_id']) case final pid?) {
+            extra.add(OrderSuggestionLine(productId: pid, qty: numOf(v['product_uom_qty']) ?? 0, price: numOf(v['price_unit']) ?? 0));
+          }
+        }
+      }
+      final opField = schema.order(OrderFieldKey.operatingUnit)?.name;
+      final suggestion = OrderSuggestion(
+        pricelistId: value.containsKey('pricelist_id') ? idOf(value['pricelist_id']) : null,
+        paymentTermId: value.containsKey('payment_term_id') ? idOf(value['payment_term_id']) : null,
+        invoiceAddressId: value.containsKey('partner_invoice_id') ? idOf(value['partner_invoice_id']) : null,
+        deliveryAddressId: value.containsKey('partner_shipping_id') ? idOf(value['partner_shipping_id']) : null,
+        typeId: value.containsKey('type_id') ? idOf(value['type_id']) : null,
+        operatingUnitId: opField != null && value.containsKey(opField) ? idOf(value[opField]) : null,
+        balance: numOf(value['customer_balance']),
+        creditLimit: numOf(value['credit_limit']),
+        programIds: switch (value['sales_program_ids']) {
+          final List<dynamic> ids => [for (final x in ids) ?idOf(x)],
+          _ => null,
+        },
+        prices: prices,
+        extraLines: extra,
+      );
+      developer.log('Onchange $changed → $suggestion', name: 'odoo');
+      return suggestion;
+    } catch (e) {
+      developer.log('Onchange $changed not answered: $e', name: 'odoo');
+      return null;
+    }
+  }
+
+  // --- Sales programs (trade offers) ----------------------------------------------------------
+
+  @override
+  Future<Either<Failure, List<SalesProgram>>> programsFor({required Customer customer, List<int> ids = const []}) =>
+      _guard('sales programs', () async {
+        final fields = await _fields('sales.program');
+        if (fields.isEmpty) return <SalesProgram>[];
+        final today = _day(DateTime.now());
+        final rows = await _odoo.searchRead(
+          'sales.program',
+          domain: ids.isNotEmpty
+              ? [
+                  ['id', 'in', ids],
+                ]
+              : [
+                  ['state', '=', 'done'],
+                  ['start_date', '<=', today],
+                  ['end_date', '>=', today],
+                  if (customer.functionalUnitIds.isNotEmpty) ['branch_id', 'in', customer.functionalUnitIds],
+                  // For this customer by name, or for every customer of the area.
+                  '|',
+                  ['partner_ids', 'in', [customer.id]],
+                  ['program_type', '!=', 'partner'],
+                ],
+          fields: await _existing('sales.program', const [
+            'name',
+            'start_date',
+            'end_date',
+            'branch_id',
+            'program_type',
+            'reward_type',
+            'customer_type_id',
+            'product_ids',
+          ]),
+          order: 'priority, end_date',
+          limit: 30,
+        );
+        return [
+          for (final r in rows)
+            SalesProgram(
+              id: r['id'] as int,
+              name: _str(r['name']),
+              until: _date(r['end_date']),
+              unit: _name(r['branch_id']),
+              customerType: _name(r['customer_type_id']),
+              freeProduct: r['reward_type'] == 'free_product',
+              forThisCustomer: r['program_type'] == 'partner',
+            ),
+        ];
       });
 }

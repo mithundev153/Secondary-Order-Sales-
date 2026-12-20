@@ -1956,4 +1956,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String duesOf(String amount) {
     return 'of $amount';
   }
+
+  @override
+  String salesOffersTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count offers for this customer',
+      one: '1 offer for this customer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get salesOfferFree => 'Free product';
+
+  @override
+  String get salesOfferDiscount => 'Discount';
+
+  @override
+  String get salesOfferForCustomer => 'For this customer';
+
+  @override
+  String salesOfferUntil(String date) {
+    return 'until $date';
+  }
+
+  @override
+  String get salesOfferApplied => 'Applied';
+
+  @override
+  String get salesOffersHint =>
+      'Add the offer\'s products: Odoo applies the offer and adds its free products when the order is saved.';
 }

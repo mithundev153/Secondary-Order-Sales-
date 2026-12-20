@@ -756,3 +756,93 @@ class CustomerActivity extends Equatable {
   @override
   List<Object?> get props => [customer, lastOrder, orderCount];
 }
+
+/// A line Odoo added on its own in the form (a sales program's free product).
+class OrderSuggestionLine extends Equatable {
+  final int productId;
+  final double qty;
+  final double price;
+
+  const OrderSuggestionLine({required this.productId, required this.qty, required this.price});
+
+  @override
+  List<Object?> get props => [productId, qty, price];
+}
+
+/// What Odoo's web form fills in after a change. A null field: Odoo left it as it was.
+class OrderSuggestion extends Equatable {
+  final int? pricelistId;
+  final int? paymentTermId;
+  final int? invoiceAddressId;
+  final int? deliveryAddressId;
+  final int? typeId;
+  final int? operatingUnitId;
+  final double? balance;
+  final double? creditLimit;
+
+  /// The sales programs that apply to the order now; null when Odoo didn't say.
+  final List<int>? programIds;
+
+  /// Each line's unit price, by product id.
+  final Map<int, double> prices;
+  final List<OrderSuggestionLine> extraLines;
+
+  const OrderSuggestion({
+    this.pricelistId,
+    this.paymentTermId,
+    this.invoiceAddressId,
+    this.deliveryAddressId,
+    this.typeId,
+    this.operatingUnitId,
+    this.balance,
+    this.creditLimit,
+    this.programIds,
+    this.prices = const {},
+    this.extraLines = const [],
+  });
+
+  @override
+  List<Object?> get props => [
+    pricelistId,
+    paymentTermId,
+    invoiceAddressId,
+    deliveryAddressId,
+    typeId,
+    operatingUnitId,
+    balance,
+    creditLimit,
+    programIds,
+    prices,
+    extraLines,
+  ];
+}
+
+/// A sales program (trade offer) from Odoo's `sales.program`.
+class SalesProgram extends Equatable {
+  final int id;
+  final String name;
+  final DateTime? until;
+
+  /// Functional unit (Adhesive…) and customer type (Retail…) it is for.
+  final String unit;
+  final String customerType;
+
+  /// Rewards with free products (else a discount).
+  final bool freeProduct;
+
+  /// Made for this customer by name (else for an area / everyone).
+  final bool forThisCustomer;
+
+  const SalesProgram({
+    required this.id,
+    required this.name,
+    this.until,
+    this.unit = '',
+    this.customerType = '',
+    this.freeProduct = false,
+    this.forThisCustomer = false,
+  });
+
+  @override
+  List<Object?> get props => [id, name, until, unit, customerType, freeProduct, forThisCustomer];
+}

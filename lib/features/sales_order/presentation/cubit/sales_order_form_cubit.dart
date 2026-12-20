@@ -36,6 +36,11 @@ class SalesOrderFormState extends Equatable {
   /// Unit prices Odoo worked out for this customer, pricelist and quantity, by product id.
   final Map<int, double> odooPrices;
 
+  /// The sales programs (trade offers) running for the customer, and those Odoo applies to this
+  /// order now.
+  final List<SalesProgram> programs;
+  final List<int> appliedPrograms;
+
   const SalesOrderFormState({
     required this.header,
     this.options = const SalesOrderOptions(),
@@ -50,11 +55,16 @@ class SalesOrderFormState extends Equatable {
     this.attachments = const [],
     this.loadingCredit = false,
     this.odooPrices = const {},
+    this.programs = const [],
+    this.appliedPrograms = const [],
   });
 
   /// The sales channels that fit the order's customer (their functional units); all before one
   /// is picked.
-  List<OrderOption> get channels => [for (final c in options.salesChannels) if (header.customer.fits(c)) c];
+  List<OrderOption> get channels => [
+    for (final c in options.salesChannels)
+      if (header.customer.fits(c)) c,
+  ];
 
   SalesOrderTotals get totals => SalesOrderMath.totals(lines, vat: header.vat);
 
@@ -97,6 +107,8 @@ class SalesOrderFormState extends Equatable {
     List<OrderAttachment>? attachments,
     bool? loadingCredit,
     Map<int, double>? odooPrices,
+    List<SalesProgram>? programs,
+    List<int>? appliedPrograms,
   }) => SalesOrderFormState(
     header: header ?? this.header,
     options: options ?? this.options,
@@ -111,6 +123,8 @@ class SalesOrderFormState extends Equatable {
     attachments: attachments ?? this.attachments,
     loadingCredit: loadingCredit ?? this.loadingCredit,
     odooPrices: odooPrices ?? this.odooPrices,
+    programs: programs ?? this.programs,
+    appliedPrograms: appliedPrograms ?? this.appliedPrograms,
   );
 
   @override
@@ -127,7 +141,9 @@ class SalesOrderFormState extends Equatable {
     saveFailure,
     attachments,
     loadingCredit,
-      odooPrices,
+    odooPrices,
+    programs,
+    appliedPrograms,
   ];
 }
 
@@ -168,13 +184,11 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
   bool _watchDraft = false;
   Timer? _draftDelay;
 
-  /// Products whose Odoo price is to be asked, and the wait before asking (typing a quantity
-  /// sends one question, not one per key).
-  final Set<int> _priceWanted = {};
-  Timer? _priceDelay;
-
-  /// The customer, pricelist and quantity each product's Odoo price was asked for.
-  final Map<int, String> _pricedFor = {};
+  /// The fields changed since Odoo was last asked (as the web form names them), and the wait
+  /// before asking: typing a quantity sends one question, not one per key.
+  final Set<String> _changed = {};
+  Timer? _syncDelay;
+  int _syncRun = 0;
 
   /// The order's customer's unpaid invoices and last payment.
   Future<Either<Failure, CustomerDues>> dues() => _repository.getDues(state.header.customer);
@@ -257,7 +271,8 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
       if (line is! Map || line['productId'] is! int) continue;
       num n(String k) => line[k] is num ? line[k] as num : 0;
       final pid = line['productId'] as int;
-      final product = state.products.where((p) => p.id == pid).firstOrNull ??
+      final product =
+          state.products.where((p) => p.id == pid).firstOrNull ??
           Product(
             id: pid,
             code: '${line['code'] ?? ''}',
@@ -341,7 +356,8 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
     for (final line in earlier.lines) {
       final id = line.productId;
       if (id == null || line.qty <= 0) continue;
-      final product = state.products.where((p) => p.id == id).firstOrNull ??
+      final product =
+          state.products.where((p) => p.id == id).firstOrNull ??
           Product(id: id, code: line.productCode, name: line.productName, description: line.description, uom: line.uom);
       putLine(
         OrderLineDraft(
@@ -360,11 +376,27 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
 
   // --- Header ---------------------------------------------------------------------------------
 
-  void update(OrderHeader Function(OrderHeader header) change) => emit(state.copyWith(header: change(state.header)));
+  /// A change made on the form. Like the web form, a change Odoo reacts to (type, payment terms,
+  /// sales channel, region, operating unit, pricelist) is sent to Odoo, which fills in what
+  /// follows from it (pricelist, payment terms, prices…).
+  void update(OrderHeader Function(OrderHeader header) change) {
+    final before = state.header;
+    final after = change(before);
+    emit(state.copyWith(header: after));
+    _sync([
+      if (before.type?.id != after.type?.id) 'type_id',
+      if (before.paymentTerm?.id != after.paymentTerm?.id) 'payment_term_id',
+      if (before.salesChannel?.id != after.salesChannel?.id) 'sale_channel_id',
+      if (before.region != after.region) 'region_type',
+      if (before.operatingUnit?.id != after.operatingUnit?.id) 'operating_unit_id',
+      if (before.deliveryAddress?.id != after.deliveryAddress?.id) 'partner_shipping_id',
+    ]);
+  }
 
   /// The customers for the Customer dropdown, searched by name or code ('' for the first list).
   Future<List<Customer>> searchCustomers(String query) async {
-    final result = await _repository.getCustomers(search: query);
+    // As the web form: only customers of the order's region.
+    final result = await _repository.getCustomers(search: query, region: state.header.region);
     return result.fold((failure) => throw failure, (customers) => customers);
   }
 
@@ -378,7 +410,10 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
     final h = state.header;
     final options = state.options;
     T? byId<T>(List<T> list, int id, int Function(T) idOf) => list.where((e) => idOf(e) == id).firstOrNull;
-    final fitting = [for (final c in options.salesChannels) if (customer.fits(c)) c];
+    final fitting = [
+      for (final c in options.salesChannels)
+        if (customer.fits(c)) c,
+    ];
     final channel = switch (h.salesChannel) {
       final picked? when customer.fits(picked) => picked,
       _ when fitting.length == 1 => fitting.single,
@@ -409,11 +444,27 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
       ),
     );
     if (byId(options.pricelists, customer.pricelistId, (p) => p.id) case final pricelist?) {
-      setPricelist(pricelist);
-    } else {
-      _repriceAll();
+      _usePricelist(pricelist);
     }
+    _clearOdooPrices();
+    emit(state.copyWith(programs: const [], appliedPrograms: const []));
     _refreshCredit(customer);
+    // The web form's onchange on the customer: Odoo fills pricelist, payment terms, addresses and
+    // prices by its own rules (type, currency, custom pricelists); and the customer's offers.
+    _sync(['partner_id']);
+    unawaited(_loadPrograms(customer));
+  }
+
+  Future<void> _loadPrograms(Customer customer, {List<int> ids = const []}) async {
+    final result = await _repository.programsFor(customer: customer, ids: ids);
+    if (isClosed || state.header.customer.id != customer.id) return;
+    result.fold((_) {}, (found) {
+      final known = {for (final p in state.programs) p.id: p};
+      for (final p in found) {
+        known[p.id] = p;
+      }
+      emit(state.copyWith(programs: known.values.toList()));
+    });
   }
 
   /// The server's own balance and credit limit for [customer] (its credit rules), put on the
@@ -422,13 +473,10 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
     emit(state.copyWith(loadingCredit: true));
     final result = await _repository.refreshCredit(customer);
     if (isClosed) return;
-    result.fold(
-      (_) => emit(state.copyWith(loadingCredit: false)),
-      (fresh) {
-        if (state.header.customer.id != customer.id) return emit(state.copyWith(loadingCredit: false));
-        emit(state.copyWith(loadingCredit: false, header: state.header.copyWith(customer: fresh)));
-      },
-    );
+    result.fold((_) => emit(state.copyWith(loadingCredit: false)), (fresh) {
+      if (state.header.customer.id != customer.id) return emit(state.copyWith(loadingCredit: false));
+      emit(state.copyWith(loadingCredit: false, header: state.header.copyWith(customer: fresh)));
+    });
   }
 
   /// Adds a file (a photo just taken, or one picked) to go with the order.
@@ -437,11 +485,24 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
     emit(state.copyWith(attachments: [...state.attachments, file]));
   }
 
-  void removeAttachment(OrderAttachment file) =>
-      emit(state.copyWith(attachments: [for (final a in state.attachments) if (a != file) a]));
+  void removeAttachment(OrderAttachment file) => emit(
+    state.copyWith(
+      attachments: [
+        for (final a in state.attachments)
+          if (a != file) a,
+      ],
+    ),
+  );
+
+  /// The user picked a pricelist: the lines move onto it, and Odoo works out their prices.
+  void setPricelist(Pricelist pricelist) {
+    _usePricelist(pricelist);
+    _clearOdooPrices();
+    _sync(['pricelist_id']);
+  }
 
   /// A new pricelist moves the lines still at the old list price onto the new one.
-  void setPricelist(Pricelist pricelist) {
+  void _usePricelist(Pricelist pricelist) {
     final old = state.header.pricelist;
     emit(
       state.copyWith(
@@ -455,7 +516,7 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
             },
         ],
       ),
-    );    _repriceAll();
+    );
   }
 
   // --- Lines ----------------------------------------------------------------------------------
@@ -463,7 +524,11 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
   /// A new line for [product]: its first packing, the pricelist's price (or nothing to type).
   OrderLineDraft newLine(Product product) =>
       state.lineOf(product.id) ??
-      OrderLineDraft(product: product, packing: product.packings.firstOrNull, unitPrice: state.listPriceOf(product) ?? 0);
+      OrderLineDraft(
+        product: product,
+        packing: product.packings.firstOrNull,
+        unitPrice: state.listPriceOf(product) ?? 0,
+      );
 
   /// Adds the line, or replaces the product's line.
   void putLine(OrderLineDraft line) {
@@ -475,83 +540,108 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
       lines[index] = line;
     }
     emit(state.copyWith(lines: lines));
-    _wantPrice([line.product.id]);
+    _sync(['order_line']);
   }
 
-  // --- Odoo's price ---------------------------------------------------------------------------
+  // --- Odoo's onchange (as the web form) ------------------------------------------------------
 
-  void _wantPrice(Iterable<int> productIds) {
-    _priceWanted.addAll(productIds);
-    _priceDelay?.cancel();
-    _priceDelay = Timer(const Duration(milliseconds: 600), _askPrices);
+  void _sync(Iterable<String> changed) {
+    final names = changed.toList();
+    if (names.isEmpty || state.header.customer.isNone) return;
+    _changed.addAll(names);
+    _syncDelay?.cancel();
+    _syncDelay = Timer(const Duration(milliseconds: 500), _runSync);
   }
 
-  /// Asks Odoo the price of each wanted line, and puts it on lines still at the automatic price
-  /// (a price the rep typed stays). Offline the answers don't come and the pricelist's stay.
-  Future<void> _askPrices() async {
-    final wanted = [..._priceWanted];
-    _priceWanted.clear();
-    for (final id in wanted) {
-      if (isClosed) return;
-      final line = state.lineOf(id);
-      final customer = state.header.customer;
-      if (line == null || line.qty <= 0 || customer.isNone) continue;
-      final pricelistId = state.header.pricelist?.id;
-      final key = '${customer.id}/$pricelistId/${line.qty}';
-      if (_pricedFor[id] == key) continue;
-      final price = await _repository.priceOf(customer: customer, pricelistId: pricelistId, productId: id, qty: line.qty);
-      if (isClosed) return;
-      // The form moved on while asking (another customer or pricelist): this answer is stale.
-      if (state.header.customer.id != customer.id || state.header.pricelist?.id != pricelistId) continue;
-      _pricedFor[id] = key;
-      final auto = state.listPriceOf(line.product);
-      final prices = {...state.odooPrices};
-      if (price == null) {
-        prices.remove(id);
-      } else {
-        prices[id] = price;
+  /// Sends the whole order and what changed to Odoo's onchange, and puts back what Odoo fills in.
+  /// Offline Odoo can't be asked: the phone's pricelist prices stay.
+  Future<void> _runSync() async {
+    final changed = [..._changed];
+    _changed.clear();
+    final run = ++_syncRun;
+    final asked = state;
+    final s = await _repository.suggest(header: asked.header, lines: asked.lines, changed: changed);
+    // A newer question went out, or the customer changed meanwhile: this answer is stale.
+    if (isClosed || s == null || run != _syncRun || state.header.customer.id != asked.header.customer.id) return;
+    _apply(s);
+  }
+
+  void _apply(OrderSuggestion s) {
+    final options = state.options;
+    T? byId<T>(List<T> list, int? id, int Function(T) idOf) =>
+        id == null ? null : list.where((e) => idOf(e) == id).firstOrNull;
+    var h = state.header;
+    final addresses = h.customer.addresses;
+
+    // The header Odoo filled in (only what it answered).
+    if (s.pricelistId case final id? when id != h.pricelist?.id) {
+      final pricelist = byId(options.pricelists, id, (p) => p.id);
+      if (pricelist != null) {
+        _usePricelist(pricelist);
+        h = state.header;
       }
-      emit(
-        state.copyWith(
-          odooPrices: prices,
-          lines: [
-            for (final it in state.lines)
-              if (it.product.id == id && price != null && (it.unitPrice <= 0 || it.unitPrice == auto))
-                it.copyWith(unitPrice: price)
-              else
-                it,
-          ],
-        ),
-      );
     }
+    h = h.copyWith(
+      paymentTerm: byId(options.paymentTerms, s.paymentTermId, (o) => o.id) ?? h.paymentTerm,
+      invoiceAddress: byId(addresses, s.invoiceAddressId, (a) => a.id) ?? h.invoiceAddress,
+      deliveryAddress: byId(addresses, s.deliveryAddressId, (a) => a.id) ?? h.deliveryAddress,
+      type: byId(options.types, s.typeId, (t) => t.id) ?? h.type,
+      operatingUnit: byId(options.operatingUnits, s.operatingUnitId, (o) => o.id) ?? h.operatingUnit,
+      customer: s.balance != null && s.creditLimit != null
+          ? h.customer.withCredit(balance: s.balance!, creditLimit: s.creditLimit!)
+          : h.customer,
+    );
+
+    // Lines still at the automatic price take Odoo's; a price the rep typed stays.
+    final before = state;
+    final prices = {...state.odooPrices, ...s.prices};
+    emit(
+      state.copyWith(
+        header: h,
+        odooPrices: prices,
+        appliedPrograms: s.programIds ?? state.appliedPrograms,
+        lines: [
+          for (final line in state.lines)
+            if (s.prices[line.product.id] case final p?
+                when line.unitPrice <= 0 || line.unitPrice == before.listPriceOf(line.product))
+              line.copyWith(unitPrice: p)
+            else
+              line,
+        ],
+      ),
+    );
+
+    // Programs Odoo applies that the list doesn't have yet.
+    final missing = [
+      for (final id in s.programIds ?? const <int>[])
+        if (!state.programs.any((p) => p.id == id)) id,
+    ];
+    if (missing.isNotEmpty) unawaited(_loadPrograms(h.customer, ids: missing));
   }
 
-  /// The customer or pricelist changed: Odoo's prices are asked again for every line.
-  void _repriceAll() {
-    _pricedFor.clear();
-    // Odoo's prices were for the old customer or pricelist: lines still at them go back to the
-    // pricelist's price until the new answers come.
+  /// Odoo's prices were for the old customer or pricelist: lines still at them go back to the
+  /// pricelist's price until the new answers come.
+  void _clearOdooPrices() {
     final was = state.odooPrices;
-    if (was.isNotEmpty) {
-      emit(
-        state.copyWith(
-          odooPrices: const {},
-          lines: [
-            for (final it in state.lines)
-              if (was[it.product.id] case final p? when it.unitPrice == p)
-                it.copyWith(unitPrice: state.header.pricelist?.priceOf(it.product.id) ?? it.unitPrice)
-              else
-                it,
-          ],
-        ),
-      );
-    }
-    if (state.lines.isEmpty) return;
-    _wantPrice(state.lines.map((it) => it.product.id));
+    if (was.isEmpty) return;
+    emit(
+      state.copyWith(
+        odooPrices: const {},
+        lines: [
+          for (final it in state.lines)
+            if (was[it.product.id] case final p? when it.unitPrice == p)
+              it.copyWith(unitPrice: state.header.pricelist?.priceOf(it.product.id) ?? it.unitPrice)
+            else
+              it,
+        ],
+      ),
+    );
   }
 
-  void removeLine(int productId) =>
-      emit(state.copyWith(lines: state.lines.where((line) => line.product.id != productId).toList()));
+  void removeLine(int productId) {
+    emit(state.copyWith(lines: state.lines.where((line) => line.product.id != productId).toList()));
+    _sync(['order_line']);
+  }
 
   // --- Catalogue ------------------------------------------------------------------------------
 
@@ -603,7 +693,7 @@ class SalesOrderFormCubit extends Cubit<SalesOrderFormState> {
   @override
   Future<void> close() {
     _draftDelay?.cancel();
-    _priceDelay?.cancel();
+    _syncDelay?.cancel();
     return super.close();
   }
 }

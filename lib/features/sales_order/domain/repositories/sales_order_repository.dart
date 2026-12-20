@@ -5,7 +5,8 @@ import 'package:gbserp/features/sales_order/domain/entities/sales_order_entities
 /// Sales orders: the customers and products to sell, the form's choices, and the orders.
 abstract class SalesOrderRepository {
   /// Matched against the customer's name and code.
-  Future<Either<Failure, List<Customer>>> getCustomers({String search = ''});
+  /// As the web form: customers (not contacts, not deprecated) of [region] when given.
+  Future<Either<Failure, List<Customer>>> getCustomers({String search = '', RegionType? region});
 
   /// Sales channels, order types, pricelists, delivery modes, operating units, payment terms.
   Future<Either<Failure, SalesOrderOptions>> getOptions();
@@ -79,6 +80,18 @@ abstract class SalesOrderRepository {
   Future<Either<Failure, SalesOrderDetail>> approveOrder(int id);
 
   Future<Either<Failure, SalesOrderDetail>> rejectOrder(int id, {String reason = ''});
+
+  /// What the web form would fill in after [changed] fields (Odoo's `onchange` on the whole
+  /// order): pricelist, payment terms, addresses, operating unit, the lines' prices, the sales
+  /// programs that apply. Null when Odoo can't be asked (offline) or doesn't answer.
+  Future<OrderSuggestion?> suggest({
+    required OrderHeader header,
+    required List<OrderLineDraft> lines,
+    required List<String> changed,
+  });
+
+  /// The sales programs (trade offers) running for [customer] today; or exactly [ids].
+  Future<Either<Failure, List<SalesProgram>>> programsFor({required Customer customer, List<int> ids = const []});
 }
 
 /// What the orders list asks for: a status, a date range (whole days) and a search.

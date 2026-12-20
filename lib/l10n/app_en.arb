@@ -1009,5 +1009,14 @@
   "duesDaysLate": "{days} days late",
   "@duesDaysLate": {"placeholders": {"days": {"type": "int"}}},
   "duesOf": "of {amount}",
-  "@duesOf": {"placeholders": {"amount": {"type": "String"}}}
+  "@duesOf": {"placeholders": {"amount": {"type": "String"}}},
+  "salesOffersTitle": "{count, plural, =1{1 offer for this customer} other{{count} offers for this customer}}",
+  "@salesOffersTitle": {"placeholders": {"count": {"type": "int"}}},
+  "salesOfferFree": "Free product",
+  "salesOfferDiscount": "Discount",
+  "salesOfferForCustomer": "For this customer",
+  "salesOfferUntil": "until {date}",
+  "@salesOfferUntil": {"placeholders": {"date": {"type": "String"}}},
+  "salesOfferApplied": "Applied",
+  "salesOffersHint": "Add the offer's products: Odoo applies the offer and adds its free products when the order is saved."
 }
