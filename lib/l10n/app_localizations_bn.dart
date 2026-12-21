@@ -720,7 +720,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get salesOrderLines => 'অর্ডার লাইন';
 
   @override
-  String salesProductCount(Object count) {
+  String salesProductCount(int count) {
     return '$countটি পণ্য';
   }
 
@@ -2131,4 +2131,49 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get tabCustomers => 'কাস্টমার';
+
+  @override
+  String get profileEditShort => 'এডিট';
+
+  @override
+  String customersTotal(int count) {
+    return '$countজন কাস্টমার';
+  }
+
+  @override
+  String get quickDrafts => 'ড্রাফট';
+
+  @override
+  String get quickNewCustomer => 'নতুন কাস্টমার';
+
+  @override
+  String get filterToday => 'আজ';
+
+  @override
+  String get filterLast7Days => 'গত ৭ দিন';
+
+  @override
+  String get filterThisMonth => 'এই মাস';
+
+  @override
+  String get filterLastMonth => 'গত মাস';
+
+  @override
+  String get filterCustomRange => 'নিজে বাছুন';
+
+  @override
+  String get filtersNoneChosen => 'কিছু বাছা হয়নি: সব দেখাচ্ছে';
+
+  @override
+  String filtersChosen(int count) {
+    return '$countটি ফিল্টার বাছা হয়েছে';
+  }
+
+  @override
+  String get filtersReset => 'রিসেট';
+
+  @override
+  String salesSearchResults(int count, String query) {
+    return '\"$query\" এর জন্য $countটি ফলাফল';
+  }
 }

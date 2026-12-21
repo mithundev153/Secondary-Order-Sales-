@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gbserp/core/presentation/smart/detail/count_up_text.dart';
 import 'package:gbserp/core/presentation/smart/detail/detail_amount_tap.dart';
 import 'package:gbserp/core/presentation/smart/texts/bodys.dart';
 import 'package:gbserp/core/theme/app_colors.dart';
@@ -52,11 +53,13 @@ class DetailPriceStrip extends StatelessWidget {
             children: [
               // One text, bold quantity then muted rate, so a long pair gives way to the total.
               Expanded(
-                child: Text.rich(
+                child: CountUpText(
+                  quantity,
+                  builder: (q) => Text.rich(
                   TextSpan(
                     children: [
                       TextSpan(
-                        text: quantity,
+                        text: q,
                         style: textTheme.labelLarge?.copyWith(color: AppColors.fgDefault, fontWeight: FontWeight.w600),
                       ),
                       if (rate.isNotEmpty)
@@ -69,13 +72,14 @@ class DetailPriceStrip extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
+                ),
               ),
               const SizedBox(width: UISpace.space2),
               DetailAmountTap(
                 amount: totalAmount,
                 fullFormat: fullFormat,
                 shown: total,
-                child: LabelBold(total, color: totalColor, maxLines: 1),
+                child: CountUpText(total, builder: (t) => LabelBold(t, color: totalColor, maxLines: 1)),
               ),
             ],
           ),

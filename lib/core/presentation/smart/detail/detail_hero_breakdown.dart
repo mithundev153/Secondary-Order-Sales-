@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gbserp/core/presentation/smart/detail/count_up_text.dart';
 import 'package:gbserp/core/presentation/smart/detail/detail_amount_tap.dart';
 import 'package:gbserp/core/theme/app_colors.dart';
 import 'package:gbserp/core/utils/ui_spacing.dart';
@@ -69,14 +70,17 @@ class DetailHeroBreakdown extends StatelessWidget {
     Widget text(DetailHeroFigure figure) {
       if (figure.isPhrase) return phrase(figure);
       final label = figure.label;
-      if (label == null) return Text(figure.value, style: base?.merge(strong));
-      return Text.rich(
-        TextSpan(
-          style: base,
-          children: [
-            TextSpan(text: '$label '),
-            TextSpan(text: figure.value, style: strong),
-          ],
+      if (label == null) return CountUpText(figure.value, builder: (v) => Text(v, style: base?.merge(strong)));
+      return CountUpText(
+        figure.value,
+        builder: (v) => Text.rich(
+          TextSpan(
+            style: base,
+            children: [
+              TextSpan(text: '$label '),
+              TextSpan(text: v, style: strong),
+            ],
+          ),
         ),
       );
     }

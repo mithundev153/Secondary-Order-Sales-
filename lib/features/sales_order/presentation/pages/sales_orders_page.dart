@@ -98,14 +98,56 @@ class SalesOrdersView extends StatefulWidget {
 }
 
 class _SalesOrdersViewState extends State<SalesOrdersView> {
-  /// The gap between the rows of the grouped card.
-  static const double _rowGap = 2;
+  /// The gap between the order cards.
+  static const double _rowGap = UISpace.space2Half;
 
   late final _search = TextEditingController(text: widget.cubit.state.search);
+  final _focus = FocusNode();
+
+  /// The last searches of this session, newest first, offered while the field is focused and empty.
+  static final List<String> _recent = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_onFocus);
+    _search.addListener(_onText);
+  }
+
+  /// Leaving the field with a search in it keeps it among the recent ones.
+  void _onFocus() {
+    if (!_focus.hasFocus) _remember(_search.text);
+    setState(() {});
+  }
+
+  void _onText() {
+    if (_focus.hasFocus) setState(() {});
+  }
+
+  void _remember(String text) {
+    final q = text.trim();
+    if (q.length < 2) return;
+    _recent
+      ..removeWhere((r) => r.toLowerCase() == q.toLowerCase())
+      ..insert(0, q);
+    if (_recent.length > 5) _recent.removeLast();
+  }
+
+  void _useRecent(String q) {
+    _search.text = q;
+    _search.selection = TextSelection.collapsed(offset: q.length);
+    _focus.unfocus();
+    widget.cubit.searchFor(q);
+  }
 
   @override
   void dispose() {
-    _search.dispose();
+    _focus
+      ..removeListener(_onFocus)
+      ..dispose();
+    _search
+      ..removeListener(_onText)
+      ..dispose();
     super.dispose();
   }
 
@@ -126,10 +168,18 @@ class _SalesOrdersViewState extends State<SalesOrdersView> {
 
   Future<void> _openFilter(SalesOrdersState state) async {
     FocusScope.of(context).unfocus();
+    final l = AppLocalizations.of(context)!;
     final picked = await ListFilterSheet.show(
       context,
-      options: _filterOptions(AppLocalizations.of(context)!),
+      options: _filterOptions(l),
       current: state.filterValues,
+      // Each status chip in its own colour and icon, as on the order cards.
+      valueStyle: (key, value) {
+        if (key != SalesOrdersState.statusKey) return null;
+        final status = SalesOrderStatus.values.where((s) => s.name == value).firstOrNull;
+        if (status == null) return null;
+        return FilterValueStyle(icon: salesStatusIcon(status), color: salesStatusLabel(l, status).$2.strong);
+      },
     );
     if (picked == null || !mounted) return;
     widget.cubit.applyFilters(picked);
@@ -144,14 +194,6 @@ class _SalesOrdersViewState extends State<SalesOrdersView> {
   void _clearAll() {
     _clearSearch();
     widget.cubit.applyFilters(const {});
-  }
-
-  BorderRadius _radius(int index, int count) {
-    const corner = Radius.circular(UIRadius.radiusLg);
-    if (count == 1) return UIRadius.lg;
-    if (index == 0) return const BorderRadius.vertical(top: corner);
-    if (index == count - 1) return const BorderRadius.vertical(bottom: corner);
-    return BorderRadius.zero;
   }
 
   /// The search and filters in force as chips, or null while nothing is applied.
@@ -204,21 +246,38 @@ class _SalesOrdersViewState extends State<SalesOrdersView> {
                   ?widget.header,
                   // Offline, or orders waiting / refused on the phone: one line, tap for the Sync page.
                   const OfflineStatusBanner(padding: EdgeInsets.only(bottom: UISpace.space3)),
-                  SearchFieldWidget<void>(
+                  SearchFieldWidget<String>(
                     controller: _search,
+                    focusNode: _focus,
                     hintText: l.salesOrdersSearchHint,
                     padding: EdgeInsets.zero,
                     onChanged: cubit.searchFor,
-                    onSubmitted: cubit.searchFor,
+                    onSubmitted: (q) {
+                      _remember(q);
+                      cubit.searchFor(q);
+                    },
                     onClear: _clearSearch,
+                    // While the search runs on the server.
+                    busy: state.loading && state.search.isNotEmpty,
                     trailing: SearchFilterButton(active: state.hasFilters, onTap: () => _openFilter(state)),
+                    // Focused and empty: the recent searches, one tap to run again.
+                    showSuggestions: _focus.hasFocus && _search.text.isEmpty && _recent.isNotEmpty,
+                    suggestions: [
+                      for (final q in _recent) SearchSuggestion(value: q, label: q, icon: Icons.history_rounded),
+                    ],
+                    onSuggestionSelected: _useRecent,
                   ),
                   ?bar,
                   const SizedBox(height: UISpace.space3),
                   if (shown.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(bottom: UISpace.space2),
-                      child: Caption(l.salesOrdersFound(state.total), color: AppColors.fgMuted),
+                      child: Caption(
+                        state.search.isEmpty
+                            ? l.salesOrdersFound(state.total)
+                            : l.salesSearchResults(state.total, state.search),
+                        color: AppColors.fgMuted,
+                      ),
                     ),
                 ],
               ),
@@ -297,21 +356,12 @@ class _SalesOrdersViewState extends State<SalesOrdersView> {
                       final (label, tone) = order.savedOnPhone
                           ? (l.salesSavedOnPhoneShort, SmartTone.neutral)
                           : salesStatusLabel(l, order.status);
-                      return OrderListCardWidget(
-                        groupedRadius: _radius(i, shown.length),
-                        leadingIcon: Icons.receipt_long_outlined,
-                        leadingColor: AppColors.primary,
-                        title: order.number,
-                        subtitle: '[${order.customerCode}] ${order.customerName}',
-                        metaText: [
-                          DateTimeHelper.toDate(date: order.date),
-                          if (order.typeName.isNotEmpty) order.typeName,
-                        ].join(' · '),
-                        countLabel: l.salesProductCount(order.lineCount),
-                        amountText: money(order.total, order.currency),
+                      return _OrderTile(
+                        order: order,
                         statusLabel: label,
-                        statusColor: tone.strong,
+                        tone: tone,
                         statusIcon: order.savedOnPhone ? Icons.cloud_upload_outlined : salesStatusIcon(order.status),
+                        products: l.salesProductCount(order.lineCount),
                         onTap: () => SalesOrdersView.openOrder(context, cubit, order),
                       );
                     },
@@ -350,6 +400,92 @@ class _Message extends StatelessWidget {
           const SizedBox(height: UISpace.space3),
           Label(text, color: AppColors.fgMuted, align: TextAlign.center),
           if (action case final button?) ...[const SizedBox(height: UISpace.space4), button],
+        ],
+      ),
+    );
+  }
+}
+
+/// An order as its own light card: a strip of the status colour down the left; the number with
+/// the status pill; the customer with the code; then the date and products, and the amount.
+class _OrderTile extends StatelessWidget {
+  final SalesOrder order;
+  final String statusLabel;
+  final SmartTone tone;
+  final IconData statusIcon;
+  final String products;
+  final VoidCallback onTap;
+
+  const _OrderTile({
+    required this.order,
+    required this.statusLabel,
+    required this.tone,
+    required this.statusIcon,
+    required this.products,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final customer = order.customerCode.isEmpty ? order.customerName : '${order.customerName} · ${order.customerCode}';
+    return SoftCard(
+      onTap: onTap,
+      accent: tone.strong,
+      radius: const BorderRadius.all(Radius.circular(18)),
+      padding: const EdgeInsets.fromLTRB(UISpace.space4 + 2, UISpace.space3, UISpace.space3, UISpace.space3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  order.number,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.titleSmall?.copyWith(color: AppColors.fgDefault, fontWeight: FontWeight.w800),
+                ),
+              ),
+              const SizedBox(width: UISpace.space2),
+              Container(
+                padding: const EdgeInsets.fromLTRB(UISpace.space1Half, 3, UISpace.space2, 3),
+                decoration: BoxDecoration(color: tone.soft, borderRadius: UIRadius.pill),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(statusIcon, size: 13, color: tone.ink),
+                    const SizedBox(width: 3),
+                    Text(statusLabel, style: text.labelSmall?.copyWith(color: tone.ink, fontWeight: FontWeight.w700)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 3),
+          Text(
+            customer,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: text.bodySmall?.copyWith(color: AppColors.fgSoft),
+          ),
+          const SizedBox(height: UISpace.space2Half),
+          Row(
+            children: [
+              const Icon(Icons.calendar_today_rounded, size: 13, color: AppColors.fgFaint),
+              const SizedBox(width: 4),
+              Caption(DateTimeHelper.toDate(date: order.date), color: AppColors.fgMuted),
+              const SizedBox(width: UISpace.space3),
+              const Icon(Icons.inventory_2_outlined, size: 13, color: AppColors.fgFaint),
+              const SizedBox(width: 4),
+              Flexible(child: Caption(products, color: AppColors.fgMuted, maxLines: 1, overflow: TextOverflow.ellipsis)),
+              const Spacer(),
+              Text(
+                money(order.total, order.currency),
+                style: text.titleSmall?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800),
+              ),
+            ],
+          ),
         ],
       ),
     );

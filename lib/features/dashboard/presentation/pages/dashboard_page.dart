@@ -57,7 +57,7 @@ class _DashboardView extends StatefulWidget {
 }
 
 class _DashboardViewState extends State<_DashboardView> {
-  static const _tabs = [HomeTab(), OrdersTab(), MyCustomersPage(), ProfileTab()];
+  static const _tabs = [HomeTab(), OrdersTab(), MyCustomersPage(embedded: true), ProfileTab()];
 
   /// Tabs built so far. A tab is built on its first visit rather than all at start-up; once built,
   /// the IndexedStack keeps it alive (its scroll position, its search).
@@ -153,8 +153,11 @@ class _DashboardViewState extends State<_DashboardView> {
                 body: IndexedStack(
                   index: current,
                   children: [
+                    // Each tab fades and rises in as it comes into view; it keeps its state.
                     for (final (i, tab) in _tabs.indexed)
-                      _builtTabs.contains(i) || i == current ? tab : const SizedBox.shrink(),
+                      _builtTabs.contains(i) || i == current
+                          ? TabEntrance(active: i == current, child: tab)
+                          : const SizedBox.shrink(),
                   ],
                 ),
                 // Dashboard · Orders · (+) · Customers · Profile. Orders carries what still waits to

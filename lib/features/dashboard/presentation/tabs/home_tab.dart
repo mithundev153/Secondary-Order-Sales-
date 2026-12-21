@@ -59,14 +59,10 @@ class HomeTab extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Landing from the splash: the top bar, then each card, fade and rise in turn.
-                  DashboardEntrance(
-                    index: 0,
-                    child: HomeTopBar(
-                      name: auth.user.name,
-                      offline: offline,
-                      onAvatarTap: () => Scaffold.of(context).openDrawer(),
-                    ),
+                  HomeTopBar(
+                    name: auth.user.name,
+                    offline: offline,
+                    onAvatarTap: () => Scaffold.of(context).openDrawer(),
                   ),
                   const OfflineStatusBanner(padding: EdgeInsets.only(top: UISpace.space4)),
                   // First time online (and every 12 hours): everything for offline, with progress.
@@ -88,13 +84,13 @@ class HomeTab extends StatelessWidget {
                   // A little room on top, so the first card's shadow is not cut off.
                   padding: const EdgeInsets.fromLTRB(UISpace.paddingM, UISpace.space2, UISpace.paddingM, UISpace.space8),
                   children: [
-                    DashboardEntrance(index: 1, child: SalesMonthHero(stats: stats, loading: sales.loading)),
+                    SalesMonthHero(stats: stats, loading: sales.loading),
                     const SizedBox(height: UISpace.space5),
-                    DashboardEntrance(index: 2, child: SalesWeekCard(days: stats.week)),
+                    SalesWeekCard(days: stats.week),
                     const SizedBox(height: UISpace.space5),
-                    DashboardEntrance(index: 3, child: SalesTopCustomersCard(customers: stats.topCustomers)),
+                    SalesTopCustomersCard(customers: stats.topCustomers),
                     const SizedBox(height: UISpace.space5),
-                    DashboardEntrance(index: 4, child: SalesTrendCard(months: stats.months)),
+                    SalesTrendCard(months: stats.months),
                   ],
                 ),
               ),
@@ -106,3 +102,4 @@ class HomeTab extends StatelessWidget {
     );
   }
 }
+

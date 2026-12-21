@@ -39,9 +39,10 @@ class SearchFilterButton extends StatelessWidget {
           width: size,
           height: size,
           decoration: BoxDecoration(
-            color: AppColors.bgDefault,
+            color: active ? AppColors.primarySoft : AppColors.bgDefault,
             shape: BoxShape.circle,
-            border: Border.all(color: active ? AppColors.primary : AppColors.borderStrong),
+            border: Border.all(color: active ? AppColors.primary : AppColors.borderDefault, width: active ? 1.5 : 1),
+            boxShadow: const [BoxShadow(color: Color(0x0D0F172A), blurRadius: 14, offset: Offset(0, 4))],
           ),
           child: Stack(
             alignment: Alignment.center,

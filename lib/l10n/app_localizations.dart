@@ -1403,8 +1403,8 @@ abstract class AppLocalizations {
   /// No description provided for @salesProductCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} products'**
-  String salesProductCount(Object count);
+  /// **'{count, plural, =1{1 product} other{{count} products}}'**
+  String salesProductCount(int count);
 
   /// No description provided for @salesNoLines.
   ///
@@ -3877,6 +3877,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Customers'**
   String get tabCustomers;
+
+  /// No description provided for @profileEditShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get profileEditShort;
+
+  /// No description provided for @customersTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 customer} other{{count} customers}}'**
+  String customersTotal(int count);
+
+  /// No description provided for @quickDrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts'**
+  String get quickDrafts;
+
+  /// No description provided for @quickNewCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'New customer'**
+  String get quickNewCustomer;
+
+  /// No description provided for @filterToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get filterToday;
+
+  /// No description provided for @filterLast7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get filterLast7Days;
+
+  /// No description provided for @filterThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get filterThisMonth;
+
+  /// No description provided for @filterLastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month'**
+  String get filterLastMonth;
+
+  /// No description provided for @filterCustomRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom range'**
+  String get filterCustomRange;
+
+  /// No description provided for @filtersNoneChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing chosen: showing everything'**
+  String get filtersNoneChosen;
+
+  /// No description provided for @filtersChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 filter chosen} other{{count} filters chosen}}'**
+  String filtersChosen(int count);
+
+  /// No description provided for @filtersReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get filtersReset;
+
+  /// No description provided for @salesSearchResults.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 result for \"{query}\"} other{{count} results for \"{query}\"}}'**
+  String salesSearchResults(int count, String query);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

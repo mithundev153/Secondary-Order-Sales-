@@ -641,5 +641,18 @@
   "approvalsNotApprover": "আপনি কোনো লেভেলে অনুমোদনকারী নন",
   "approvalsNotApproverHint": "Odoo-তে আপনার ইউজার কোনো সেলস চ্যানেলের অনুমোদন গ্রুপে নেই (যেমন Sales Zonal Manager, Head of Sale, Head of Account)। সঠিক গ্রুপে যোগ করতে অ্যাডমিনকে বলুন।",
   "approvalsYourLevels": "আপনি অনুমোদন করেন:",
-  "tabCustomers": "কাস্টমার"
+  "tabCustomers": "কাস্টমার",
+  "profileEditShort": "এডিট",
+  "customersTotal": "{count}জন কাস্টমার",
+  "quickDrafts": "ড্রাফট",
+  "quickNewCustomer": "নতুন কাস্টমার",
+  "filterToday": "আজ",
+  "filterLast7Days": "গত ৭ দিন",
+  "filterThisMonth": "এই মাস",
+  "filterLastMonth": "গত মাস",
+  "filterCustomRange": "নিজে বাছুন",
+  "filtersNoneChosen": "কিছু বাছা হয়নি: সব দেখাচ্ছে",
+  "filtersChosen": "{count}টি ফিল্টার বাছা হয়েছে",
+  "filtersReset": "রিসেট",
+  "salesSearchResults": "\"{query}\" এর জন্য {count}টি ফলাফল"
 }

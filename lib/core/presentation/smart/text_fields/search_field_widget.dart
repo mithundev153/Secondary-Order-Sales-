@@ -101,6 +101,9 @@ class SearchFieldWidget<T> extends StatelessWidget {
   final VoidCallback? onTap;
   final FocusNode? focusNode;
 
+  /// A search is running: a small spinner takes the clear button's place.
+  final bool busy;
+
   const SearchFieldWidget({
     super.key,
     required this.controller,
@@ -119,6 +122,7 @@ class SearchFieldWidget<T> extends StatelessWidget {
     this.readOnly = false,
     this.onTap,
     this.focusNode,
+    this.busy = false,
   });
 
   /// The field's height, and the side of the round button beside it.
@@ -133,15 +137,21 @@ class SearchFieldWidget<T> extends StatelessWidget {
 
   bool get _hasSuggestions => showSuggestions && suggestions.isNotEmpty;
 
-  /// The pill outline: fully rounded ends.
+  /// The pill outline: fully rounded ends, a hairline until focused.
   static final OutlineInputBorder _border = OutlineInputBorder(
     borderRadius: BorderRadius.circular(height),
-    borderSide: const BorderSide(color: AppColors.borderStrong),
+    borderSide: const BorderSide(color: AppColors.borderDefault),
   );
 
   /// Rebuilds on the controller alone, so the clear button can follow the text
   /// without the screen holding the query in its own state.
   Widget? _buildSuffix() {
+    if (busy) {
+      return const Padding(
+        padding: EdgeInsets.all(14),
+        child: SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+      );
+    }
     final clear = onClear;
     if (clear == null) return suffixIcon;
 
@@ -171,8 +181,14 @@ class SearchFieldWidget<T> extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: SizedBox(
+                child: Container(
                   height: height,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(height),
+                    boxShadow: enabled
+                        ? const [BoxShadow(color: Color(0x0D0F172A), blurRadius: 14, offset: Offset(0, 4))]
+                        : null,
+                  ),
                   child: TextField(
                     controller: controller,
                     focusNode: focusNode,
@@ -193,7 +209,7 @@ class SearchFieldWidget<T> extends StatelessWidget {
                       border: _border,
                       enabledBorder: _border,
                       disabledBorder: _border.copyWith(borderSide: const BorderSide(color: AppColors.borderDefault)),
-                      focusedBorder: _border.copyWith(borderSide: const BorderSide(color: AppColors.primary)),
+                      focusedBorder: _border.copyWith(borderSide: const BorderSide(color: AppColors.primary, width: 1.5)),
                     ),
                   ),
                 ),

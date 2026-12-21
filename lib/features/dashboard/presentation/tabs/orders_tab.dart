@@ -25,15 +25,7 @@ class OrdersTab extends StatelessWidget {
         UISpace.paddingM,
         UISpace.space8,
       ),
-      header: Padding(
-        padding: const EdgeInsets.only(bottom: UISpace.space4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            TitleLarge(l.tabOrders),
-          ],
-        ),
-      ),
+      header: TabPageHeader(title: l.tabOrders),
     );
   }
 }

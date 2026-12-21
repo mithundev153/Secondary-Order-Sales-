@@ -720,8 +720,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get salesOrderLines => 'Order lines';
 
   @override
-  String salesProductCount(Object count) {
-    return '$count products';
+  String salesProductCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count products', one: '1 product');
+    return '$_temp0';
   }
 
   @override
@@ -2133,4 +2134,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tabCustomers => 'Customers';
+
+  @override
+  String get profileEditShort => 'Edit';
+
+  @override
+  String customersTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count customers', one: '1 customer');
+    return '$_temp0';
+  }
+
+  @override
+  String get quickDrafts => 'Drafts';
+
+  @override
+  String get quickNewCustomer => 'New customer';
+
+  @override
+  String get filterToday => 'Today';
+
+  @override
+  String get filterLast7Days => 'Last 7 days';
+
+  @override
+  String get filterThisMonth => 'This month';
+
+  @override
+  String get filterLastMonth => 'Last month';
+
+  @override
+  String get filterCustomRange => 'Custom range';
+
+  @override
+  String get filtersNoneChosen => 'Nothing chosen: showing everything';
+
+  @override
+  String filtersChosen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count filters chosen',
+      one: '1 filter chosen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filtersReset => 'Reset';
+
+  @override
+  String salesSearchResults(int count, String query) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results for \"$query\"',
+      one: '1 result for \"$query\"',
+    );
+    return '$_temp0';
+  }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gbserp/core/presentation/smart/detail/count_up_text.dart';
 import 'package:gbserp/core/presentation/smart/dashboard/dashboard_divider.dart';
 import 'package:gbserp/core/presentation/smart/dashboard/dashboard_section_card.dart';
 import 'package:gbserp/core/presentation/smart/detail/detail_amount_tap.dart';
@@ -70,7 +71,7 @@ class DetailPaymentSummaryCard extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerRight,
-                    child: HeadlineSmall(total, color: AppColors.fgDefault, maxLines: 1),
+                    child: CountUpText(total, builder: (t) => HeadlineSmall(t, color: AppColors.fgDefault, maxLines: 1)),
                   ),
                 ),
               ),
@@ -136,7 +137,7 @@ class DetailSummaryRow extends StatelessWidget {
           fullFormat: fullFormat,
           shown: value,
           label: label,
-          child: LabelBold(value, color: valueColor, maxLines: 1),
+          child: CountUpText(value, builder: (t) => LabelBold(t, color: valueColor, maxLines: 1)),
         ),
       ],
     );

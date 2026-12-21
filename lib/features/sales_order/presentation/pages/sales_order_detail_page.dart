@@ -286,7 +286,9 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
     final deliveryAuth = deliveryAuthLabel(l, order.deliveryAuth);
     final discount = detail.lines.fold(0.0, (sum, line) => sum + line.discAmount + line.finalDisc);
 
-    return DetailHeroScaffold(
+    // The figures on this page count up as it opens (see CountUpText).
+    return CountUpScope(
+      child: DetailHeroScaffold(
       onRefresh: () => _cubit.load(widget.orderId),
       bar: (layout) => DetailHeroBar(
         title: order.number,
@@ -326,6 +328,7 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
           format: (v) => money(v, currency),
           date: order.date,
           struck: cancelled,
+          countUp: true,
         ),
         breakdown: DetailHeroBreakdown(
           figures: [
@@ -574,6 +577,7 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
         ),
         _ => null,
       },
+      ),
     );
   }
 }
@@ -734,7 +738,7 @@ class _Progress extends StatelessWidget {
           ),
         ),
         const SizedBox(width: UISpace.space2),
-        CaptionBold('${qtyText(done)} / ${qtyText(of)} $uom'),
+        CountUpText('${qtyText(done)} / ${qtyText(of)} $uom', builder: (t) => CaptionBold(t)),
       ],
     );
   }
