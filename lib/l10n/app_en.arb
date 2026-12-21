@@ -1101,7 +1101,6 @@
   "salesDashShare": "{percent}% of month",
   "@salesDashShare": {"placeholders": {"percent": {"type": "int"}}},
   "salesDashRecentOrders": "Recent orders",
-  "salesDashThisMonth": "this month",
   "salesDashMore": "More",
   "salesDashNoLastMonth": "Nothing last month",
   "salesDashFromLastMonth": "vs last month",
@@ -1120,10 +1119,19 @@
   "@salesDashTotalInMonths": {"placeholders": {"amount": {"type": "String"}}},
   "salesDashBestDay": "Best day",
   "salesDashNewThisMonth": "New this month",
-  "salesDashMore": "More",
   "salesDashMoreCount": "See all {count}",
   "@salesDashMoreCount": {"placeholders": {"count": {"type": "int"}}},
   "drawerLanguage": "Language",
-  "drawerAllSynced": "All synced"
+  "drawerAllSynced": "All synced",
+  "passwordForgotBody": "Enter your login or email. Odoo will email you a link to set a new password.",
+  "passwordSendLink": "Send reset link",
+  "passwordResendEmail": "Send again",
+  "passwordResetNoUser": "No account with this login or email. Check it and try again.",
+  "passwordResetNoEmail": "Your account has no email address, so a reset link can't be sent. Ask your admin to reset your password.",
+  "passwordResetMailFailed": "The server couldn't send the email right now. Try again later, or ask your admin.",
+  "passwordResetUnavailable": "Password reset is switched off on the server. Ask your admin to reset your password.",
+  "passwordResetTipSpam": "Not in your inbox? Look in Spam or Promotions.",
+  "passwordResetTipNetwork": "The link opens the company's Odoo page: open it where Odoo can be reached (e.g. on the office network).",
+  "passwordResetTipExpiry": "The link works once and for a limited time. If it has expired, send it again."
 
 }

@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:dio/dio.dart';
 import 'package:gbserp/core/common/auth/auth_tokens.dart';
 import 'package:gbserp/core/error/exceptions.dart';
@@ -97,37 +99,55 @@ class AuthOdooDataSource implements AuthRemoteDataSource {
 
   // --- Passwords -------------------------------------------------------------------------------
 
-  /// Odoo emails the user a link to set a new password. The challenge it returns has no code
-  /// ([PasswordResetChallenge.codeLength] 0): the forgot-password page then says "check your email".
+  /// Odoo emails the user a link to set a new password (the web's "Reset Password",
+  /// `res.users.action_reset_password`, which sends at once and raises if the mail server
+  /// fails). The challenge it returns has no code ([PasswordResetChallenge.codeLength] 0): the
+  /// forgot-password page then says "check your email".
+  ///
+  /// The account is found by its login or its email. Failures come back as tokens the page puts
+  /// in words: `resetNoUser`, `resetNoEmail`, `resetMailFailed`, `resetUnavailable`.
   @override
   Future<PasswordResetChallenge> requestPasswordReset({required String username}) async {
     final odoo = _odoo;
-    if (odoo == null || !odoo.isConfigured) {
-      throw ServerException('Ask your Odoo admin to reset your password, or use "Reset Password" on the Odoo login page.');
-    }
+    if (odoo == null || !odoo.isConfigured) throw ServerException('resetUnavailable');
+    final id = username.trim();
     try {
       final users = await odoo.searchRead(
         'res.users',
         domain: [
-          ['login', '=', username.trim()],
+          '|',
+          ['login', '=ilike', id],
+          ['email', '=ilike', id],
         ],
-        fields: const ['email'],
+        fields: const ['email', 'login'],
         limit: 1,
       );
-      if (users.isEmpty) throw ServerException('No Odoo user with this login');
+      if (users.isEmpty) throw ServerException('resetNoUser');
       final user = users.first;
+      final email = user['email'] is String ? (user['email'] as String).trim() : '';
+      if (email.isEmpty) throw ServerException('resetNoEmail');
+      developer.log('Password reset email for user ${user['id']}', name: 'odoo');
       await odoo.call('res.users', 'action_reset_password', ids: [user['id'] as int]);
-      return PasswordResetChallenge(challengeId: 'email', sentTo: _maskEmail('${user['email'] ?? ''}'), codeLength: 0);
+      return PasswordResetChallenge(challengeId: 'email', sentTo: _maskEmail(email), codeLength: 0);
     } on OdooException catch (e) {
       if (e.transportToken != null) throw NetworkException(e.transportToken!);
-      throw ServerException(e.message.isEmpty ? 'Could not send the reset email' : e.message);
+      developer.log('Password reset failed: ${e.message}', name: 'odoo');
+      final text = e.message.toLowerCase();
+      // No auth_signup (the method is missing) or resets switched off on the server.
+      if (text.contains('action_reset_password') || text.contains('reset password is disabled')) {
+        throw ServerException('resetUnavailable');
+      }
+      if (text.contains('mail') || text.contains('smtp') || text.contains('connection')) {
+        throw ServerException('resetMailFailed');
+      }
+      throw ServerException(e.message.isEmpty ? 'resetMailFailed' : e.message);
     }
   }
 
   /// Odoo resets through the emailed link, not with a code.
   @override
   Future<void> resetPassword({required String challengeId, required String code, required String newPassword}) =>
-      throw ServerException('Open the link Odoo emailed you to set a new password.');
+      throw ServerException('resetByLink');
 
   /// Signs in with [currentPassword] (which also checks it), then changes the password in that
   /// session: `res.users.change_password` changes the signed-in user's own password.

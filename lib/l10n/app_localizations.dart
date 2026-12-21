@@ -2243,7 +2243,7 @@ abstract class AppLocalizations {
   /// No description provided for @passwordForgotBody.
   ///
   /// In en, this message translates to:
-  /// **'Enter your login. We\'ll send a reset link (or a code) to the email or phone on your account.'**
+  /// **'Enter your login or email. Odoo will email you a link to set a new password.'**
   String get passwordForgotBody;
 
   /// No description provided for @passwordSendCode.
@@ -3986,12 +3986,6 @@ abstract class AppLocalizations {
   /// **'Recent orders'**
   String get salesDashRecentOrders;
 
-  /// No description provided for @salesDashThisMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'this month'**
-  String get salesDashThisMonth;
-
   /// No description provided for @salesDashMore.
   ///
   /// In en, this message translates to:
@@ -4009,6 +4003,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'vs last month'**
   String get salesDashFromLastMonth;
+
+  /// No description provided for @salesDashThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'this month'**
+  String get salesDashThisMonth;
 
   /// No description provided for @salesDashOrderedThisMonth.
   ///
@@ -4087,6 +4087,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All synced'**
   String get drawerAllSynced;
+
+  /// No description provided for @passwordSendLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reset link'**
+  String get passwordSendLink;
+
+  /// No description provided for @passwordResendEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again'**
+  String get passwordResendEmail;
+
+  /// No description provided for @passwordResetNoUser.
+  ///
+  /// In en, this message translates to:
+  /// **'No account with this login or email. Check it and try again.'**
+  String get passwordResetNoUser;
+
+  /// No description provided for @passwordResetNoEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has no email address, so a reset link can\'t be sent. Ask your admin to reset your password.'**
+  String get passwordResetNoEmail;
+
+  /// No description provided for @passwordResetMailFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The server couldn\'t send the email right now. Try again later, or ask your admin.'**
+  String get passwordResetMailFailed;
+
+  /// No description provided for @passwordResetUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset is switched off on the server. Ask your admin to reset your password.'**
+  String get passwordResetUnavailable;
+
+  /// No description provided for @passwordResetTipSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in your inbox? Look in Spam or Promotions.'**
+  String get passwordResetTipSpam;
+
+  /// No description provided for @passwordResetTipNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'The link opens the company\'s Odoo page: open it where Odoo can be reached (e.g. on the office network).'**
+  String get passwordResetTipNetwork;
+
+  /// No description provided for @passwordResetTipExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'The link works once and for a limited time. If it has expired, send it again.'**
+  String get passwordResetTipExpiry;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

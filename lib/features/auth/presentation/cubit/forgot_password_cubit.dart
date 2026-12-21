@@ -70,7 +70,16 @@ class ForgotPasswordCubit extends Cubit<ForgotPasswordState> {
     result.fold((failure) => emit(state.copyWith(loading: false, failure: () => failure)), (challenge) {
       // No code to type: a reset link went by email instead (Odoo). Nothing more to do here.
       if (challenge.codeLength == 0) {
-        emit(state.copyWith(step: ForgotPasswordStep.done, challenge: challenge, loading: false));
+        emit(
+          state.copyWith(
+            step: ForgotPasswordStep.done,
+            challenge: challenge,
+            loading: false,
+            // A minute before the email can be sent again.
+            resendIn: challenge.resendAfter.inSeconds,
+          ),
+        );
+        _countDown();
         return;
       }
       emit(

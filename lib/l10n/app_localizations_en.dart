@@ -1205,8 +1205,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordForgotTitle => 'Forgot password';
 
   @override
-  String get passwordForgotBody =>
-      'Enter your login. We\'ll send a reset link (or a code) to the email or phone on your account.';
+  String get passwordForgotBody => 'Enter your login or email. Odoo will email you a link to set a new password.';
 
   @override
   String get passwordSendCode => 'Send code';
@@ -2216,9 +2215,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get salesDashRecentOrders => 'Recent orders';
 
   @override
-  String get salesDashThisMonth => 'this month';
-
-  @override
   String get salesDashMore => 'More';
 
   @override
@@ -2226,6 +2222,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get salesDashFromLastMonth => 'vs last month';
+
+  @override
+  String get salesDashThisMonth => 'this month';
 
   @override
   String get salesDashOrderedThisMonth => 'ordered this month';
@@ -2271,4 +2270,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get drawerAllSynced => 'All synced';
+
+  @override
+  String get passwordSendLink => 'Send reset link';
+
+  @override
+  String get passwordResendEmail => 'Send again';
+
+  @override
+  String get passwordResetNoUser => 'No account with this login or email. Check it and try again.';
+
+  @override
+  String get passwordResetNoEmail =>
+      'Your account has no email address, so a reset link can\'t be sent. Ask your admin to reset your password.';
+
+  @override
+  String get passwordResetMailFailed =>
+      'The server couldn\'t send the email right now. Try again later, or ask your admin.';
+
+  @override
+  String get passwordResetUnavailable =>
+      'Password reset is switched off on the server. Ask your admin to reset your password.';
+
+  @override
+  String get passwordResetTipSpam => 'Not in your inbox? Look in Spam or Promotions.';
+
+  @override
+  String get passwordResetTipNetwork =>
+      'The link opens the company\'s Odoo page: open it where Odoo can be reached (e.g. on the office network).';
+
+  @override
+  String get passwordResetTipExpiry => 'The link works once and for a limited time. If it has expired, send it again.';
 }

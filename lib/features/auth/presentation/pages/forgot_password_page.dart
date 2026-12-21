@@ -131,7 +131,7 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
           ),
           const SizedBox(height: UISpace.space5),
           SmartButton.primary(
-            label: l.passwordSendCode,
+            label: l.passwordSendLink,
             trailingIcon: Icons.arrow_forward_rounded,
             loading: state.loading,
             onPressed: _sendCode,
@@ -229,8 +229,59 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
         TitleLarge(title, align: TextAlign.center),
         const SizedBox(height: UISpace.space2),
         BodySmall(body, color: AppColors.fgMuted, align: TextAlign.center),
+        if (byEmail) ...[
+          const SizedBox(height: UISpace.space4),
+          // What to do with the email, and when it does not come.
+          Container(
+            padding: const EdgeInsets.all(UISpace.space3),
+            decoration: BoxDecoration(color: AppColors.bgMuted, borderRadius: BorderRadius.circular(14)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (icon, tip) in [
+                  (Icons.mail_outline_rounded, l.passwordResetTipSpam),
+                  (Icons.wifi_rounded, l.passwordResetTipNetwork),
+                  (Icons.timer_outlined, l.passwordResetTipExpiry),
+                ])
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: UISpace.space1),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(icon, size: 16, color: AppColors.fgMuted),
+                        const SizedBox(width: UISpace.space2),
+                        Expanded(child: Caption(tip, color: AppColors.fgSoft)),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: UISpace.space5),
         SmartButton.primary(label: l.passwordBackToSignIn, onPressed: () => Navigator.of(context).pop()),
+        if (byEmail) ...[
+          const SizedBox(height: UISpace.space2),
+          Row(
+            children: [
+              Expanded(
+                child: SmartButton.ghost(
+                  label: l.passwordUseAnotherId,
+                  size: SmartButtonSize.sm,
+                  onPressed: state.loading ? null : _cubit.changeId,
+                ),
+              ),
+              Expanded(
+                child: SmartButton.ghost(
+                  label: state.resendIn > 0 ? l.passwordResendIn(state.resendIn) : l.passwordResendEmail,
+                  size: SmartButtonSize.sm,
+                  loading: state.loading,
+                  onPressed: state.loading || state.resendIn > 0 ? null : () => _cubit.sendCode(),
+                ),
+              ),
+            ],
+          ),
+        ],
       ],
     );
   }

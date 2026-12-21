@@ -358,7 +358,6 @@
   "notifyAcceptanceBody": "{number}-এর {count}টি কারণ ম্যানেজারের অনুমোদনের অপেক্ষায়।",
   "salesOverLimitShort": "লিমিট পার",
   "passwordForgotTitle": "পাসওয়ার্ড ভুলে গেছেন",
-  "passwordForgotBody": "আপনার কর্মী আইডি দিন। অ্যাকাউন্টের ফোন বা ইমেইলে একটি কোড পাঠানো হবে।",
   "passwordSendCode": "কোড পাঠান",
   "passwordStepId": "আইডি",
   "passwordStepCode": "কোড",
@@ -391,7 +390,6 @@
   "passwordResetLinkTitle": "ইমেইল দেখুন",
   "passwordResetLinkBody": "{destination}-এ একটি লিংক পাঠানো হয়েছে। লিংক খুলে নতুন পাসওয়ার্ড দিন, তারপর এখানে সাইন ইন করুন।",
   "passwordResetLinkBodyGeneric": "আপনার ইমেইলে একটি লিংক পাঠানো হয়েছে। লিংক খুলে নতুন পাসওয়ার্ড দিন, তারপর এখানে সাইন ইন করুন।",
-
   "passwordForgotBody": "আপনার লগইন দিন। অ্যাকাউন্টের ইমেইল বা ফোনে রিসেট লিংক (বা কোড) পাঠানো হবে।",
   "profileWorkTitle": "কাজ",
   "profileEmail": "ইমেইল",
@@ -660,8 +658,6 @@
   "salesDashLast7Days": "গত ৭ দিন",
   "salesDashShare": "মাসের {percent}%",
   "salesDashRecentOrders": "সাম্প্রতিক অর্ডার",
-  "salesDashThisMonth": "এই মাসে",
-  "salesDashMore": "আরো",
   "salesDashNoLastMonth": "গত মাসে কিছু নেই",
   "salesDashFromLastMonth": "গত মাসের তুলনায়",
   "salesDashThisMonth": "এই মাসে",
@@ -678,5 +674,15 @@
   "salesDashMore": "আরো",
   "salesDashMoreCount": "সব {count}জন দেখুন",
   "drawerLanguage": "ভাষা",
-  "drawerAllSynced": "সব সিঙ্ক হয়েছে"
+  "drawerAllSynced": "সব সিঙ্ক হয়েছে",
+  "passwordForgotBody": "আপনার লগইন বা ইমেইল দিন। নতুন পাসওয়ার্ড দেওয়ার লিংক Odoo আপনার ইমেইলে পাঠাবে।",
+  "passwordSendLink": "রিসেট লিংক পাঠান",
+  "passwordResendEmail": "আবার পাঠান",
+  "passwordResetNoUser": "এই লগইন বা ইমেইলে কোনো অ্যাকাউন্ট নেই। দেখে আবার চেষ্টা করুন।",
+  "passwordResetNoEmail": "আপনার অ্যাকাউন্টে কোনো ইমেইল নেই, তাই রিসেট লিংক পাঠানো যাচ্ছে না। পাসওয়ার্ড রিসেট করতে অ্যাডমিনকে বলুন।",
+  "passwordResetMailFailed": "সার্ভার এখন ইমেইল পাঠাতে পারছে না। পরে আবার চেষ্টা করুন, বা অ্যাডমিনকে বলুন।",
+  "passwordResetUnavailable": "সার্ভারে পাসওয়ার্ড রিসেট বন্ধ। পাসওয়ার্ড রিসেট করতে অ্যাডমিনকে বলুন।",
+  "passwordResetTipSpam": "ইনবক্সে না পেলে Spam বা Promotions দেখুন।",
+  "passwordResetTipNetwork": "লিংকটি কোম্পানির Odoo পেজ খোলে: যেখান থেকে Odoo পাওয়া যায় সেখানে খুলুন (যেমন অফিসের নেটওয়ার্কে)।",
+  "passwordResetTipExpiry": "লিংক একবারই এবং নির্দিষ্ট সময় পর্যন্ত কাজ করে। মেয়াদ শেষ হলে আবার পাঠান।"
 }

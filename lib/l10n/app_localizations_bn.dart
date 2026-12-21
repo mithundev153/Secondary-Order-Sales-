@@ -1203,7 +1203,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get passwordForgotTitle => 'পাসওয়ার্ড ভুলে গেছেন';
 
   @override
-  String get passwordForgotBody => 'আপনার লগইন দিন। অ্যাকাউন্টের ইমেইল বা ফোনে রিসেট লিংক (বা কোড) পাঠানো হবে।';
+  String get passwordForgotBody => 'আপনার লগইন বা ইমেইল দিন। নতুন পাসওয়ার্ড দেওয়ার লিংক Odoo আপনার ইমেইলে পাঠাবে।';
 
   @override
   String get passwordSendCode => 'কোড পাঠান';
@@ -2199,9 +2199,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get salesDashRecentOrders => 'সাম্প্রতিক অর্ডার';
 
   @override
-  String get salesDashThisMonth => 'এই মাসে';
-
-  @override
   String get salesDashMore => 'আরো';
 
   @override
@@ -2209,6 +2206,9 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get salesDashFromLastMonth => 'গত মাসের তুলনায়';
+
+  @override
+  String get salesDashThisMonth => 'এই মাসে';
 
   @override
   String get salesDashOrderedThisMonth => 'এই মাসে অর্ডার করেছে';
@@ -2254,4 +2254,33 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get drawerAllSynced => 'সব সিঙ্ক হয়েছে';
+
+  @override
+  String get passwordSendLink => 'রিসেট লিংক পাঠান';
+
+  @override
+  String get passwordResendEmail => 'আবার পাঠান';
+
+  @override
+  String get passwordResetNoUser => 'এই লগইন বা ইমেইলে কোনো অ্যাকাউন্ট নেই। দেখে আবার চেষ্টা করুন।';
+
+  @override
+  String get passwordResetNoEmail =>
+      'আপনার অ্যাকাউন্টে কোনো ইমেইল নেই, তাই রিসেট লিংক পাঠানো যাচ্ছে না। পাসওয়ার্ড রিসেট করতে অ্যাডমিনকে বলুন।';
+
+  @override
+  String get passwordResetMailFailed => 'সার্ভার এখন ইমেইল পাঠাতে পারছে না। পরে আবার চেষ্টা করুন, বা অ্যাডমিনকে বলুন।';
+
+  @override
+  String get passwordResetUnavailable => 'সার্ভারে পাসওয়ার্ড রিসেট বন্ধ। পাসওয়ার্ড রিসেট করতে অ্যাডমিনকে বলুন।';
+
+  @override
+  String get passwordResetTipSpam => 'ইনবক্সে না পেলে Spam বা Promotions দেখুন।';
+
+  @override
+  String get passwordResetTipNetwork =>
+      'লিংকটি কোম্পানির Odoo পেজ খোলে: যেখান থেকে Odoo পাওয়া যায় সেখানে খুলুন (যেমন অফিসের নেটওয়ার্কে)।';
+
+  @override
+  String get passwordResetTipExpiry => 'লিংক একবারই এবং নির্দিষ্ট সময় পর্যন্ত কাজ করে। মেয়াদ শেষ হলে আবার পাঠান।';
 }
