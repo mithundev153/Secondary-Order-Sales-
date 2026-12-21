@@ -11,16 +11,6 @@ import 'package:gbserp/features/auth/data/models/auth_user_model.dart';
 import 'package:gbserp/features/auth/data/models/login_response_model.dart';
 import 'package:gbserp/features/auth/domain/entities/password_reset_challenge.dart';
 
-/// Sign-in on Odoo itself, with the user's own Odoo login and password.
-///
-/// The External JSON-2 API has no sign-in (it works with an API key), so the password is checked
-/// by Odoo's web login, `/web/session/authenticate`, as the Odoo web page does. The Odoo user id
-/// becomes the app user's id, so the orders the app makes carry the right salesperson.
-///
-/// * Change password: signs in with the current password, then `res.users.change_password` in that
-///   session, so it is the user's own password that changes.
-/// * Forgot password: with the API key, Odoo emails the user its reset link (the
-///   `action_reset_password` of the web's "Reset Password"); there is no code to type.
 class AuthOdooDataSource implements AuthRemoteDataSource {
   AuthOdooDataSource({Dio? dio, String? database, OdooClient? odoo, Future<String?> Function()? currentLogin})
     : _database = database ?? Env.odooDb,
