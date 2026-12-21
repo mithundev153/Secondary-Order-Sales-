@@ -1132,6 +1132,9 @@
   "passwordResetUnavailable": "Password reset is switched off on the server. Ask your admin to reset your password.",
   "passwordResetTipSpam": "Not in your inbox? Look in Spam or Promotions.",
   "passwordResetTipNetwork": "The link opens the company's Odoo page: open it where Odoo can be reached (e.g. on the office network).",
-  "passwordResetTipExpiry": "The link works once and for a limited time. If it has expired, send it again."
+  "passwordResetTipExpiry": "The link works once and for a limited time. If it has expired, send it again.",
+  "passwordCurrentHint": "The password you sign in with now",
+  "passwordNewHint": "e.g. Rahim@2026 (8+ letters and numbers)",
+  "passwordConfirmHint": "Type the new password again"
 
 }

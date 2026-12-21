@@ -4141,6 +4141,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The link works once and for a limited time. If it has expired, send it again.'**
   String get passwordResetTipExpiry;
+
+  /// No description provided for @passwordCurrentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The password you sign in with now'**
+  String get passwordCurrentHint;
+
+  /// No description provided for @passwordNewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Rahim@2026 (8+ letters and numbers)'**
+  String get passwordNewHint;
+
+  /// No description provided for @passwordConfirmHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the new password again'**
+  String get passwordConfirmHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -2301,4 +2301,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get passwordResetTipExpiry => 'The link works once and for a limited time. If it has expired, send it again.';
+
+  @override
+  String get passwordCurrentHint => 'The password you sign in with now';
+
+  @override
+  String get passwordNewHint => 'e.g. Rahim@2026 (8+ letters and numbers)';
+
+  @override
+  String get passwordConfirmHint => 'Type the new password again';
 }

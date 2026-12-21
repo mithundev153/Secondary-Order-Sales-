@@ -2283,4 +2283,13 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get passwordResetTipExpiry => 'লিংক একবারই এবং নির্দিষ্ট সময় পর্যন্ত কাজ করে। মেয়াদ শেষ হলে আবার পাঠান।';
+
+  @override
+  String get passwordCurrentHint => 'এখন যে পাসওয়ার্ড দিয়ে লগইন করেন';
+
+  @override
+  String get passwordNewHint => 'যেমন Rahim@2026 (৮+ অক্ষর ও সংখ্যা)';
+
+  @override
+  String get passwordConfirmHint => 'নতুন পাসওয়ার্ডটি আবার লিখুন';
 }

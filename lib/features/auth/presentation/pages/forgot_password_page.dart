@@ -191,6 +191,7 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
           SmartTextField(
             controller: _confirm,
             label: l.passwordConfirmLabel,
+            hint: l.passwordConfirmHint,
             prefixIcon: Icons.lock_reset_rounded,
             obscureText: true,
             enabled: !state.loading,

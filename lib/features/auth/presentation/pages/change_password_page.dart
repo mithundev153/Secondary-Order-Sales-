@@ -91,6 +91,7 @@ class _ChangePasswordViewState extends State<_ChangePasswordView> {
                       SmartTextField(
                         controller: _current,
                         label: l.passwordCurrentLabel,
+                        hint: l.passwordCurrentHint,
                         prefixIcon: Icons.lock_outline_rounded,
                         obscureText: true,
                         enabled: !state.loading,
@@ -101,6 +102,8 @@ class _ChangePasswordViewState extends State<_ChangePasswordView> {
                       SmartTextField(
                         controller: _password,
                         label: l.passwordNewLabel,
+                        // An example that meets the rules: 8+ characters, a letter and a number.
+                        hint: l.passwordNewHint,
                         prefixIcon: Icons.lock_open_rounded,
                         obscureText: true,
                         enabled: !state.loading,
@@ -112,6 +115,7 @@ class _ChangePasswordViewState extends State<_ChangePasswordView> {
                       SmartTextField(
                         controller: _confirm,
                         label: l.passwordConfirmLabel,
+                        hint: l.passwordConfirmHint,
                         prefixIcon: Icons.lock_reset_rounded,
                         obscureText: true,
                         enabled: !state.loading,
