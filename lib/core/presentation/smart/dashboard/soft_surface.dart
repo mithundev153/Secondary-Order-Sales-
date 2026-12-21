@@ -25,9 +25,9 @@ class SoftCard extends StatefulWidget {
     this.accent,
   });
 
+  /// One soft shadow: cheap to draw while a long page scrolls.
   static const List<BoxShadow> shadow = [
-    BoxShadow(color: Color(0x0D0F172A), blurRadius: 16, offset: Offset(0, 6)),
-    BoxShadow(color: Color(0x080F172A), blurRadius: 2, offset: Offset(0, 1)),
+    BoxShadow(color: Color(0x0F0F172A), blurRadius: 10, offset: Offset(0, 4)),
   ];
 
   @override

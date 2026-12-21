@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -59,9 +61,26 @@ class _DashboardView extends StatefulWidget {
 class _DashboardViewState extends State<_DashboardView> {
   static const _tabs = [HomeTab(), OrdersTab(), MyCustomersPage(embedded: true), ProfileTab()];
 
-  /// Tabs built so far. A tab is built on its first visit rather than all at start-up; once built,
-  /// the IndexedStack keeps it alive (its scroll position, its search).
+  /// Tabs built so far. The dashboard is built at once and the others a moment after it has
+  /// landed (not on their first tap, which made that tap lag); once built, the IndexedStack keeps
+  /// each alive (its scroll position, its search).
   final Set<int> _builtTabs = {0};
+
+  Timer? _warmUp;
+
+  @override
+  void initState() {
+    super.initState();
+    _warmUp = Timer(const Duration(milliseconds: 900), () {
+      if (mounted) setState(() => _builtTabs.addAll(List.generate(_tabs.length, (i) => i)));
+    });
+  }
+
+  @override
+  void dispose() {
+    _warmUp?.cancel();
+    super.dispose();
+  }
 
   bool _isExitDialogShowing = false;
 
@@ -153,16 +172,16 @@ class _DashboardViewState extends State<_DashboardView> {
                 body: IndexedStack(
                   index: current,
                   children: [
-                    // Each tab fades and rises in as it comes into view; it keeps its state.
+                    // Each tab paints on its own layer, so the bar's animation (and the other
+                    // tabs) never make it repaint.
                     for (final (i, tab) in _tabs.indexed)
-                      _builtTabs.contains(i) || i == current
-                          ? TabEntrance(active: i == current, child: tab)
-                          : const SizedBox.shrink(),
+                      _builtTabs.contains(i) || i == current ? RepaintBoundary(child: tab) : const SizedBox.shrink(),
                   ],
                 ),
                 // Dashboard · Orders · (+) · Customers · Profile. Orders carries what still waits to
                 // reach Odoo (red when a sync failed); the round button starts a new sales order.
-                bottomNavigationBar: BlocBuilder<SyncCubit, SyncState>(
+                bottomNavigationBar: RepaintBoundary(
+                  child: BlocBuilder<SyncCubit, SyncState>(
                   buildWhen: (a, b) => a.pending != b.pending || a.failed != b.failed,
                   builder: (context, sync) => DashboardBottomNav(
                     currentIndex: current,
@@ -184,6 +203,7 @@ class _DashboardViewState extends State<_DashboardView> {
                       onTap: () => DashboardActions.newOrder(Navigator.of(context), context.read<SalesOrdersCubit>()),
                     ),
                   ),
+                ),
                 ),
               ),
             ),

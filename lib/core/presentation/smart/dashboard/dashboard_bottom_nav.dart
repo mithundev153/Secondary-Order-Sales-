@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
@@ -37,9 +36,8 @@ class DashboardBottomNavAction {
 /// to brand 800): a pill inset from the screen edges, the tabs split either side of a round
 /// button in the middle, and a soft light tile under the current tab.
 ///
-/// On a tap the tile stretches towards the new tab — its leading edge first, the trailing edge
-/// catching up — the new icon hops with a ripple behind it, and the round button turns as it is
-/// pressed. Taps give a light haptic; all motion stops when the phone asks for reduced motion.
+/// On a tap the tile slides to the new tab and its icon turns white. Taps give a light haptic;
+/// all motion stops when the phone asks for reduced motion.
 class DashboardBottomNav extends StatefulWidget {
   final List<DashboardBottomNavItem> items;
   final int currentIndex;
@@ -69,7 +67,7 @@ class DashboardBottomNav extends StatefulWidget {
 }
 
 class _DashboardBottomNavState extends State<DashboardBottomNav> with SingleTickerProviderStateMixin {
-  late final AnimationController _move = AnimationController(vsync: this, duration: const Duration(milliseconds: 520));
+  late final AnimationController _move = AnimationController(vsync: this, duration: const Duration(milliseconds: 260));
 
   /// The tab the tile is leaving.
   late int _from = widget.currentIndex;
@@ -130,24 +128,17 @@ class _DashboardBottomNavState extends State<DashboardBottomNav> with SingleTick
                   final fromLeft = slotOf(_from) * slot + inset;
                   final toLeft = slotOf(widget.currentIndex) * slot + inset;
                   final width = slot - inset * 2;
-                  final right = toLeft >= fromLeft;
 
                   return Stack(
                     children: [
-                      // The light tile: the edge in the direction of travel leads, the other
-                      // follows, so it stretches on the way and settles with a small bounce.
+                      // The light tile, sliding to the new tab.
                       AnimatedBuilder(
                         animation: _move,
                         builder: (context, _) {
-                          final t = _move.value;
-                          final lead = Curves.easeOutCubic.transform((t / 0.7).clamp(0.0, 1.0));
-                          final trail = Curves.easeOutBack.transform(((t - 0.2) / 0.8).clamp(0.0, 1.0));
-                          final leftEdge = lerpDouble(fromLeft, toLeft, right ? trail : lead)!;
-                          final rightEdge = lerpDouble(fromLeft + width, toLeft + width, right ? lead : trail)!;
-                          final start = math.min(leftEdge, rightEdge - 24);
+                          final t = Curves.easeOutCubic.transform(_move.value);
                           return Positioned(
-                            left: start,
-                            width: math.max(24.0, rightEdge - start),
+                            left: lerpDouble(fromLeft, toLeft, t),
+                            width: width,
                             top: 7,
                             bottom: 7,
                             child: DecoratedBox(
@@ -196,46 +187,18 @@ class _DashboardBottomNavState extends State<DashboardBottomNav> with SingleTick
   }
 }
 
-/// One tab: on becoming current its icon hops (up, then lands with a squash) and a ring ripples
-/// out behind it; colours cross-fade to white.
-class _NavItem extends StatefulWidget {
+/// One tab: its colours cross-fade to white and its icon grows a touch when it becomes current.
+class _NavItem extends StatelessWidget {
   final DashboardBottomNavItem item;
   final bool selected;
   final VoidCallback onTap;
 
   const _NavItem({super.key, required this.item, required this.selected, required this.onTap});
 
-  @override
-  State<_NavItem> createState() => _NavItemState();
-}
-
-class _NavItemState extends State<_NavItem> with SingleTickerProviderStateMixin {
-  late final AnimationController _hop = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 560),
-    value: 1,
-  );
-
   static const double _iconSize = 21;
 
   @override
-  void didUpdateWidget(_NavItem old) {
-    super.didUpdateWidget(old);
-    if (widget.selected && !old.selected && !(MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
-      _hop.forward(from: 0);
-    }
-  }
-
-  @override
-  void dispose() {
-    _hop.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final item = widget.item;
-    final selected = widget.selected;
     final quick = DashboardMotion.of(context, DashboardMotion.quick);
     // Current tab white; the others the brand's light blue, readable on the bar.
     final color = selected ? Colors.white : AppColors.brand100;
@@ -247,42 +210,14 @@ class _NavItemState extends State<_NavItem> with SingleTickerProviderStateMixin 
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: widget.onTap,
+        onTap: onTap,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            AnimatedBuilder(
-              animation: _hop,
-              builder: (context, child) {
-                final t = _hop.value;
-                // Up and back in the first 60%, then a small squash on landing.
-                final up = t < 0.6 ? math.sin(t / 0.6 * math.pi) : 0.0;
-                final land = t >= 0.6 ? math.sin((t - 0.6) / 0.4 * math.pi) : 0.0;
-                final ripple = Curves.easeOut.transform((t / 0.75).clamp(0.0, 1.0));
-                return Stack(
-                  clipBehavior: Clip.none,
-                  alignment: Alignment.center,
-                  children: [
-                    if (t < 1)
-                      Container(
-                        width: 18 + 30 * ripple,
-                        height: 18 + 30 * ripple,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white.withValues(alpha: 0.45 * (1 - ripple)), width: 2),
-                        ),
-                      ),
-                    Transform.translate(
-                      offset: Offset(0, -6 * up),
-                      child: Transform.scale(
-                        scaleX: (selected ? 1.08 : 1) + 0.08 * land,
-                        scaleY: (selected ? 1.08 : 1) - 0.1 * land + 0.06 * up,
-                        child: child,
-                      ),
-                    ),
-                  ],
-                );
-              },
+            AnimatedScale(
+              scale: selected ? 1.06 : 1,
+              duration: quick,
+              curve: Curves.easeOut,
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
@@ -301,14 +236,9 @@ class _NavItemState extends State<_NavItem> with SingleTickerProviderStateMixin 
               ),
             ),
             const SizedBox(height: 3),
-            AnimatedSlide(
-              offset: selected ? Offset.zero : const Offset(0, 0.08),
-              duration: DashboardMotion.of(context, DashboardMotion.slide),
-              curve: Curves.easeOutBack,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: CaptionSmall(item.label, color: color, maxLines: 1),
-              ),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: CaptionSmall(item.label, color: color, maxLines: 1),
             ),
           ],
         ),
@@ -325,13 +255,7 @@ class _Badge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // A new count pops in.
-    return TweenAnimationBuilder<double>(
-      key: ValueKey(count),
-      tween: Tween(begin: 0.4, end: 1),
-      duration: DashboardMotion.of(context, DashboardMotion.slide),
-      curve: Curves.elasticOut,
-      builder: (context, s, child) => Transform.scale(scale: s, child: child),
+    return SizedBox(
       child: Container(
         constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
         padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -351,7 +275,7 @@ class _Badge extends StatelessWidget {
 }
 
 /// The round main action: the brand's bright blue (300 to 500) in a white ring, so it stands out
-/// from the bar. It sinks under the finger, and its plus turns a quarter on each tap.
+/// from the bar. It sinks a little under the finger.
 class _MainAction extends StatefulWidget {
   final DashboardBottomNavAction action;
   final double size;
@@ -364,7 +288,6 @@ class _MainAction extends StatefulWidget {
 
 class _MainActionState extends State<_MainAction> {
   bool _down = false;
-  double _turns = 0;
 
   void _press(bool down) {
     if (_down != down) setState(() => _down = down);
@@ -372,7 +295,6 @@ class _MainActionState extends State<_MainAction> {
 
   @override
   Widget build(BuildContext context) {
-    final slide = DashboardMotion.of(context, DashboardMotion.slide);
     return Semantics(
       button: true,
       label: widget.action.label,
@@ -385,13 +307,12 @@ class _MainActionState extends State<_MainAction> {
           onTapUp: (_) => _press(false),
           onTap: () {
             HapticFeedback.lightImpact();
-            setState(() => _turns += 0.25);
             widget.action.onTap();
           },
           child: AnimatedScale(
-            scale: _down ? 0.9 : 1,
+            scale: _down ? 0.94 : 1,
             duration: DashboardMotion.of(context, DashboardMotion.quick),
-            curve: _down ? DashboardMotion.standard : Curves.elasticOut,
+            curve: DashboardMotion.standard,
             child: AnimatedContainer(
               duration: DashboardMotion.of(context, DashboardMotion.quick),
               width: widget.size,
@@ -412,12 +333,7 @@ class _MainActionState extends State<_MainAction> {
                   ),
                 ],
               ),
-              child: AnimatedRotation(
-                turns: _turns,
-                duration: slide,
-                curve: Curves.easeOutBack,
-                child: Icon(widget.action.icon, color: Colors.white, size: 28),
-              ),
+              child: Icon(widget.action.icon, color: Colors.white, size: 28),
             ),
           ),
         ),
