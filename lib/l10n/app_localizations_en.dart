@@ -2192,4 +2192,37 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String salesDashLastMonth(String amount) {
+    return 'Last month $amount';
+  }
+
+  @override
+  String salesDashDayOfMonth(int day, int days) {
+    return 'Day $day of $days';
+  }
+
+  @override
+  String get salesDashLast7Days => 'Last 7 days';
+
+  @override
+  String salesDashShare(int percent) {
+    return '$percent% of month';
+  }
+
+  @override
+  String get salesDashRecentOrders => 'Recent orders';
+
+  @override
+  String get salesDashThisMonth => 'this month';
+
+  @override
+  String get salesDashMore => 'More';
+
+  @override
+  String get salesDashNoLastMonth => 'Nothing last month';
+
+  @override
+  String get salesDashFromLastMonth => 'vs last month';
 }

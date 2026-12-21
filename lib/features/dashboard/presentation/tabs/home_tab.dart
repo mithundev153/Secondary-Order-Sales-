@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gbserp/core/common/connectivity/connectivity_cubit.dart';
 import 'package:gbserp/core/common/connectivity/connectivity_state.dart';
@@ -45,57 +46,79 @@ class HomeTab extends StatelessWidget {
       builder: (context, sales) {
         final stats = SalesDashboardStats(sales.orders);
 
-        // The top bar (and the offline note) stay put; from the first card down, the page scrolls.
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                UISpace.paddingM,
-                MediaQuery.paddingOf(context).top + UISpace.space4,
-                UISpace.paddingM,
-                UISpace.space3,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  HomeTopBar(
-                    name: auth.user.name,
-                    offline: offline,
-                    onAvatarTap: () => Scaffold.of(context).openDrawer(),
+        final top = MediaQuery.paddingOf(context).top;
+
+        // The blue header runs edge to edge from under the status bar — greeting, bell, avatar
+        // and this month's sales on the brand gradient — and scrolls away with the cards under it.
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.light,
+          child: RefreshIndicator(
+            color: AppColors.primary,
+            edgeOffset: top,
+            onRefresh: () => Future.wait([
+              context.read<SyncCubit>().syncNow(),
+              ordersCubit.load(),
+              context.read<DashboardSalesCubit>().load(),
+              context.read<NotificationsCubit>().load(),
+            ]),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.only(bottom: UISpace.space8),
+              children: [
+                ClipRRect(
+                  borderRadius: const BorderRadius.vertical(bottom: Radius.circular(30)),
+                  child: Stack(
+                    children: [
+                      const Positioned.fill(child: DashboardHeaderGradient(watermark: BrandWatermark.header())),
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(UISpace.paddingM, top + UISpace.space3, UISpace.paddingM, UISpace.space6),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            HomeTopBar(
+                              name: auth.user.name,
+                              offline: offline,
+                              onDark: true,
+                              onAvatarTap: () => Scaffold.of(context).openDrawer(),
+                            ),
+                            const SizedBox(height: UISpace.space5),
+                            SalesMonthHero(stats: stats, loading: sales.loading, flat: true),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  const OfflineStatusBanner(padding: EdgeInsets.only(top: UISpace.space4)),
-                  // First time online (and every 12 hours): everything for offline, with progress.
-                  const OfflineDownloadBanner(padding: EdgeInsets.only(top: UISpace.space3)),
-                ],
-              ),
-            ),
-            Expanded(
-              child: RefreshIndicator(
-                color: AppColors.primary,
-                onRefresh: () => Future.wait([
-                  context.read<SyncCubit>().syncNow(),
-                  ordersCubit.load(),
-                  context.read<DashboardSalesCubit>().load(),
-                  context.read<NotificationsCubit>().load(),
-                ]),
-                child: ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  // A little room on top, so the first card's shadow is not cut off.
-                  padding: const EdgeInsets.fromLTRB(UISpace.paddingM, UISpace.space2, UISpace.paddingM, UISpace.space8),
-                  children: [
-                    SalesMonthHero(stats: stats, loading: sales.loading),
-                    const SizedBox(height: UISpace.space5),
-                    SalesWeekCard(days: stats.week),
-                    const SizedBox(height: UISpace.space5),
-                    SalesTopCustomersCard(customers: stats.topCustomers),
-                    const SizedBox(height: UISpace.space5),
-                    SalesTrendCard(months: stats.months),
-                  ],
                 ),
-              ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(UISpace.paddingM, 0, UISpace.paddingM, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const OfflineStatusBanner(padding: EdgeInsets.only(top: UISpace.space4)),
+                      // First time online (and every 12 hours): everything for offline, with progress.
+                      const OfflineDownloadBanner(padding: EdgeInsets.only(top: UISpace.space3)),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(UISpace.paddingM, 0, UISpace.paddingM, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: UISpace.space5),
+                      SalesFigureCards(stats: stats),
+                      const SizedBox(height: UISpace.space5),
+                      SalesWeekCard(days: stats.week),
+                      const SizedBox(height: UISpace.space5),
+                      SalesTopCustomersCard(customers: stats.topCustomers, monthTotal: stats.monthTotal),
+                      const SizedBox(height: UISpace.space5),
+                      SalesTrendCard(months: stats.months),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         );
       },
       ),

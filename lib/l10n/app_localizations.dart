@@ -3955,6 +3955,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 result for \"{query}\"} other{{count} results for \"{query}\"}}'**
   String salesSearchResults(int count, String query);
+
+  /// No description provided for @salesDashLastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month {amount}'**
+  String salesDashLastMonth(String amount);
+
+  /// No description provided for @salesDashDayOfMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} of {days}'**
+  String salesDashDayOfMonth(int day, int days);
+
+  /// No description provided for @salesDashLast7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get salesDashLast7Days;
+
+  /// No description provided for @salesDashShare.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of month'**
+  String salesDashShare(int percent);
+
+  /// No description provided for @salesDashRecentOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent orders'**
+  String get salesDashRecentOrders;
+
+  /// No description provided for @salesDashThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'this month'**
+  String get salesDashThisMonth;
+
+  /// No description provided for @salesDashMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get salesDashMore;
+
+  /// No description provided for @salesDashNoLastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing last month'**
+  String get salesDashNoLastMonth;
+
+  /// No description provided for @salesDashFromLastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'vs last month'**
+  String get salesDashFromLastMonth;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

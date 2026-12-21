@@ -353,15 +353,8 @@ class _SalesOrdersViewState extends State<SalesOrdersView> {
                         );
                       }
                       final order = shown[i];
-                      final (label, tone) = order.savedOnPhone
-                          ? (l.salesSavedOnPhoneShort, SmartTone.neutral)
-                          : salesStatusLabel(l, order.status);
-                      return _OrderTile(
+                      return SalesOrderCard(
                         order: order,
-                        statusLabel: label,
-                        tone: tone,
-                        statusIcon: order.savedOnPhone ? Icons.cloud_upload_outlined : salesStatusIcon(order.status),
-                        products: l.salesProductCount(order.lineCount),
                         onTap: () => SalesOrdersView.openOrder(context, cubit, order),
                       );
                     },
@@ -407,26 +400,22 @@ class _Message extends StatelessWidget {
 }
 
 /// An order as its own light card: a strip of the status colour down the left; the number with
-/// the status pill; the customer with the code; then the date and products, and the amount.
-class _OrderTile extends StatelessWidget {
+/// the status pill; the customer with the code; then the date and products, and the amount. Used
+/// by the Orders list and the dashboard's recent orders.
+class SalesOrderCard extends StatelessWidget {
   final SalesOrder order;
-  final String statusLabel;
-  final SmartTone tone;
-  final IconData statusIcon;
-  final String products;
   final VoidCallback onTap;
 
-  const _OrderTile({
-    required this.order,
-    required this.statusLabel,
-    required this.tone,
-    required this.statusIcon,
-    required this.products,
-    required this.onTap,
-  });
+  const SalesOrderCard({super.key, required this.order, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final (statusLabel, tone) = order.savedOnPhone
+        ? (l.salesSavedOnPhoneShort, SmartTone.neutral)
+        : salesStatusLabel(l, order.status);
+    final statusIcon = order.savedOnPhone ? Icons.cloud_upload_outlined : salesStatusIcon(order.status);
+    final products = l.salesProductCount(order.lineCount);
     final text = Theme.of(context).textTheme;
     final customer = order.customerCode.isEmpty ? order.customerName : '${order.customerName} · ${order.customerCode}';
     return SoftCard(

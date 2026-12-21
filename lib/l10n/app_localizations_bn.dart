@@ -2176,4 +2176,37 @@ class AppLocalizationsBn extends AppLocalizations {
   String salesSearchResults(int count, String query) {
     return '\"$query\" এর জন্য $countটি ফলাফল';
   }
+
+  @override
+  String salesDashLastMonth(String amount) {
+    return 'গত মাসে $amount';
+  }
+
+  @override
+  String salesDashDayOfMonth(int day, int days) {
+    return 'মাসের $day/$days দিন';
+  }
+
+  @override
+  String get salesDashLast7Days => 'গত ৭ দিন';
+
+  @override
+  String salesDashShare(int percent) {
+    return 'মাসের $percent%';
+  }
+
+  @override
+  String get salesDashRecentOrders => 'সাম্প্রতিক অর্ডার';
+
+  @override
+  String get salesDashThisMonth => 'এই মাসে';
+
+  @override
+  String get salesDashMore => 'আরো';
+
+  @override
+  String get salesDashNoLastMonth => 'গত মাসে কিছু নেই';
+
+  @override
+  String get salesDashFromLastMonth => 'গত মাসের তুলনায়';
 }

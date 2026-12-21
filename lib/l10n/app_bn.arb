@@ -654,5 +654,14 @@
   "filtersNoneChosen": "কিছু বাছা হয়নি: সব দেখাচ্ছে",
   "filtersChosen": "{count}টি ফিল্টার বাছা হয়েছে",
   "filtersReset": "রিসেট",
-  "salesSearchResults": "\"{query}\" এর জন্য {count}টি ফলাফল"
+  "salesSearchResults": "\"{query}\" এর জন্য {count}টি ফলাফল",
+  "salesDashLastMonth": "গত মাসে {amount}",
+  "salesDashDayOfMonth": "মাসের {day}/{days} দিন",
+  "salesDashLast7Days": "গত ৭ দিন",
+  "salesDashShare": "মাসের {percent}%",
+  "salesDashRecentOrders": "সাম্প্রতিক অর্ডার",
+  "salesDashThisMonth": "এই মাসে",
+  "salesDashMore": "আরো",
+  "salesDashNoLastMonth": "গত মাসে কিছু নেই",
+  "salesDashFromLastMonth": "গত মাসের তুলনায়"
 }

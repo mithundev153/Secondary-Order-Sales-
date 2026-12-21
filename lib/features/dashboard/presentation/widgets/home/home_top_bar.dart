@@ -12,7 +12,16 @@ class HomeTopBar extends StatelessWidget {
   final bool offline;
   final VoidCallback onAvatarTap;
 
-  const HomeTopBar({super.key, required this.name, required this.offline, required this.onAvatarTap});
+  /// On the blue header: white name, light greeting, a frosted online chip.
+  final bool onDark;
+
+  const HomeTopBar({
+    super.key,
+    required this.name,
+    required this.offline,
+    required this.onAvatarTap,
+    this.onDark = false,
+  });
 
   String _greeting(AppLocalizations l) {
     final hour = DateTime.now().hour;
@@ -33,12 +42,12 @@ class HomeTopBar extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(_greeting(l), style: text.labelLarge?.copyWith(color: AppColors.fgMuted)),
+              Text(_greeting(l), style: text.labelLarge?.copyWith(color: onDark ? AppColors.brand100 : AppColors.fgMuted)),
               const SizedBox(height: UISpace.space0),
               Text(
                 firstName.isEmpty ? name : firstName,
                 style: text.headlineSmall?.copyWith(
-                  color: AppColors.fgDefault,
+                  color: onDark ? Colors.white : AppColors.fgDefault,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.4,
                 ),
@@ -48,10 +57,38 @@ class HomeTopBar extends StatelessWidget {
             ],
           ),
         ),
-        SmartStatusChip(
-          label: offline ? l.statusOffline : l.statusOnline,
-          tone: offline ? SmartTone.danger : SmartTone.success,
-        ),
+        if (onDark)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: UISpace.space2Half, vertical: UISpace.space1Half),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.14),
+              borderRadius: UIRadius.pill,
+              border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: BoxDecoration(
+                    color: offline ? AppColors.warning : const Color(0xFF4ADE80),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: UISpace.space1Half),
+                Text(
+                  offline ? l.statusOffline : l.statusOnline,
+                  style: text.labelMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+                ),
+              ],
+            ),
+          )
+        else
+          SmartStatusChip(
+            label: offline ? l.statusOffline : l.statusOnline,
+            tone: offline ? SmartTone.danger : SmartTone.success,
+          ),
         const SizedBox(width: UISpace.space2),
         const NotificationBell(),
         const SizedBox(width: UISpace.space2),
