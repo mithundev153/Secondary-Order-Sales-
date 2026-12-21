@@ -275,7 +275,9 @@ class _Badge extends StatelessWidget {
 }
 
 /// The round main action: the brand's bright blue (300 to 500) in a white ring, so it stands out
-/// from the bar. It sinks a little under the finger.
+/// from the bar. It floats gently up and down all the time (a few points, slowly), its shadow
+/// softening as it rises; it sinks a little under the finger. Still when the phone asks for
+/// reduced motion.
 class _MainAction extends StatefulWidget {
   final DashboardBottomNavAction action;
   final double size;
@@ -286,8 +288,34 @@ class _MainAction extends StatefulWidget {
   State<_MainAction> createState() => _MainActionState();
 }
 
-class _MainActionState extends State<_MainAction> {
+class _MainActionState extends State<_MainAction> with SingleTickerProviderStateMixin {
   bool _down = false;
+
+  /// The float: up and back, 1.8 s each way.
+  late final AnimationController _float = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800));
+  late final Animation<double> _rise = CurvedAnimation(parent: _float, curve: Curves.easeInOutSine);
+
+  /// How far it rises at the top of the float.
+  static const double _lift = 4;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (still) {
+      _float
+        ..stop()
+        ..value = 0;
+    } else if (!_float.isAnimating) {
+      _float.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _float.dispose();
+    super.dispose();
+  }
 
   void _press(bool down) {
     if (_down != down) setState(() => _down = down);
@@ -295,6 +323,26 @@ class _MainActionState extends State<_MainAction> {
 
   @override
   Widget build(BuildContext context) {
+    final button = AnimatedScale(
+      scale: _down ? 0.94 : 1,
+      duration: DashboardMotion.of(context, DashboardMotion.quick),
+      curve: DashboardMotion.standard,
+      child: Container(
+        width: widget.size,
+        height: widget.size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: 3),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [AppColors.brand300, AppColors.brand500],
+          ),
+        ),
+        child: Icon(widget.action.icon, color: Colors.white, size: 28),
+      ),
+    );
+
     return Semantics(
       button: true,
       label: widget.action.label,
@@ -309,32 +357,29 @@ class _MainActionState extends State<_MainAction> {
             HapticFeedback.lightImpact();
             widget.action.onTap();
           },
-          child: AnimatedScale(
-            scale: _down ? 0.94 : 1,
-            duration: DashboardMotion.of(context, DashboardMotion.quick),
-            curve: DashboardMotion.standard,
-            child: AnimatedContainer(
-              duration: DashboardMotion.of(context, DashboardMotion.quick),
-              width: widget.size,
-              height: widget.size,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 3),
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [AppColors.brand300, AppColors.brand500],
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0x660057B8),
-                    blurRadius: _down ? 8 : 16,
-                    offset: Offset(0, _down ? 3 : 6),
+          child: AnimatedBuilder(
+            animation: _rise,
+            child: button,
+            builder: (context, child) {
+              // Pressed, it settles back down; otherwise it rides the float.
+              final t = _down ? 0.0 : _rise.value;
+              return Transform.translate(
+                offset: Offset(0, -_lift * t),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Color.fromRGBO(0, 87, 184, 0.40 - 0.12 * t),
+                        blurRadius: 14 + 8 * t,
+                        offset: Offset(0, 6 + 4 * t),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              child: Icon(widget.action.icon, color: Colors.white, size: 28),
-            ),
+                  child: child,
+                ),
+              );
+            },
           ),
         ),
       ),

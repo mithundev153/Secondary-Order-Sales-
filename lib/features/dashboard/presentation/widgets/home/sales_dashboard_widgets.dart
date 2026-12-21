@@ -18,6 +18,10 @@ String compactMoney(double amount) {
   return '৳${amount.toStringAsFixed(0)}';
 }
 
+/// A short figure (৳3.2k, ৳2.5L) that shows the amount in full in a bubble when tapped.
+Widget _fullOnTap(double amount, Widget child, {String? label}) =>
+    DashboardAmountTooltip(value: amount, format: money, label: label, child: child);
+
 /// The figures the dashboard shows, worked out from the orders list (no extra API).
 class SalesDashboardStats {
   SalesDashboardStats(List<SalesOrder> orders, {DateTime? now}) : _now = now ?? DateTime.now() {
@@ -239,7 +243,7 @@ class SalesFigureCards extends StatelessWidget {
     final l = AppLocalizations.of(context)!;
     final text = Theme.of(context).textTheme;
 
-    Widget column(IconData icon, SmartTone tone, String label, String value) => Expanded(
+    Widget column(IconData icon, SmartTone tone, String label, String value, {double? amount}) => Expanded(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: UISpace.space2),
         child: Column(
@@ -251,14 +255,17 @@ class SalesFigureCards extends StatelessWidget {
               child: Icon(icon, size: 18, color: tone.strong),
             ),
             const SizedBox(height: UISpace.space2),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                value,
-                maxLines: 1,
-                style: text.titleLarge?.copyWith(color: AppColors.fgDefault, fontWeight: FontWeight.w800),
-              ),
-            ),
+            () {
+              final figure = FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  style: text.titleLarge?.copyWith(color: AppColors.fgDefault, fontWeight: FontWeight.w800),
+                ),
+              );
+              return amount == null ? figure : _fullOnTap(amount, figure, label: label);
+            }(),
             FittedBox(fit: BoxFit.scaleDown, child: Caption(label, color: AppColors.fgMuted, maxLines: 1)),
           ],
         ),
@@ -283,7 +290,13 @@ class SalesFigureCards extends StatelessWidget {
               divider,
               column(Icons.storefront_rounded, SmartTone.success, l.salesDashCustomers, '${stats.monthCustomers}'),
               divider,
-              column(Icons.functions_rounded, SmartTone.warning, l.salesDashAvgOrder, compactMoney(stats.averageOrder)),
+              column(
+                Icons.functions_rounded,
+                SmartTone.warning,
+                l.salesDashAvgOrder,
+                compactMoney(stats.averageOrder),
+                amount: stats.averageOrder,
+              ),
             ],
           ),
         ),
@@ -320,7 +333,10 @@ class SalesTodayCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Caption(l.salesDashToday, color: AppColors.fgMuted),
-                Text.rich(
+                _fullOnTap(
+                  stats.todayTotal,
+                  label: l.salesDashToday,
+                  Text.rich(
                   TextSpan(
                     children: [
                       TextSpan(
@@ -335,6 +351,7 @@ class SalesTodayCard extends StatelessWidget {
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),
@@ -344,9 +361,13 @@ class SalesTodayCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Caption(l.salesDashBestDay, color: AppColors.fgMuted),
-                Text(
-                  '${DateFormat.E(l.localeName).format(best.$1)} · ${compactMoney(best.$2)}',
-                  style: text.labelLarge?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
+                _fullOnTap(
+                  best.$2,
+                  label: l.salesDashBestDay,
+                  Text(
+                    '${DateFormat.E(l.localeName).format(best.$1)} · ${compactMoney(best.$2)}',
+                    style: text.labelLarge?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
+                  ),
                 ),
               ],
             ),
@@ -406,14 +427,17 @@ class _Rows extends StatelessWidget {
                 ),
                 SizedBox(
                   width: 56,
-                  child: Text(
-                    total == 0 ? '–' : compactMoney(total),
-                    textAlign: TextAlign.right,
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: total == 0 ? AppColors.fgFaint : AppColors.fgDefault,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+                  child: () {
+                    final figure = Text(
+                      total == 0 ? '–' : compactMoney(total),
+                      textAlign: TextAlign.right,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: total == 0 ? AppColors.fgFaint : AppColors.fgDefault,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    );
+                    return total == 0 ? figure : _fullOnTap(total, figure, label: label);
+                  }(),
                 ),
               ],
             ),
@@ -677,7 +701,11 @@ class TopCustomerRow extends StatelessWidget {
                 children: [
                   Expanded(child: LabelBold(customer.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
                   const SizedBox(width: UISpace.space2),
-                  LabelBold(compactMoney(customer.total), color: AppColors.primary),
+                  _fullOnTap(
+                    customer.total,
+                    label: customer.name,
+                    LabelBold(compactMoney(customer.total), color: AppColors.primary),
+                  ),
                 ],
               ),
               const SizedBox(height: 2),
