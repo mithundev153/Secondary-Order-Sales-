@@ -1105,8 +1105,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get salesDashNoSalesYet => 'No sales yet this month.';
 
   @override
-  String salesDashOrderCount(Object count) {
-    return '$count orders';
+  String salesDashOrderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count orders', one: '1 order');
+    return '$_temp0';
   }
 
   @override
@@ -2225,4 +2226,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get salesDashFromLastMonth => 'vs last month';
+
+  @override
+  String get salesDashOrderedThisMonth => 'ordered this month';
+
+  @override
+  String get salesDashPerOrder => 'per order';
+
+  @override
+  String get salesDashTrendShort => 'Approved and waiting orders';
+
+  @override
+  String get salesDashSalesTitle => 'Sales';
+
+  @override
+  String get salesDashWeekShort => 'Week';
+
+  @override
+  String get salesDashSixMonthsShort => '6 mo';
+
+  @override
+  String salesDashTotalInDays(String amount) {
+    return '$amount in 7 days';
+  }
+
+  @override
+  String salesDashTotalInMonths(String amount) {
+    return '$amount in 6 months';
+  }
+
+  @override
+  String get salesDashBestDay => 'Best day';
+
+  @override
+  String get salesDashNewThisMonth => 'New this month';
+
+  @override
+  String salesDashMoreCount(int count) {
+    return 'See all $count';
+  }
+
+  @override
+  String get drawerLanguage => 'Language';
+
+  @override
+  String get drawerAllSynced => 'All synced';
 }

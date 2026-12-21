@@ -6,21 +6,26 @@ import 'package:gbserp/features/notifications/presentation/widgets/notification_
 import 'package:gbserp/l10n/app_localizations.dart';
 
 /// The top of the home: a greeting for the time of day with the user's first name, an online /
-/// offline chip, the notification bell, and their avatar, which opens the account sheet.
+/// offline chip, the notification bell, and (when [onAvatarTap] is given) their avatar.
 class HomeTopBar extends StatelessWidget {
   final String name;
   final bool offline;
-  final VoidCallback onAvatarTap;
+  /// Shows the avatar after the bell, opening this; null shows none.
+  final VoidCallback? onAvatarTap;
 
   /// On the blue header: white name, light greeting, a frosted online chip.
   final bool onDark;
+
+  /// Opens the side menu; shown as a frosted menu button before the greeting when given.
+  final VoidCallback? onMenuTap;
 
   const HomeTopBar({
     super.key,
     required this.name,
     required this.offline,
-    required this.onAvatarTap,
+    this.onAvatarTap,
     this.onDark = false,
+    this.onMenuTap,
   });
 
   String _greeting(AppLocalizations l) {
@@ -36,8 +41,31 @@ class HomeTopBar extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final firstName = name.trim().split(' ').first;
 
+    final menu = onMenuTap;
     return Row(
       children: [
+        if (menu != null) ...[
+          Semantics(
+            button: true,
+            label: MaterialLocalizations.of(context).openAppDrawerTooltip,
+            child: Material(
+              color: Colors.white.withValues(alpha: onDark ? 0.14 : 1),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: BorderSide(color: onDark ? Colors.white.withValues(alpha: 0.2) : AppColors.borderDefault),
+              ),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: menu,
+                child: SizedBox.square(
+                  dimension: 42,
+                  child: Icon(Icons.menu_rounded, color: onDark ? Colors.white : AppColors.fgDefault, size: 22),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: UISpace.space3),
+        ],
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -91,8 +119,10 @@ class HomeTopBar extends StatelessWidget {
           ),
         const SizedBox(width: UISpace.space2),
         const NotificationBell(),
-        const SizedBox(width: UISpace.space2),
-        HomeAvatar(name: name, onTap: onAvatarTap, semanticLabel: l.accountOpen),
+        if (onAvatarTap case final tap?) ...[
+          const SizedBox(width: UISpace.space2),
+          HomeAvatar(name: name, onTap: tap, semanticLabel: l.accountOpen),
+        ],
       ],
     );
   }

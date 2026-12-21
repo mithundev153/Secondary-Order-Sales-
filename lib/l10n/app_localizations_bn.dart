@@ -1104,7 +1104,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get salesDashNoSalesYet => 'এই মাসে এখনো বিক্রি নেই।';
 
   @override
-  String salesDashOrderCount(Object count) {
+  String salesDashOrderCount(int count) {
     return '$countটি অর্ডার';
   }
 
@@ -2209,4 +2209,49 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get salesDashFromLastMonth => 'গত মাসের তুলনায়';
+
+  @override
+  String get salesDashOrderedThisMonth => 'এই মাসে অর্ডার করেছে';
+
+  @override
+  String get salesDashPerOrder => 'প্রতি অর্ডারে';
+
+  @override
+  String get salesDashTrendShort => 'অনুমোদিত ও অপেক্ষমাণ অর্ডার';
+
+  @override
+  String get salesDashSalesTitle => 'বিক্রি';
+
+  @override
+  String get salesDashWeekShort => 'সপ্তাহ';
+
+  @override
+  String get salesDashSixMonthsShort => '৬ মাস';
+
+  @override
+  String salesDashTotalInDays(String amount) {
+    return '৭ দিনে $amount';
+  }
+
+  @override
+  String salesDashTotalInMonths(String amount) {
+    return '৬ মাসে $amount';
+  }
+
+  @override
+  String get salesDashBestDay => 'সেরা দিন';
+
+  @override
+  String get salesDashNewThisMonth => 'এই মাসে নতুন';
+
+  @override
+  String salesDashMoreCount(int count) {
+    return 'সব $countজন দেখুন';
+  }
+
+  @override
+  String get drawerLanguage => 'ভাষা';
+
+  @override
+  String get drawerAllSynced => 'সব সিঙ্ক হয়েছে';
 }

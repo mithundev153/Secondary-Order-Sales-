@@ -663,5 +663,20 @@
   "salesDashThisMonth": "এই মাসে",
   "salesDashMore": "আরো",
   "salesDashNoLastMonth": "গত মাসে কিছু নেই",
-  "salesDashFromLastMonth": "গত মাসের তুলনায়"
+  "salesDashFromLastMonth": "গত মাসের তুলনায়",
+  "salesDashThisMonth": "এই মাসে",
+  "salesDashOrderedThisMonth": "এই মাসে অর্ডার করেছে",
+  "salesDashPerOrder": "প্রতি অর্ডারে",
+  "salesDashTrendShort": "অনুমোদিত ও অপেক্ষমাণ অর্ডার",
+  "salesDashSalesTitle": "বিক্রি",
+  "salesDashWeekShort": "সপ্তাহ",
+  "salesDashSixMonthsShort": "৬ মাস",
+  "salesDashTotalInDays": "৭ দিনে {amount}",
+  "salesDashTotalInMonths": "৬ মাসে {amount}",
+  "salesDashBestDay": "সেরা দিন",
+  "salesDashNewThisMonth": "এই মাসে নতুন",
+  "salesDashMore": "আরো",
+  "salesDashMoreCount": "সব {count}জন দেখুন",
+  "drawerLanguage": "ভাষা",
+  "drawerAllSynced": "সব সিঙ্ক হয়েছে"
 }

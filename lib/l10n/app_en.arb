@@ -1104,6 +1104,26 @@
   "salesDashThisMonth": "this month",
   "salesDashMore": "More",
   "salesDashNoLastMonth": "Nothing last month",
-  "salesDashFromLastMonth": "vs last month"
+  "salesDashFromLastMonth": "vs last month",
+  "salesDashOrderCount": "{count, plural, =1{1 order} other{{count} orders}}",
+  "@salesDashOrderCount": {"placeholders": {"count": {"type": "int"}}},
+  "salesDashThisMonth": "this month",
+  "salesDashOrderedThisMonth": "ordered this month",
+  "salesDashPerOrder": "per order",
+  "salesDashTrendShort": "Approved and waiting orders",
+  "salesDashSalesTitle": "Sales",
+  "salesDashWeekShort": "Week",
+  "salesDashSixMonthsShort": "6 mo",
+  "salesDashTotalInDays": "{amount} in 7 days",
+  "@salesDashTotalInDays": {"placeholders": {"amount": {"type": "String"}}},
+  "salesDashTotalInMonths": "{amount} in 6 months",
+  "@salesDashTotalInMonths": {"placeholders": {"amount": {"type": "String"}}},
+  "salesDashBestDay": "Best day",
+  "salesDashNewThisMonth": "New this month",
+  "salesDashMore": "More",
+  "salesDashMoreCount": "See all {count}",
+  "@salesDashMoreCount": {"placeholders": {"count": {"type": "int"}}},
+  "drawerLanguage": "Language",
+  "drawerAllSynced": "All synced"
 
 }

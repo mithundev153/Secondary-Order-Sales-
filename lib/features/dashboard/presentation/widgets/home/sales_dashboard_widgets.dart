@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:gbserp/core/presentation/smart/smart.dart';
 import 'package:gbserp/core/theme/app_colors.dart';
@@ -53,6 +54,10 @@ class SalesDashboardStats {
       week.add((start, total));
     }
 
+    todayTotal = week.last.$2;
+    todayOrders = live.where((o) => !o.date.isBefore(today) && o.date.isBefore(today.add(const Duration(days: 1)))).length;
+    weekTotal = week.fold(0.0, (sum, d) => sum + d.$2);
+
     // This month's customers by what they bought, biggest first.
     final byCustomer = <String, SalesCustomerTotal>{};
     for (final o in thisMonth) {
@@ -64,7 +69,8 @@ class SalesDashboardStats {
         orders: (seen?.orders ?? 0) + 1,
       );
     }
-    topCustomers = (byCustomer.values.toList()..sort((a, b) => b.total.compareTo(a.total))).take(5).toList();
+    allCustomers = byCustomer.values.toList()..sort((a, b) => b.total.compareTo(a.total));
+    topCustomers = allCustomers.take(SalesTopCustomersCard.shown).toList();
 
     // The last six months, oldest first.
     for (var i = 5; i >= 0; i--) {
@@ -87,6 +93,12 @@ class SalesDashboardStats {
   final List<(DateTime, double)> months = [];
   final List<(DateTime, double)> week = [];
   late final List<SalesCustomerTotal> topCustomers;
+
+  /// Every customer who bought this month, biggest first.
+  late final List<SalesCustomerTotal> allCustomers;
+  late final double todayTotal;
+  late final int todayOrders;
+  late final double weekTotal;
 
   /// This month against last, e.g. +12.5 (%); null without last month.
   double? get change => lastMonthTotal == 0 ? null : (monthTotal - lastMonthTotal) / lastMonthTotal * 100;
@@ -160,155 +172,63 @@ class _ChangePill extends StatelessWidget {
   }
 }
 
-/// This month's sales in the bottom bar's brand blue: the total (counting up), the change on last
-/// month with last month's figure, orders / customers / average order, and how far into the month
-/// we are.
+/// This month's sales for the blue header: the month, and its total (counting up) with a pill
+/// beside it — the change on last month, or "New this month" when last month had none.
 class SalesMonthHero extends StatelessWidget {
   final SalesDashboardStats stats;
   final bool loading;
 
-  /// Just the content, to sit on a blue header of the page's own (no card of its own).
-  final bool flat;
-
-  const SalesMonthHero({super.key, required this.stats, this.loading = false, this.flat = false});
-
-  static const _radius = BorderRadius.all(Radius.circular(26));
+  const SalesMonthHero({super.key, required this.stats, this.loading = false});
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final change = stats.change;
-    // Short in the header, where the average order sits beside it.
-    final month = (flat ? DateFormat.yMMM(l.localeName) : DateFormat.yMMMM(l.localeName)).format(DateTime.now());
+    final month = DateFormat.yMMMM(l.localeName).format(DateTime.now());
 
-    final content = _content(l, change, month);
-    if (flat) return content;
-
-    return Container(
-      decoration: const BoxDecoration(
-        borderRadius: _radius,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.brand500, AppColors.brand600, AppColors.brand800],
-          stops: [0, 0.5, 1],
-        ),
-        boxShadow: [BoxShadow(color: Color(0x40003064), blurRadius: 24, offset: Offset(0, 12))],
-      ),
-      child: ClipRRect(
-        borderRadius: _radius,
-        child: Stack(
-          children: [
-            Positioned(right: -46, top: -56, child: _ring(180, 24)),
-            Positioned(right: 40, bottom: -70, child: _ring(120, 14)),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(UISpace.space5, UISpace.space4, UISpace.space5, UISpace.space4),
-              child: content,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _content(AppLocalizations l, double? change, String month) {
-    final main = Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Label(l.salesDashMonthValue(month), color: AppColors.brand100),
+        const SizedBox(height: 2),
         Row(
           children: [
-            const Icon(Icons.insights_rounded, size: 16, color: AppColors.brand100),
-            const SizedBox(width: UISpace.space1Half),
-            Expanded(child: Label(l.salesDashMonthValue(month), color: AppColors.brand100)),
-            if (change != null) _ChangePill(change: change, onDark: true),
-          ],
-        ),
-        const SizedBox(height: UISpace.space2),
-        AnimatedOpacity(
-          opacity: loading ? 0.5 : 1,
-          duration: const Duration(milliseconds: 200),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            // Counts up from 0 on landing, then glides to each new total.
-            child: DashboardCountUp(
-              value: stats.monthTotal,
-              delay: const Duration(milliseconds: 150),
-              format: money,
-              builder: (text) => HeadlineLarge(text, color: Colors.white),
-            ),
-          ),
-        ),
-        if (stats.lastMonthTotal > 0) ...[
-          const SizedBox(height: 2),
-          Caption(l.salesDashLastMonth(compactMoney(stats.lastMonthTotal)), color: AppColors.brand100),
-        ],
-      ],
-    );
-    if (!flat) return main;
-
-    // On the header: the month's sales, and the average order beside them in a frosted box.
-    final avgBefore = stats.lastMonthAverage;
-    final avgChange = avgBefore == 0 ? null : (stats.averageOrder - avgBefore) / avgBefore * 100;
-    // The sales sit level with the middle of the box beside them.
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(child: main),
-        const SizedBox(width: UISpace.space3),
-        Container(
-          width: 118,
-          padding: const EdgeInsets.fromLTRB(UISpace.space3, UISpace.space2Half, UISpace.space2Half, UISpace.space2Half),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.13),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(child: CaptionSmall(l.salesDashAvgOrder, color: AppColors.brand100, maxLines: 1)),
-                  Container(
-                    width: 24,
-                    height: 24,
-                    decoration: const BoxDecoration(color: AppColors.warning, shape: BoxShape.circle),
-                    child: const Icon(Icons.functions_rounded, size: 14, color: Colors.white),
+            Flexible(
+              child: AnimatedOpacity(
+                opacity: loading ? 0.5 : 1,
+                duration: const Duration(milliseconds: 200),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  // Counts up from 0 on landing, then glides to each new total.
+                  child: DashboardCountUp(
+                    value: stats.monthTotal,
+                    delay: const Duration(milliseconds: 150),
+                    format: money,
+                    builder: (text) => HeadlineLarge(text, color: Colors.white),
                   ),
-                ],
+                ),
               ),
-              const SizedBox(height: 2),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: TitleLarge(compactMoney(stats.averageOrder), color: Colors.white),
+            ),
+            const SizedBox(width: UISpace.space2Half),
+            if (change != null)
+              _ChangePill(change: change, onDark: true)
+            else if (stats.monthTotal > 0)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: UISpace.space2Half, vertical: 3),
+                decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.16), borderRadius: UIRadius.pill),
+                child: CaptionBold(l.salesDashNewThisMonth, color: Colors.white),
               ),
-              const SizedBox(height: UISpace.space1Half),
-              if (avgChange != null)
-                _ChangePill(change: avgChange, onDark: true)
-              else
-                CaptionSmall(l.salesDashNoLastMonth, color: AppColors.brand100, maxLines: 1),
-            ],
-          ),
+          ],
         ),
       ],
     );
   }
-
-  static Widget _ring(double size, double width) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      border: Border.all(color: Colors.white.withValues(alpha: 0.08), width: width),
-    ),
-  );
 }
 
-/// This month's orders and customers as two cards side by side (the average order is on the
-/// header): the label with a round coloured icon, the figure, a thin bar of this month against
-/// last, and the change on last month.
+/// This month's orders, customers and average order in one white card that sits over the foot
+/// of the blue header: three columns split by hairlines, each a tinted round icon over the figure
+/// and its label.
 class SalesFigureCards extends StatelessWidget {
   final SalesDashboardStats stats;
 
@@ -317,115 +237,285 @@ class SalesFigureCards extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: _KpiCard(
-            label: l.salesDashOrders,
-            value: '${stats.monthOrders}',
-            now: stats.monthOrders.toDouble(),
-            before: stats.lastMonthOrders.toDouble(),
-            icon: Icons.receipt_long_rounded,
-            tone: SmartTone.brand,
+    final text = Theme.of(context).textTheme;
+
+    Widget column(IconData icon, SmartTone tone, String label, String value) => Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: UISpace.space2),
+        child: Column(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(color: tone.soft, shape: BoxShape.circle),
+              child: Icon(icon, size: 18, color: tone.strong),
+            ),
+            const SizedBox(height: UISpace.space2),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                value,
+                maxLines: 1,
+                style: text.titleLarge?.copyWith(color: AppColors.fgDefault, fontWeight: FontWeight.w800),
+              ),
+            ),
+            FittedBox(fit: BoxFit.scaleDown, child: Caption(label, color: AppColors.fgMuted, maxLines: 1)),
+          ],
+        ),
+      ),
+    );
+
+    const divider = VerticalDivider(width: 1, thickness: 1, indent: 4, endIndent: 4, color: AppColors.borderDefault);
+
+    return DecoratedBox(
+      // A deeper shadow than the other cards: it floats over the header.
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: const [BoxShadow(color: Color(0x1A0F172A), blurRadius: 18, offset: Offset(0, 8))],
+      ),
+      child: SoftCard(
+        radius: const BorderRadius.all(Radius.circular(22)),
+        padding: const EdgeInsets.symmetric(vertical: UISpace.space3Half),
+        child: IntrinsicHeight(
+          child: Row(
+            children: [
+              column(Icons.receipt_long_rounded, SmartTone.brand, l.salesDashOrders, '${stats.monthOrders}'),
+              divider,
+              column(Icons.storefront_rounded, SmartTone.success, l.salesDashCustomers, '${stats.monthCustomers}'),
+              divider,
+              column(Icons.functions_rounded, SmartTone.warning, l.salesDashAvgOrder, compactMoney(stats.averageOrder)),
+            ],
           ),
         ),
-        const SizedBox(width: UISpace.space3),
-        Expanded(
-          child: _KpiCard(
-            label: l.salesDashCustomers,
-            value: '${stats.monthCustomers}',
-            now: stats.monthCustomers.toDouble(),
-            before: stats.lastMonthCustomers.toDouble(),
-            icon: Icons.storefront_rounded,
-            tone: SmartTone.success,
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
 
-class _KpiCard extends StatelessWidget {
-  final String label;
-  final String value;
-  final double now;
-  final double before;
-  final IconData icon;
-  final SmartTone tone;
+/// Today in one line: today's sales and orders on the left, the week's best day on the right.
+class SalesTodayCard extends StatelessWidget {
+  final SalesDashboardStats stats;
 
-  const _KpiCard({
-    required this.label,
-    required this.value,
-    required this.now,
-    required this.before,
-    required this.icon,
-    required this.tone,
-  });
+  const SalesTodayCard({super.key, required this.stats});
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final text = Theme.of(context).textTheme;
-    final top = max(now, before);
-    // This month against last: full when ahead of it.
-    final share = top == 0 ? 0.0 : now / top;
-    final change = before == 0 ? null : (now - before) / before * 100;
+    final best = stats.week.fold<(DateTime, double)?>(null, (b, d) => d.$2 > (b?.$2 ?? 0) ? d : b);
 
     return SoftCard(
-        padding: const EdgeInsets.all(UISpace.space3Half),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
+      padding: const EdgeInsets.symmetric(horizontal: UISpace.space3Half, vertical: UISpace.space3),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(color: const Color(0xFFFFF6D6), borderRadius: BorderRadius.circular(12)),
+            child: const Icon(Icons.wb_sunny_outlined, size: 20, color: Color(0xFFE0A100)),
+          ),
+          const SizedBox(width: UISpace.space3),
+          Expanded(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                Caption(l.salesDashToday, color: AppColors.fgMuted),
+                Text.rich(
+                  TextSpan(
                     children: [
-                      Caption(label, color: AppColors.fgMuted, maxLines: 1, overflow: TextOverflow.ellipsis),
-                      const SizedBox(height: 2),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          value,
-                          maxLines: 1,
-                          style: text.headlineSmall?.copyWith(color: AppColors.fgDefault, fontWeight: FontWeight.w800),
-                        ),
+                      TextSpan(
+                        text: compactMoney(stats.todayTotal),
+                        style: text.titleMedium?.copyWith(color: AppColors.fgDefault, fontWeight: FontWeight.w800),
+                      ),
+                      TextSpan(
+                        text: ' · ${l.salesDashOrderCount(stats.todayOrders)}',
+                        style: text.bodySmall?.copyWith(color: AppColors.fgMuted),
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(width: UISpace.space2),
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: tone.strong,
-                    shape: BoxShape.circle,
-                    boxShadow: [BoxShadow(color: tone.strong.withValues(alpha: 0.33), blurRadius: 10, offset: const Offset(0, 4))],
-                  ),
-                  child: Icon(icon, size: 19, color: Colors.white),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
-            const SizedBox(height: UISpace.space3),
-            AnimatedProgressBarWidget(value: share, activeColor: tone.strong, trackColor: tone.soft, minHeight: 5),
-            const SizedBox(height: UISpace.space2Half),
-            Row(
+          ),
+          if (best != null)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                if (change != null) ...[
-                  _ChangePill(change: change),
-                  const SizedBox(width: UISpace.space1Half),
-                  Expanded(child: CaptionSmall(l.salesDashFromLastMonth, color: AppColors.fgMuted, maxLines: 1)),
-                ] else
-                  Expanded(child: CaptionSmall(l.salesDashNoLastMonth, color: AppColors.fgMuted, maxLines: 1)),
+                Caption(l.salesDashBestDay, color: AppColors.fgMuted),
+                Text(
+                  '${DateFormat.E(l.localeName).format(best.$1)} · ${compactMoney(best.$2)}',
+                  style: text.labelLarge?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
+                ),
               ],
             ),
-          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Figures as rows, newest first: the label, a bar against the biggest, and the amount; the first
+/// row (today, or this month) in brand blue.
+class _Rows extends StatelessWidget {
+  final List<(String, double)> items;
+
+  const _Rows({super.key, required this.items});
+
+  @override
+  Widget build(BuildContext context) {
+    final top = items.fold(0.0, (m, e) => max(m, e.$2));
+    return Column(
+      children: [
+        for (final (i, (label, total)) in items.indexed)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: UISpace.space1Half),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 44,
+                  child: i == 0
+                      ? CaptionBold(label, color: AppColors.primary, maxLines: 1)
+                      : Caption(label, color: AppColors.fgMuted, maxLines: 1),
+                ),
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: UIRadius.pill,
+                    child: Container(
+                      height: 10,
+                      color: AppColors.bgMuted,
+                      alignment: Alignment.centerLeft,
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween(begin: 0, end: top == 0 ? 0 : total / top),
+                        duration: DashboardMotion.of(context, Duration(milliseconds: 500 + i * 50)),
+                        curve: Curves.easeOutCubic,
+                        builder: (context, t, _) => FractionallySizedBox(
+                          widthFactor: t,
+                          heightFactor: 1,
+                          child: const DecoratedBox(
+                            decoration: BoxDecoration(
+                              borderRadius: UIRadius.pill,
+                              gradient: LinearGradient(colors: [AppColors.brand300, AppColors.brand600]),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(
+                  width: 56,
+                  child: Text(
+                    total == 0 ? '–' : compactMoney(total),
+                    textAlign: TextAlign.right,
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: total == 0 ? AppColors.fgFaint : AppColors.fgDefault,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Sales in one card with a Week | 6 mo switch: the last seven days or the last six months as
+/// rows of bars, newest first. The line under the title gives the total of the view shown.
+class SalesChartCard extends StatefulWidget {
+  final List<(DateTime, double)> week;
+  final List<(DateTime, double)> months;
+
+  const SalesChartCard({super.key, required this.week, required this.months});
+
+  @override
+  State<SalesChartCard> createState() => _SalesChartCardState();
+}
+
+class _SalesChartCardState extends State<SalesChartCard> {
+  bool _months = false;
+
+  void _show(bool months) {
+    if (months == _months) return;
+    HapticFeedback.selectionClick();
+    setState(() => _months = months);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final total = (_months ? widget.months : widget.week).fold(0.0, (sum, e) => sum + e.$2);
+    final quick = DashboardMotion.of(context, DashboardMotion.quick);
+
+    Widget segment(String label, bool months) {
+      final on = _months == months;
+      return GestureDetector(
+        onTap: () => _show(months),
+        child: AnimatedContainer(
+          duration: quick,
+          padding: const EdgeInsets.symmetric(horizontal: UISpace.space3, vertical: UISpace.space1Half),
+          decoration: BoxDecoration(
+            color: on ? AppColors.bgDefault : Colors.transparent,
+            borderRadius: UIRadius.pill,
+            boxShadow: on ? const [BoxShadow(color: Color(0x1A000000), blurRadius: 3, offset: Offset(0, 1))] : null,
+          ),
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: on ? AppColors.primary : AppColors.fgMuted,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ),
+      );
+    }
+
+    return SoftCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _CardHeader(
+            icon: Icons.bar_chart_rounded,
+            tone: SmartTone.brand,
+            title: l.salesDashSalesTitle,
+            subtitle: _months
+                ? l.salesDashTotalInMonths(compactMoney(total))
+                : l.salesDashTotalInDays(compactMoney(total)),
+            trailing: Container(
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(color: AppColors.bgMuted, borderRadius: UIRadius.pill),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [segment(l.salesDashWeekShort, false), segment(l.salesDashSixMonthsShort, true)],
+              ),
+            ),
+          ),
+          const SizedBox(height: UISpace.space4),
+          AnimatedSize(
+            duration: quick,
+            curve: DashboardMotion.standard,
+            alignment: Alignment.topCenter,
+            child: AnimatedSwitcher(
+              duration: quick,
+              child: _months
+                  ? _Rows(
+                      key: const ValueKey('months'),
+                      items: [for (final (m, v) in widget.months.reversed) (DateFormat.MMM(l.localeName).format(m), v)],
+                    )
+                  : _Rows(
+                      key: const ValueKey('week'),
+                      items: [
+                        for (final (i, (d, v)) in widget.week.reversed.indexed)
+                          (i == 0 ? l.salesDashToday : DateFormat.E(l.localeName).format(d), v),
+                      ],
+                    ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -440,160 +530,25 @@ class SalesCustomerTotal {
   const SalesCustomerTotal({required this.code, required this.name, required this.total, required this.orders});
 }
 
-/// One column of a bar chart: a soft full-height track with the bar growing in it, the figure
-/// over it when [showValue], and the label under it.
-class _Bar extends StatelessWidget {
-  final double share;
-  final String label;
-  final String value;
-  final bool showValue;
-  final bool current;
-  final bool best;
-  final int index;
-
-  const _Bar({
-    required this.share,
-    required this.label,
-    required this.value,
-    required this.showValue,
-    required this.current,
-    required this.best,
-    required this.index,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = best || current
-        ? const [AppColors.brand400, AppColors.brand600]
-        : const [AppColors.brand200, AppColors.brand300];
-    return Column(
-      children: [
-        SizedBox(
-          height: 16,
-          child: showValue
-              ? FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: CaptionBold(value, color: best || current ? AppColors.primary : AppColors.fgMuted),
-                )
-              : null,
-        ),
-        const SizedBox(height: UISpace.space1),
-        Expanded(
-          child: Container(
-            width: double.infinity,
-            decoration: BoxDecoration(color: AppColors.bgMuted.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(8)),
-            alignment: Alignment.bottomCenter,
-            child: TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: share),
-              duration: DashboardMotion.of(context, Duration(milliseconds: 500 + index * 50)),
-              curve: Curves.easeOutCubic,
-              builder: (context, t, _) => FractionallySizedBox(
-                heightFactor: share == 0 ? 0 : t.clamp(0.06, 1.0),
-                widthFactor: 1,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: colors),
-                    boxShadow: best ? const [BoxShadow(color: Color(0x330057B8), blurRadius: 8, offset: Offset(0, 3))] : null,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: UISpace.space1Half),
-        SizedBox(
-          height: 20,
-          child: current
-              ? Container(
-                  padding: const EdgeInsets.symmetric(horizontal: UISpace.space1Half),
-                  decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: UIRadius.pill),
-                  alignment: Alignment.center,
-                  child: FittedBox(fit: BoxFit.scaleDown, child: CaptionBold(label, color: AppColors.primary)),
-                )
-              : FittedBox(fit: BoxFit.scaleDown, child: CaptionSmall(label, color: AppColors.fgMuted)),
-        ),
-      ],
-    );
-  }
-}
-
-/// The last seven days as bars in soft tracks: the best day and today in brand blue with their
-/// figures, the week's total on the right.
-class SalesWeekCard extends StatelessWidget {
-  final List<(DateTime, double)> days;
-
-  const SalesWeekCard({super.key, required this.days});
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
-    final top = days.fold(0.0, (m, e) => max(m, e.$2));
-    final total = days.fold(0.0, (sum, e) => sum + e.$2);
-    final weekday = DateFormat.E(l.localeName);
-    final bestIndex = top == 0 ? -1 : days.indexWhere((d) => d.$2 == top);
-
-    return SoftCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _CardHeader(
-            icon: Icons.calendar_view_week_rounded,
-            tone: SmartTone.brand,
-            title: l.salesDashWeekTitle,
-            subtitle: l.salesDashLast7Days,
-            trailing: TitleSmall(compactMoney(total), color: AppColors.primary),
-          ),
-          const SizedBox(height: UISpace.space4),
-          SizedBox(
-            height: 150,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (i, (day, value)) in days.indexed)
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 3),
-                      child: _Bar(
-                        index: i,
-                        share: top == 0 ? 0 : value / top,
-                        value: compactMoney(value),
-                        showValue: value > 0 && (i == bestIndex || i == days.length - 1),
-                        current: i == days.length - 1,
-                        best: i == bestIndex,
-                        label: i == days.length - 1 ? l.salesDashToday : weekday.format(day),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// This month's biggest customers: a medal for the first three, initials, name and code, orders,
-/// the amount and its share of the month, with a bar against the biggest.
+/// This month's biggest customers: the first [shown] as ranked rows, and More for the full list
+/// on a page of its own.
 class SalesTopCustomersCard extends StatelessWidget {
   final List<SalesCustomerTotal> customers;
+
+  /// Every customer of the month, for the full list behind More.
+  final List<SalesCustomerTotal> all;
 
   /// This month's sales, for each customer's share; 0 hides it.
   final double monthTotal;
 
-  const SalesTopCustomersCard({super.key, required this.customers, this.monthTotal = 0});
+  const SalesTopCustomersCard({super.key, required this.customers, this.all = const [], this.monthTotal = 0});
 
-  static const _medals = [
-    (Color(0xFFF5B301), Color(0xFFFFF6D6)),
-    (Color(0xFF8B95A3), Color(0xFFEEF0F3)),
-    (Color(0xFFC77B3A), Color(0xFFFBEBDD)),
-  ];
+  /// How many customers the card shows.
+  static const int shown = 5;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final text = Theme.of(context).textTheme;
     final top = customers.isEmpty ? 0.0 : customers.first.total;
 
     return SoftCard(
@@ -613,94 +568,143 @@ class SalesTopCustomersCard extends StatelessWidget {
               child: Center(child: BodySmall(l.salesDashNoSalesYet, color: AppColors.fgMuted)),
             )
           else
-            for (final (i, customer) in customers.indexed) ...[
+            for (final (i, customer) in customers.take(shown).indexed) ...[
               if (i > 0) const Divider(height: UISpace.space5, thickness: 1, color: AppColors.borderDefault),
-              Row(
-                children: [
-                  // Rank: gold, silver, bronze, then plain.
-                  Stack(
-                    clipBehavior: Clip.none,
+              TopCustomerRow(rank: i, customer: customer, top: top, monthTotal: monthTotal),
+            ],
+          if (customers.isNotEmpty) ...[
+            const SizedBox(height: UISpace.space3),
+            Material(
+              color: AppColors.primarySoft,
+              borderRadius: BorderRadius.circular(14),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => TopCustomersPage(customers: all.isEmpty ? customers : all, monthTotal: monthTotal),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: UISpace.space2Half),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Container(
-                        width: 42,
-                        height: 42,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: i < 3 ? _medals[i].$2 : AppColors.bgMuted,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Text(
-                          _initials(customer.name),
-                          style: text.labelLarge?.copyWith(
-                            color: i < 3 ? _medals[i].$1 : AppColors.fgSoft,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
+                      LabelBold(
+                        all.length > customers.length ? l.salesDashMoreCount(all.length) : l.salesDashMore,
+                        color: AppColors.primary,
                       ),
-                      Positioned(
-                        right: -3,
-                        bottom: -3,
-                        child: Container(
-                          width: 18,
-                          height: 18,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: i < 3 ? _medals[i].$1 : AppColors.fgMuted,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 2),
-                          ),
-                          child: Text(
-                            '${i + 1}',
-                            style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w800, height: 1),
-                          ),
-                        ),
-                      ),
+                      const SizedBox(width: UISpace.space1),
+                      const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.primary),
                     ],
                   ),
-                  const SizedBox(width: UISpace.space3),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(child: LabelBold(customer.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                            const SizedBox(width: UISpace.space2),
-                            LabelBold(compactMoney(customer.total), color: AppColors.primary),
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Caption(
-                                '${customer.code} · ${l.salesDashOrderCount(customer.orders)}',
-                                color: AppColors.fgMuted,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            if (monthTotal > 0)
-                              CaptionSmall(
-                                l.salesDashShare((customer.total / monthTotal * 100).round()),
-                                color: AppColors.fgMuted,
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: UISpace.space1Half),
-                        AnimatedProgressBarWidget(
-                          value: top == 0 ? 0.0 : customer.total / top,
-                          activeColor: i < 3 ? _medals[i].$1 : AppColors.primary,
-                          trackColor: AppColors.bgMuted,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ],
+            ),
+          ],
         ],
       ),
+    );
+  }
+}
+
+/// One ranked customer: gold, silver and bronze for the first three, initials with the rank, the
+/// name and amount, code and orders with the share of the month, and a bar against the biggest.
+class TopCustomerRow extends StatelessWidget {
+  /// 0 for the first.
+  final int rank;
+  final SalesCustomerTotal customer;
+
+  /// The biggest customer's total, for the bar.
+  final double top;
+  final double monthTotal;
+
+  const TopCustomerRow({super.key, required this.rank, required this.customer, required this.top, this.monthTotal = 0});
+
+  static const _medals = [
+    (Color(0xFFF5B301), Color(0xFFFFF6D6)),
+    (Color(0xFF8B95A3), Color(0xFFEEF0F3)),
+    (Color(0xFFC77B3A), Color(0xFFFBEBDD)),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final text = Theme.of(context).textTheme;
+    final i = rank;
+    final medal = i < 3 ? _medals[i] : null;
+
+    return Row(
+      children: [
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: medal?.$2 ?? AppColors.bgMuted, shape: BoxShape.circle),
+              child: Text(
+                _initials(customer.name),
+                style: text.labelLarge?.copyWith(color: medal?.$1 ?? AppColors.fgSoft, fontWeight: FontWeight.w800),
+              ),
+            ),
+            Positioned(
+              right: -3,
+              bottom: -3,
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: medal?.$1 ?? AppColors.fgMuted,
+                  borderRadius: UIRadius.pill,
+                  border: Border.all(color: Colors.white, width: 2),
+                ),
+                child: Text(
+                  '${i + 1}',
+                  style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w800, height: 1),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(width: UISpace.space3),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: LabelBold(customer.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                  const SizedBox(width: UISpace.space2),
+                  LabelBold(compactMoney(customer.total), color: AppColors.primary),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Row(
+                children: [
+                  Expanded(
+                    child: Caption(
+                      '${customer.code} · ${l.salesDashOrderCount(customer.orders)}',
+                      color: AppColors.fgMuted,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (monthTotal > 0)
+                    CaptionSmall(l.salesDashShare((customer.total / monthTotal * 100).round()), color: AppColors.fgMuted),
+                ],
+              ),
+              const SizedBox(height: UISpace.space1Half),
+              AnimatedProgressBarWidget(
+                value: top == 0 ? 0.0 : customer.total / top,
+                activeColor: medal?.$1 ?? AppColors.primary,
+                trackColor: AppColors.bgMuted,
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -716,59 +720,41 @@ class SalesTopCustomersCard extends StatelessWidget {
   }
 }
 
-/// Sales per month for the last six months as bars in soft tracks, this month in brand blue, and
-/// this month against last on the right.
-class SalesTrendCard extends StatelessWidget {
-  final List<(DateTime, double)> months;
+/// Every customer who bought this month, ranked by what they bought, on a page of its own.
+class TopCustomersPage extends StatelessWidget {
+  final List<SalesCustomerTotal> customers;
+  final double monthTotal;
 
-  const SalesTrendCard({super.key, required this.months});
+  const TopCustomersPage({super.key, required this.customers, this.monthTotal = 0});
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final top = months.fold(0.0, (m, e) => max(m, e.$2));
-    final label = DateFormat.MMM(l.localeName);
-    final bestIndex = top == 0 ? -1 : months.indexWhere((m) => m.$2 == top);
-    final now = months.isEmpty ? 0.0 : months.last.$2;
-    final before = months.length < 2 ? 0.0 : months[months.length - 2].$2;
-    final change = before == 0 ? null : (now - before) / before * 100;
-
-    return SoftCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _CardHeader(
-            icon: Icons.bar_chart_rounded,
-            tone: SmartTone.info,
-            title: l.salesDashTrendTitle,
-            subtitle: l.salesDashTrendBody,
-            trailing: change == null ? null : _ChangePill(change: change),
-          ),
-          const SizedBox(height: UISpace.space4),
-          SizedBox(
-            height: 160,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (i, (month, total)) in months.indexed)
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: UISpace.space1),
-                      child: _Bar(
-                        index: i,
-                        share: top == 0 ? 0 : total / top,
-                        value: total == 0 ? '–' : compactMoney(total),
-                        showValue: true,
-                        current: i == months.length - 1,
-                        best: i == bestIndex,
-                        label: label.format(month),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
+    final top = customers.isEmpty ? 0.0 : customers.first.total;
+    return Scaffold(
+      backgroundColor: AppColors.bg,
+      appBar: PrimaryAppBarWidget(title: l.salesDashTopCustomersTitle),
+      body: ListView.separated(
+        padding: EdgeInsets.fromLTRB(
+          UISpace.paddingM,
+          UISpace.space4,
+          UISpace.paddingM,
+          MediaQuery.paddingOf(context).bottom + UISpace.space6,
+        ),
+        itemCount: customers.length + 1,
+        separatorBuilder: (_, i) => SizedBox(height: i == 0 ? UISpace.space3 : UISpace.space2Half),
+        itemBuilder: (context, i) {
+          if (i == 0) {
+            return Caption(
+              '${l.salesDashTopCustomersBody} · ${l.customersTotal(customers.length)} · ${compactMoney(monthTotal)}',
+              color: AppColors.fgMuted,
+            );
+          }
+          return SoftCard(
+            padding: const EdgeInsets.all(UISpace.space3),
+            child: TopCustomerRow(rank: i - 1, customer: customers[i - 1], top: top, monthTotal: monthTotal),
+          );
+        },
       ),
     );
   }

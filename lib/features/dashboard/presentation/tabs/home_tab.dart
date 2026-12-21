@@ -22,6 +22,9 @@ import 'package:gbserp/features/sales_order/presentation/cubit/sales_orders_cubi
 /// the last six months ([DashboardSalesCubit]). Pull to refresh syncs and reloads them; when the
 /// Orders list reloads (a new order, back online) so does the dashboard.
 class HomeTab extends StatelessWidget {
+  /// How far the figures card hangs below the blue header.
+  static const double _cardOverlap = 58;
+
   const HomeTab({super.key});
 
   @override
@@ -65,29 +68,57 @@ class HomeTab extends StatelessWidget {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.only(bottom: UISpace.space8),
               children: [
-                ClipRRect(
-                  borderRadius: const BorderRadius.vertical(bottom: Radius.circular(30)),
-                  child: Stack(
-                    children: [
-                      const Positioned.fill(child: DashboardHeaderGradient(watermark: BrandWatermark.header())),
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(UISpace.paddingM, top + UISpace.space3, UISpace.paddingM, UISpace.space6),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                // The blue runs behind all but the lower part of the figures card, so the card sits
+                // over the header's foot.
+                Stack(
+                  children: [
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: 0,
+                      bottom: _cardOverlap,
+                      child: ClipRRect(
+                        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
+                        child: Stack(
                           children: [
-                            HomeTopBar(
-                              name: auth.user.name,
-                              offline: offline,
-                              onDark: true,
-                              onAvatarTap: () => Scaffold.of(context).openDrawer(),
+                            const Positioned.fill(child: DashboardHeaderGradient()),
+                            // A soft ring on the right, clear of the bell.
+                            Positioned(
+                              right: -70,
+                              top: top + 70,
+                              child: Container(
+                                width: 220,
+                                height: 220,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: Colors.white.withValues(alpha: 0.05), width: 26),
+                                ),
+                              ),
                             ),
-                            const SizedBox(height: UISpace.space5),
-                            SalesMonthHero(stats: stats, loading: sales.loading, flat: true),
                           ],
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(UISpace.paddingM, top + UISpace.space3, UISpace.paddingM, 0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          HomeTopBar(
+                            name: auth.user.name,
+                            offline: offline,
+                            onDark: true,
+                            // The menu button opens the side menu; no avatar after the bell.
+                            onMenuTap: () => Scaffold.of(context).openDrawer(),
+                          ),
+                          const SizedBox(height: UISpace.space5),
+                          SalesMonthHero(stats: stats, loading: sales.loading),
+                          const SizedBox(height: UISpace.space6),
+                          SalesFigureCards(stats: stats),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(UISpace.paddingM, 0, UISpace.paddingM, 0),
@@ -105,14 +136,16 @@ class HomeTab extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const SizedBox(height: UISpace.space5),
-                      SalesFigureCards(stats: stats),
-                      const SizedBox(height: UISpace.space5),
-                      SalesWeekCard(days: stats.week),
-                      const SizedBox(height: UISpace.space5),
-                      SalesTopCustomersCard(customers: stats.topCustomers, monthTotal: stats.monthTotal),
-                      const SizedBox(height: UISpace.space5),
-                      SalesTrendCard(months: stats.months),
+                      const SizedBox(height: UISpace.space4),
+                      SalesTodayCard(stats: stats),
+                      const SizedBox(height: UISpace.space4),
+                      SalesChartCard(week: stats.week, months: stats.months),
+                      const SizedBox(height: UISpace.space4),
+                      SalesTopCustomersCard(
+                        customers: stats.topCustomers,
+                        all: stats.allCustomers,
+                        monthTotal: stats.monthTotal,
+                      ),
                     ],
                   ),
                 ),

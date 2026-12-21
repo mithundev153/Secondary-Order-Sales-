@@ -2081,8 +2081,8 @@ abstract class AppLocalizations {
   /// No description provided for @salesDashOrderCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} orders'**
-  String salesDashOrderCount(Object count);
+  /// **'{count, plural, =1{1 order} other{{count} orders}}'**
+  String salesDashOrderCount(int count);
 
   /// No description provided for @notificationsTitle.
   ///
@@ -4009,6 +4009,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'vs last month'**
   String get salesDashFromLastMonth;
+
+  /// No description provided for @salesDashOrderedThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'ordered this month'**
+  String get salesDashOrderedThisMonth;
+
+  /// No description provided for @salesDashPerOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'per order'**
+  String get salesDashPerOrder;
+
+  /// No description provided for @salesDashTrendShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved and waiting orders'**
+  String get salesDashTrendShort;
+
+  /// No description provided for @salesDashSalesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get salesDashSalesTitle;
+
+  /// No description provided for @salesDashWeekShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get salesDashWeekShort;
+
+  /// No description provided for @salesDashSixMonthsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'6 mo'**
+  String get salesDashSixMonthsShort;
+
+  /// No description provided for @salesDashTotalInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} in 7 days'**
+  String salesDashTotalInDays(String amount);
+
+  /// No description provided for @salesDashTotalInMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} in 6 months'**
+  String salesDashTotalInMonths(String amount);
+
+  /// No description provided for @salesDashBestDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Best day'**
+  String get salesDashBestDay;
+
+  /// No description provided for @salesDashNewThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'New this month'**
+  String get salesDashNewThisMonth;
+
+  /// No description provided for @salesDashMoreCount.
+  ///
+  /// In en, this message translates to:
+  /// **'See all {count}'**
+  String salesDashMoreCount(int count);
+
+  /// No description provided for @drawerLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get drawerLanguage;
+
+  /// No description provided for @drawerAllSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'All synced'**
+  String get drawerAllSynced;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
