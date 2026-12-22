@@ -1,0 +1,1140 @@
+{
+  "@@locale": "en",
+  "accountOpen": "Open your account",
+  "allFilter": "All",
+  "appName": "GBSERP",
+  "appVersion": "Version {version}",
+  "@appVersion": {
+    "placeholders": {
+      "version": {
+        "type": "Object"
+      }
+    }
+  },
+  "applyFilters": "Apply filters",
+  "batchCol": "Batch",
+  "batchValue": "Batch {batch}",
+  "@batchValue": {
+    "placeholders": {
+      "batch": {
+        "type": "Object"
+      }
+    }
+  },
+  "cancel": "Cancel",
+  "clearFilters": "Clear filters",
+  "dashboardAccountLogin": "Signed in as",
+  "dashboardAccountPhone": "Phone",
+  "dashboardPeriodWithDates": "{period} · {dates}",
+  "@dashboardPeriodWithDates": {
+    "placeholders": {
+      "period": {
+        "type": "Object"
+      },
+      "dates": {
+        "type": "Object"
+      }
+    }
+  },
+  "dashboardSectionErrorTitle": "Couldn't load",
+  "dashboardSectionNotLoaded": "This section didn't load",
+  "dashboardSectionOfflineTitle": "You're offline",
+  "dashboardSectionTryAgain": "Try again",
+  "dateRangeLabel": "Date range",
+  "discard": "Discard",
+  "distHomeAchieved": "Achieved",
+  "distHomeAchievedOfTodayLabel": "Achieved of {target}",
+  "@distHomeAchievedOfTodayLabel": {
+    "placeholders": {
+      "target": {
+        "type": "Object"
+      }
+    }
+  },
+  "distHomeAchievedWithElapsedLabel": "{achieved} achieved · {elapsed} elapsed",
+  "@distHomeAchievedWithElapsedLabel": {
+    "placeholders": {
+      "achieved": {
+        "type": "Object"
+      },
+      "elapsed": {
+        "type": "Object"
+      }
+    }
+  },
+  "distributorLabel": "Distributor",
+  "emptyBody": "When there is something to show, it will appear here.",
+  "emptyTitle": "Nothing here yet",
+  "enterQuantity": "Enter quantity",
+  "errorForbidden": "You don't have access to this.",
+  "errorNoInternet": "No internet connection. Check your network and try again.",
+  "errorNotFound": "We couldn't find that.",
+  "errorServer": "The server is having trouble. Try again a little later.",
+  "errorSessionExpired": "Your session has ended. Please sign in again.",
+  "errorTimeout": "The server took too long to answer. Try again.",
+  "errorTitle": "Couldn't load",
+  "errorTooManyRequests": "Too many tries. Wait a moment and try again.",
+  "errorWrongCredentials": "Wrong username or password",
+  "exitAppDescription": "Are you sure you want to close the app?",
+  "exitAppTitle": "Exit the app?",
+  "exitButton": "Exit",
+  "filtersTitle": "Filters",
+  "greetingAfternoon": "Good afternoon",
+  "greetingEvening": "Good evening",
+  "greetingMorning": "Good morning",
+  "homeAccessEmpty": "No permissions were sent with this account.",
+  "homeAccessSubtitle": "{count} permissions on this account",
+  "@homeAccessSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeAccessTitle": "Your access",
+  "homeFigureAccess": "Permissions",
+  "homeFigureConnection": "Connection",
+  "homeFigureVersion": "Version",
+  "homeHeroBody": "Your workspace is set up and synced.",
+  "homeHeroTitle": "Ready for today?",
+  "loadMoreFailed": "Couldn't load more",
+  "loginForgotPassword": "Forgot password?",
+  "loginPasswordHint": "Enter password",
+  "loginPasswordLabel": "Password",
+  "loginPasswordRequired": "Enter your password",
+  "loginSecure": "Secured connection",
+  "loginSubtitle": "Enter your credentials to access the portal",
+  "loginTitle": "Sign In",
+  "loginUsernameHint": "Enter ID",
+  "loginUsernameLabel": "Employee ID",
+  "loginUsernameRequired": "Enter your employee ID",
+  "logout": "Log out",
+  "logoutMessage": "You'll need to sign in again to use the app.",
+  "logoutTitle": "Log out?",
+  "maxQuantity": "Max {quantity} {unit}",
+  "@maxQuantity": {
+    "placeholders": {
+      "quantity": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "needHelpContactManager": "Need help? Contact your manager.",
+  "offline": "You're offline",
+  "okay": "Okay",
+  "online": "Online",
+  "orderDetailCallName": "Call {name}",
+  "@orderDetailCallName": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "orderDetailMrp": "MRP {price}",
+  "@orderDetailMrp": {
+    "placeholders": {
+      "price": {
+        "type": "Object"
+      }
+    }
+  },
+  "orderDetailPaymentSummary": "Payment summary",
+  "orderDetailRoleSystemAdmin": "System admin",
+  "quickLanguage": "Language",
+  "recommended": "Recommended",
+  "retry": "Try again",
+  "retryButton": "Retry",
+  "salesOfficer": "Sales Officer",
+  "settlementReportCount": "{count} reports",
+  "@settlementReportCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "settlementReportDownloadFailed": "Could not download {name}",
+  "@settlementReportDownloadFailed": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "settlementReportDownloadFor": "Download {name}",
+  "@settlementReportDownloadFor": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "settlementReportDownloading": "Downloading…",
+  "settlementReportNoViewer": "No app found to open this file",
+  "settlementReportOpenFor": "Open {name}",
+  "@settlementReportOpenFor": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "settlementReportPdfTag": "PDF",
+  "settlementReportSaved": "Saved",
+  "settlementReportTapToDownload": "Tap to download",
+  "settlementReportsClose": "Close",
+  "settlementReportsEmpty": "No reports yet",
+  "settlementReportsHint": "Tap a report to download it",
+  "settlementReportsTitle": "Reports",
+  "somethingWentWrong": "Something went wrong",
+  "statusOffline": "Offline",
+  "statusOnline": "Online",
+  "switchLanguage": "বাংলা",
+  "switchLanguageHint": "Switch the app to Bangla",
+  "uiKitHint": "See every smart widget",
+  "uiKitTitle": "Smart UI kit",
+  "dashboardAccountRole": "Role",
+  "drawerSettings": "Settings",
+  "drawerDeveloper": "Developer",
+  "logoutHint": "Sign out of this device",
+  "errorOfflineNoData": "You're offline, and this hasn't been saved on this phone yet. Connect once to load it.",
+  "homeSummaryEmpty": "Nothing to show yet.",
+  "homeSummaryError": "Couldn't load the summary",
+  "homeSummarySavedAt": "Saved on this phone · {time}",
+  "@homeSummarySavedAt": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeSummaryTitle": "Summary",
+  "homeSummaryUpdatedAt": "Updated {time}",
+  "@homeSummaryUpdatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "logoutUnsyncedMessage": "{count} changes haven't reached the server yet. Logging out deletes them from this phone.",
+  "@logoutUnsyncedMessage": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "offlineBannerBody": "You can keep working. What was saved on this phone is shown.",
+  "offlineBannerPending": "{count} changes saved on this phone. They'll sync when you're back online.",
+  "@offlineBannerPending": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "offlineBannerTitle": "You're offline",
+  "syncAttempts": "tried {count}×",
+  "@syncAttempts": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "syncBannerFailed": "{count} changes couldn't sync",
+  "@syncBannerFailed": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "syncBannerFailedBody": "Tap to see why and try again.",
+  "syncBannerSyncing": "Syncing {count} changes…",
+  "@syncBannerSyncing": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "syncBannerSyncingBody": "Sending what you did offline to the server.",
+  "syncChangesTitle": "Changes ({count})",
+  "@syncChangesTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "syncDiscard": "Discard",
+  "syncDiscardMessage": "It never reached the server and will be removed from this phone.",
+  "syncDiscardTitle": "Discard this change?",
+  "syncDiscarded": "Change discarded",
+  "syncEmptyBody": "Everything you did is on the server. Changes made offline wait here until they sync.",
+  "syncEmptyTitle": "All caught up",
+  "syncErrorBlocked": "Waiting on an earlier change that couldn't sync.",
+  "syncErrorMissingId": "The record this belongs to was never created on the server.",
+  "syncErrorRejected": "The server didn't accept this change.",
+  "syncHintClear": "Everything is on the server",
+  "syncHintFailed": "{count} couldn't sync",
+  "@syncHintFailed": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "syncHintPending": "{count} waiting to sync",
+  "@syncHintPending": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "syncLastSynced": "Last synced {time}",
+  "@syncLastSynced": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "syncNeverSynced": "Not synced yet",
+  "syncNow": "Sync now",
+  "syncOutboxBody": "Changes made on this phone wait here until the server has them.",
+  "syncOutboxTitle": "Outbox",
+  "syncRetry": "Try again",
+  "syncRetryAll": "Retry all failed",
+  "syncRetrying": "Trying again…",
+  "syncStatusFailed": "Failed",
+  "syncStatusSyncing": "Syncing",
+  "syncStatusWaiting": "Waiting",
+  "syncTitle": "Sync",
+  "syncVerbCreate": "new",
+  "syncVerbDelete": "delete",
+  "syncVerbUpdate": "edit",
+  "syncWaitingForNetwork": "Waiting for internet",
+  "tabDashboard": "Dashboard",
+  "tabOrders": "Orders",
+  "tabProfile": "Profile",
+  "profileAccountTitle": "Account",
+  "profileUserId": "User ID",
+  "profileAppTitle": "App",
+  "profileVersion": "Version",
+  "drawerSalesOrder": "Sales order",
+  "salesNewTitle": "New sales order",
+  "salesNewHint": "Create an order for a customer",
+  "salesOrdersTitle": "My sales orders",
+  "salesOrdersHint": "Every order and its approval",
+  "salesOrdersCount": "{count} orders",
+  "@salesOrdersCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "salesOrdersFound": "{count} orders",
+  "@salesOrdersFound": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "salesOrdersSearchHint": "Search by order number or customer",
+  "salesNoOrders": "No orders here yet",
+  "salesSearchNoResults": "No orders match \"{search}\"",
+  "@salesSearchNoResults": {
+    "placeholders": {
+      "search": {
+        "type": "Object"
+      }
+    }
+  },
+  "salesNoMoreOrders": "No more orders",
+  "salesStatus": "Status",
+  "salesFromDate": "From",
+  "salesToDate": "To",
+  "salesStatusDraft": "Draft",
+  "salesStatusApproval": "Sales Approval",
+  "salesStatusApproved": "Approved",
+  "salesStatusZonalApproval": "Zonal Approval",
+  "salesDaStatus": "DA status",
+  "salesDaSubmitted": "DA submitted",
+  "salesDaApproved": "DA approved",
+  "salesInvoiceStatus": "Invoice status",
+  "salesNothingToInvoice": "Nothing to invoice",
+  "salesToInvoice": "To invoice",
+  "salesFullyInvoiced": "Fully invoiced",
+  "salesPiReference": "PI Ref. No.",
+  "salesApprovalDate": "Approval date",
+  "salesStatusCancelled": "Cancelled",
+  "salesSavedOnPhoneShort": "Saved on phone",
+  "salesPickCustomer": "Pick a customer",
+  "salesPickCustomerFirst": "Pick the customer first",
+  "salesCustomerSearchHint": "Search customer by name or code",
+  "salesNoCustomers": "No customers found",
+  "salesLimitMeta": "Credit limit {amount}",
+  "@salesLimitMeta": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "salesOverLimit": "Balance is over the credit limit.",
+  "salesBalance": "Balance",
+  "salesCreditLimit": "Credit limit",
+  "salesCustomer": "Customer",
+  "salesOrderInfo": "Order info",
+  "salesChannel": "Sales channel",
+  "salesType": "Type",
+  "salesPricelist": "Pricelist",
+  "salesPaymentTerms": "Payment terms",
+  "salesRegionType": "Region type",
+  "salesRegionLocal": "Local",
+  "salesRegionForeign": "Foreign",
+  "salesVatApplicable": "Is VAT applicable",
+  "salesVat": "VAT",
+  "salesNonVat": "Non VAT",
+  "salesBondedApplicable": "Is bonded applicable",
+  "salesBonded": "Bonded",
+  "salesNonBonded": "Non Bonded",
+  "salesDemoSo": "Demo SO",
+  "salesDemoSoHint": "A sample order, not for sale",
+  "salesDemoNote": "This is a demo SO.",
+  "salesDeliveryInfo": "Delivery",
+  "salesInvoiceAddress": "Invoice address",
+  "salesDeliveryAddress": "Delivery address",
+  "salesDeliveryMode": "Delivery mode",
+  "salesOperatingUnit": "Operating unit",
+  "salesExpiration": "Expiration",
+  "salesPoReference": "PO / Reference",
+  "salesPoDate": "PO date",
+  "salesPickDate": "Pick a date",
+  "salesOptional": "Optional",
+  "salesOrderLines": "Order lines",
+  "salesProductCount": "{count} products",
+  "@salesProductCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "salesNoLines": "No products yet. Add the first one.",
+  "salesAddProduct": "Add product",
+  "salesProductSearchHint": "Search product by name or code",
+  "salesNoProducts": "No products found",
+  "salesAdded": "Added",
+  "salesNoListPrice": "No price",
+  "salesBelowList": "Below list {price}",
+  "@salesBelowList": {
+    "placeholders": {
+      "price": {
+        "type": "Object"
+      }
+    }
+  },
+  "salesNoListPriceNote": "No price on this pricelist — the price you set needs acceptance.",
+  "salesBelowListNote": "Below the list price {price} — needs acceptance.",
+  "@salesBelowListNote": {
+    "placeholders": {
+      "price": {
+        "type": "Object"
+      }
+    }
+  },
+  "salesListPriceNote": "List price {price}",
+  "@salesListPriceNote": {
+    "placeholders": {
+      "price": {
+        "type": "Object"
+      }
+    }
+  },
+  "salesQty": "Qty",
+  "salesUnitPrice": "Unit price",
+  "salesPackingUnit": "Packing unit",
+  "salesPacks": "packs",
+  "salesPacksCount": "= {qty} × {pack}",
+  "@salesPacksCount": {
+    "placeholders": {
+      "qty": {
+        "type": "Object"
+      },
+      "pack": {
+        "type": "Object"
+      }
+    }
+  },
+  "salesCommissionPercent": "Commission %",
+  "salesCommissionUnit": "Commission / unit",
+  "salesDiscAmount": "Disc. amount",
+  "salesFinalDisc": "Final disc.",
+  "salesLineSummary": "This line",
+  "salesGross": "Gross",
+  "salesDiscount": "Discount",
+  "salesCommission": "Commission",
+  "salesCommissionNote": "Paid to the agent, not in the total",
+  "salesCommissionTag": "Commission {amount}",
+  "@salesCommissionTag": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "salesDiscountTag": "Disc. {amount}",
+  "@salesDiscountTag": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "salesSubtotal": "Subtotal",
+  "salesAddToOrder": "Add to order",
+  "salesSaveLine": "Save line",
+  "salesRemove": "Remove",
+  "salesClose": "Close",
+  "salesEnterQty": "Enter a quantity.",
+  "salesEnterPrice": "Enter a unit price for every product.",
+  "salesDiscountTooHigh": "The discount is more than the line.",
+  "salesNeedLines": "Add at least one product.",
+  "salesFillRequired": "Choose the {field}.",
+  "@salesFillRequired": {
+    "placeholders": {
+      "field": {
+        "type": "Object"
+      }
+    }
+  },
+  "salesTotals": "Totals",
+  "salesTaxable": "Total taxable amount (excl. VAT)",
+  "salesTaxableShort": "Taxable",
+  "salesVatAmount": "VAT ({rate}%)",
+  "@salesVatAmount": {
+    "placeholders": {
+      "rate": {
+        "type": "Object"
+      }
+    }
+  },
+  "salesTotalDue": "Total amount due",
+  "salesReviewButton": "Review order ({amount})",
+  "@salesReviewButton": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "salesLeaveTitle": "Leave this order?",
+  "salesLeaveMessage": "The products you added will be removed.",
+  "salesLeaveConfirm": "Leave",
+  "salesAcceptanceTitle": "Acceptance needed for {count} cause(s):",
+  "@salesAcceptanceTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "salesCauseNoPrice": "There is no existing price for {product}, but the requested price is {price}.",
+  "@salesCauseNoPrice": {
+    "placeholders": {
+      "product": {
+        "type": "Object"
+      },
+      "price": {
+        "type": "Object"
+      }
+    }
+  },
+  "salesCauseBelowPrice": "{product}: requested {price} is below the list price {list}.",
+  "@salesCauseBelowPrice": {
+    "placeholders": {
+      "product": {
+        "type": "Object"
+      },
+      "price": {
+        "type": "Object"
+      },
+      "list": {
+        "type": "Object"
+      }
+    }
+  },
+  "salesCauseCredit": "Balance with this order {balance} goes over the credit limit {limit}.",
+  "@salesCauseCredit": {
+    "placeholders": {
+      "balance": {
+        "type": "Object"
+      },
+      "limit": {
+        "type": "Object"
+      }
+    }
+  },
+  "salesCausesChip": "{count} to accept",
+  "@salesCausesChip": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "salesNeedsAcceptance": "Needs acceptance",
+  "salesFooterCauses": "{count} cause(s) will need a manager's acceptance.",
+  "@salesFooterCauses": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "salesReviewTitle": "Review order",
+  "salesEdit": "Edit",
+  "salesNotSaved": "Not saved",
+  "salesOrderNumber": "Order number",
+  "salesOrderDate": "Order date",
+  "salesQuotationDate": "Quotation date",
+  "salesCustomerType": "Customer type",
+  "salesYes": "Yes",
+  "salesNoteTitle": "Note",
+  "salesNoteHint": "Anything the approver should know (optional)",
+  "salesSaveDraft": "Save draft",
+  "salesSubmit": "Submit for approval",
+  "salesSubmitTitle": "Send for approval?",
+  "salesSubmitMessage": "The order goes to Sales Approval.",
+  "salesSubmitWithCauses": "The order goes to Sales Approval. A manager has to accept {count} cause(s).",
+  "@salesSubmitWithCauses": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "salesBackToEdit": "Back to edit",
+  "salesSubmitted": "Sent for approval",
+  "salesSentTitle": "Sent for approval",
+  "salesSentBody": "A manager will approve it. You'll see its status in My sales orders.",
+  "salesDraftSavedTitle": "Saved as draft",
+  "salesDraftBody": "Open it from My sales orders to send it for approval.",
+  "salesSavedOnPhoneTitle": "Saved on this phone",
+  "salesSavedOnPhoneBody": "You're offline, so it's saved on this phone. It goes out by itself when you're back online.",
+  "salesDetailsAfterSync": "Details open once the order is sent.",
+  "salesViewDetails": "View order details",
+  "salesBackToDashboard": "Back to dashboard",
+  "salesAnotherOrder": "Another order",
+  "salesQtyTotal": "Qty {qty}",
+  "@salesQtyTotal": {
+    "placeholders": {
+      "qty": {
+        "type": "Object"
+      }
+    }
+  },
+  "salesDetailTitle": "Sales order",
+  "salesCancelTitle": "Cancel this order?",
+  "salesCancelMessage": "{number} will be cancelled.",
+  "@salesCancelMessage": {
+    "placeholders": {
+      "number": {
+        "type": "Object"
+      }
+    }
+  },
+  "salesCancelConfirm": "Cancel order",
+  "salesCancelShort": "Cancel",
+  "salesKeepOrder": "Keep order",
+  "salesCancelled": "Order cancelled",
+  "salesDelivered": "Delivered",
+  "salesInvoiced": "Invoiced",
+  "salesDocuments": "Documents",
+  "salesInvoices": "Invoices",
+  "salesCustomerContacts": "Customer contacts",
+  "salesContactPerson": "Contact person",
+  "salesPhone": "Phone",
+  "salesDashMonthValue": "Sales in {month}",
+  "@salesDashMonthValue": {
+    "placeholders": {
+      "month": {
+        "type": "Object"
+      }
+    }
+  },
+  "salesDashOrders": "Orders",
+  "salesDashCustomers": "Customers",
+  "salesDashTrendTitle": "Last 6 months",
+  "salesDashTrendBody": "Sales per month (drafts and cancelled left out)",
+  "loginRoleTag": "Sales officer",
+  "loginToApp": "Log in to {app}",
+  "@loginToApp": {
+    "placeholders": {
+      "app": {
+        "type": "Object"
+      }
+    }
+  },
+  "loginAccessHelp": "Contact your manager if you cannot access your account or need device authorization.",
+  "loginNeedHelp": "Need help?",
+  "loginContactIt": "Contact IT Support",
+  "loginItSupportInfo": "Please contact your IT support team.",
+  "salesDashAvgOrder": "Avg. order",
+  "salesDashWeekTitle": "This week",
+  "salesDashWeekBody": "Last 7 days · {amount} in all",
+  "@salesDashWeekBody": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "salesDashToday": "Today",
+  "salesDashTopCustomersTitle": "Top customers",
+  "salesDashTopCustomersBody": "This month, by sales",
+  "salesDashNoSalesYet": "No sales yet this month.",
+  "salesDashOrderCount": "{count} orders",
+  "@salesDashOrderCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "notificationsTitle": "Notifications",
+  "notificationsMarkAllRead": "Mark all read",
+  "notificationsUnread": "{count} unread",
+  "@notificationsUnread": { "placeholders": { "count": { "type": "Object" } } },
+  "notificationsBellLabel": "Notifications, {count} unread",
+  "@notificationsBellLabel": { "placeholders": { "count": { "type": "Object" } } },
+  "notificationsToday": "Today",
+  "notificationsEarlier": "Earlier",
+  "notificationsEmptyTitle": "No notifications yet",
+  "notificationsEmptyBody": "Updates on your sales orders show up here.",
+  "notificationsAll": "All",
+  "notificationsUnreadTab": "Unread",
+  "notificationsAllReadTitle": "You're all caught up",
+  "notificationsAllReadBody": "No unread notifications.",
+  "notificationsJustNow": "Just now",
+  "notificationsMinutesAgo": "{count} min ago",
+  "@notificationsMinutesAgo": { "placeholders": { "count": { "type": "Object" } } },
+  "notifyApprovedTitle": "Order approved",
+  "notifyApprovedBody": "{number} for {customer} is approved.",
+  "@notifyApprovedBody": { "placeholders": { "number": { "type": "Object" }, "customer": { "type": "Object" } } },
+  "notifyCancelledTitle": "Order cancelled",
+  "notifyCancelledBody": "{number} for {customer} was cancelled.",
+  "@notifyCancelledBody": { "placeholders": { "number": { "type": "Object" }, "customer": { "type": "Object" } } },
+  "notifyZonalTitle": "Waiting for zonal approval",
+  "notifyZonalBody": "{number} for {customer} passed sales approval and is with the zone now.",
+  "@notifyZonalBody": { "placeholders": { "number": { "type": "Object" }, "customer": { "type": "Object" } } },
+  "notifyDeliveryTitle": "Delivery approved",
+  "notifyDeliveryBody": "{number} for {customer} is cleared for delivery.",
+  "@notifyDeliveryBody": { "placeholders": { "number": { "type": "Object" }, "customer": { "type": "Object" } } },
+  "notifyAcceptanceTitle": "Needs acceptance",
+  "notifyAcceptanceBody": "{number} has {count} cause(s) waiting for a manager's acceptance.",
+  "@notifyAcceptanceBody": { "placeholders": { "number": { "type": "Object" }, "count": { "type": "Object" } } },
+  "salesOverLimitShort": "Over limit",
+  "passwordForgotTitle": "Forgot password",
+  "passwordForgotBody": "Enter your employee ID. We'll send a code to the phone or email on your account.",
+  "passwordSendCode": "Send code",
+  "passwordStepId": "Your ID",
+  "passwordStepCode": "Code",
+  "passwordStepDone": "Done",
+  "passwordCodeSentTo": "We sent a code to {destination}. Enter it with your new password.",
+  "@passwordCodeSentTo": {"placeholders": {"destination": {"type": "Object"}}},
+  "passwordCodeSentGeneric": "We sent a code to the phone or email on your account. Enter it with your new password.",
+  "passwordCodeLabel": "Code",
+  "passwordCodeRequired": "Enter the {length}-digit code.",
+  "@passwordCodeRequired": {"placeholders": {"length": {"type": "Object"}}},
+  "passwordResendCode": "Resend code",
+  "passwordResendIn": "Resend in {seconds}s",
+  "@passwordResendIn": {"placeholders": {"seconds": {"type": "Object"}}},
+  "passwordUseAnotherId": "Use another ID",
+  "passwordNewLabel": "New password",
+  "passwordNewRequired": "Enter a new password",
+  "passwordConfirmLabel": "Confirm new password",
+  "passwordMismatch": "The passwords don't match",
+  "passwordRules": "At least {min} characters, with a letter and a number",
+  "@passwordRules": {"placeholders": {"min": {"type": "Object"}}},
+  "passwordResetButton": "Reset password",
+  "passwordResetDoneTitle": "Password reset",
+  "passwordResetDoneBody": "Sign in with your new password.",
+  "passwordBackToSignIn": "Back to sign in",
+  "passwordChangeTitle": "Change password",
+  "passwordChangeHint": "Set a new password for your account",
+  "passwordChangeBody": "Enter your current password, then the new one.",
+  "passwordCurrentLabel": "Current password",
+  "passwordCurrentRequired": "Enter your current password",
+  "passwordSameAsCurrent": "The new password must be different",
+  "passwordChangeButton": "Change password",
+  "passwordChanged": "Password changed",
+  "passwordCurrentWrong": "The current password is wrong",
+  "passwordResetLinkTitle": "Check your email",
+  "passwordResetLinkBody": "We emailed a link to {destination}. Open it to set a new password, then sign in here.",
+  "@passwordResetLinkBody": {"placeholders": {"destination": {"type": "Object"}}},
+  "passwordResetLinkBodyGeneric": "We emailed you a link. Open it to set a new password, then sign in here.",
+  "passwordForgotBody": "Enter your login. We'll send a reset link (or a code) to the email or phone on your account.",
+  "profileWorkTitle": "Work",
+  "profileEmail": "Email",
+  "profileMobile": "Mobile",
+  "profileCompany": "Company",
+  "profileSalesTeam": "Sales team",
+  "profileFunctionalUnits": "Functional units",
+  "profileOperatingUnits": "Operating units",
+  "profileJobTitle": "Job title",
+  "profileEditTitle": "Edit profile",
+  "profileEditHint": "Email and phone numbers",
+  "profileEditBody": "These are saved to your Odoo account. Your name and role are set by the admin.",
+  "profileSave": "Save",
+  "profileSaved": "Profile saved",
+  "profileEmailInvalid": "Enter a valid email",
+  "profilePhoneInvalid": "Enter a valid phone number",
+  "profileLoadFailed": "Couldn't load your profile",
+  "profileTapToRetry": "Tap to try again",
+  "roleSalesperson": "Salesperson",
+  "roleTeamLead": "Sales Team Lead",
+  "roleSalesManager": "Sales Manager",
+  "roleZonalManager": "Zonal Manager",
+  "roleDivisionalManager": "Divisional Manager",
+  "profileMobileInvalid": "A mobile is 11 digits starting with 01, e.g. 01712345678 (+880 in front is fine)",
+  "profilePhoneOrMobile": "Phone / Mobile",
+  "profilePhoneHelper": "Office or land phone with area code, e.g. 02-9123456",
+  "profilePhoneOnlyHelper": "Your mobile (01712345678) or a land phone with area code (02-9123456)",
+  "profileMobileHelper": "Bangladesh mobile: 01 + 9 digits. Saved as +8801712345678",
+  "profileNotSaved": "Odoo didn't keep the change. Ask the admin to check your contact in Odoo.",
+  "salesOfflineFormTitle": "You're offline — you can still order",
+  "salesOfflineFormBody": "This order is saved on this phone and goes to Odoo by itself when you're back online. Until then it shows in Orders as \"Saved on phone\".",
+  "syncHowTitle": "How offline orders work",
+  "syncHowOfflineTitle": "No internet? Keep selling",
+  "syncHowOfflineBody": "New orders are saved on this phone. In Orders they show at the top as \"Saved on phone\".",
+  "syncHowOnlineTitle": "Back online, they go by themselves",
+  "syncHowOnlineBody": "Orders are sent when the internet comes back, when you open the app, and every 15 minutes. Tap Sync now to send them at once.",
+  "syncHowFailedTitle": "Couldn't sync? Tap the order",
+  "syncHowFailedBody": "You'll see Odoo's reason. Fix it (or ask your manager), then tap Try again — or Discard it.",
+  "syncOrderFor": "New order · {customer}",
+  "@syncOrderFor": {"placeholders": {"customer": {"type": "String"}}},
+  "offlineDataTitle": "Offline data",
+  "offlineDataBody": "What the app keeps on this phone to work without internet. It updates by itself when you're online.",
+  "offlineDataNever": "Not downloaded yet",
+  "offlineDataLast": "Downloaded {date}, {time}",
+  "@offlineDataLast": {"placeholders": {"date": {"type": "String"}, "time": {"type": "String"}}},
+  "offlineDataDownload": "Download now",
+  "offlineDataDownloading": "Downloading…",
+  "offlineDataPreparing": "Getting ready for offline",
+  "offlineDataProgress": "{done} of {total}",
+  "@offlineDataProgress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "offlineDataReady": "Ready to work offline",
+  "offlineDataFailed": "Some data couldn't download. It will try again when you're online.",
+  "offlineStepChoices": "Order form choices",
+  "offlineStepCustomers": "Customers",
+  "offlineStepProducts": "Products",
+  "offlineStepOrders": "Your orders",
+  "offlineStepDashboard": "Dashboard",
+  "offlineStepNotifications": "Notifications",
+  "offlineStepProfile": "Profile",
+  "offlineStepCount": "{count} saved",
+  "@offlineStepCount": {"placeholders": {"count": {"type": "int"}}},
+  "notifyDraftTitle": "Order saved in Odoo",
+  "notifyDraftBody": "{number} for {customer} is a draft. Open it to submit for approval.",
+  "@notifyDraftBody": {"placeholders": {"number": {"type": "Object"}, "customer": {"type": "Object"}}},
+  "notifySubmittedTitle": "Sent for approval",
+  "notifySubmittedBody": "{number} for {customer} is waiting for sales approval.",
+  "@notifySubmittedBody": {"placeholders": {"number": {"type": "Object"}, "customer": {"type": "Object"}}},
+  "salesDownloadPdf": "Download PDF",
+  "salesPdfSaved": "PDF saved on this phone",
+  "salesPdfSavedAt": "PDF saved. No app on this phone opens PDFs — it's at {path}",
+  "@salesPdfSavedAt": {"placeholders": {"path": {"type": "String"}}},
+  "offlineDataUnreachable": "Couldn't reach the Odoo server (internet off, or not on the office network). The app uses what's saved on this phone and tries again by itself.",
+  "salesAfterOrder": "After this order",
+  "salesCheckingCredit": "Checking credit with Odoo…",
+  "salesWillCrossLimit": "This order goes {amount} over the credit limit — it will need approval.",
+  "@salesWillCrossLimit": {"placeholders": {"amount": {"type": "String"}}},
+  "salesChannelsForCustomer": "Only the channels of this customer's functional units",
+  "salesAttachments": "Documents",
+  "salesAttachmentsHint": "Add the customer's PO or other papers (photo or PDF). Retail orders need at least one.",
+  "salesTakePhoto": "Take photo",
+  "salesChooseFile": "Choose file",
+  "salesOrderAgain": "Order again",
+  "salesDeliveryStatus": "Delivery",
+  "salesDeliveries": "Delivery orders",
+  "salesAmountInvoiced": "Billed",
+  "salesAmountToInvoice": "Still to bill",
+  "salesPaymentStatus": "Payment",
+  "salesPaymentPaid": "Paid in full",
+  "salesPaymentPartial": "Partly paid",
+  "salesPaymentNotPaid": "Not paid",
+  "salesAmountPaid": "Paid",
+  "salesAmountDue": "Payment due",
+  "reportShare": "Share",
+  "salesDraftResumeTitle": "Continue your order?",
+  "salesDraftResumeMessage": "You were making an order for {customer} ({count} products), {when}. Pick up where you left off?",
+  "@salesDraftResumeMessage": {
+    "placeholders": {
+      "customer": {"type": "String"},
+      "count": {"type": "int"},
+      "when": {"type": "String"}
+    }
+  },
+  "salesDraftContinue": "Continue",
+  "salesDraftDiscard": "Start new",
+  "customerRequestsTitle": "Customer requests",
+  "customerRequestsDrawerHint": "Ask for a new customer, see approvals",
+  "customerRequestsHint": "New customers you asked for. An admin checks each one in Odoo; once approved you can order for them.",
+  "customerRequestsEmpty": "No requests yet",
+  "customerRequestsEmptyHint": "Customer not in the list? Send their details and an admin will add them.",
+  "customerRequestNew": "New customer",
+  "customerRequestFromOrder": "Customer not in the list? Request a new one",
+  "customerRequestTitle": "New customer",
+  "customerRequestHowItWorks": "Fill in the shop's details and send. An admin checks them in Odoo and approves; then the customer appears in your list. Works offline too.",
+  "customerRequestAbout": "Customer",
+  "customerRequestName": "Shop / company name",
+  "customerRequestNameHint": "e.g. Rahim Traders",
+  "customerRequestNameRequired": "Enter the shop or company name (at least 3 letters)",
+  "customerRequestContact": "Contact person",
+  "customerRequestType": "Customer type",
+  "customerRequestUnits": "Functional units (what they buy)",
+  "customerRequestContactCard": "Contact and address",
+  "customerRequestMobileRequired": "Enter a mobile number",
+  "customerRequestStreet": "Address",
+  "customerRequestStreetHint": "Shop no., road, market",
+  "customerRequestStreetRequired": "Enter the address",
+  "customerRequestCity": "Area / city",
+  "customerRequestCityHint": "e.g. Mirpur, Dhaka",
+  "customerRequestCityRequired": "Enter the area or city",
+  "customerRequestPhoto": "Shop photo",
+  "customerRequestPhotoHint": "A photo of the shop front helps the admin check it. Optional.",
+  "customerRequestGallery": "Gallery",
+  "customerRequestDocuments": "Documents",
+  "customerRequestDocumentsHint": "Trade licence, NID, TIN or BIN, if you have them. Optional.",
+  "customerRequestNote": "Note for the admin",
+  "customerRequestNoteHint": "Anything the admin should know (credit asked, route…)",
+  "customerRequestSend": "Send for approval",
+  "customerRequestFix": "Fix the fields marked in red",
+  "customerRequestPickUnit": "Pick at least one functional unit",
+  "customerRequestPickType": "Pick the customer type",
+  "customerRequestChecking": "Checking for the same customer…",
+  "customerRequestSimilarTitle": "Customer may already exist",
+  "customerRequestSimilarMessage": "Odoo already has a customer with this name or mobile:\n\n{list}\n\nSend a new request anyway?",
+  "@customerRequestSimilarMessage": {"placeholders": {"list": {"type": "String"}}},
+  "customerRequestWaiting": "waiting for approval",
+  "customerRequestSendAnyway": "Send anyway",
+  "customerRequestSent": "Sent. An admin will check and approve it.",
+  "customerRequestOnPhone": "Saved on the phone. It goes to Odoo as soon as you're online.",
+  "customerRequestStatusOnPhone": "On phone",
+  "customerRequestStatusPending": "Waiting",
+  "customerRequestStatusApproved": "Approved",
+  "customerRequestStatusRejected": "Rejected",
+  "syncCustomerFor": "New customer · {name}",
+  "@syncCustomerFor": {"placeholders": {"name": {"type": "String"}}},
+  "customersTitle": "My customers",
+  "customersDrawerHint": "Your customers, who hasn't ordered lately",
+  "customersSearchHint": "Search by name, code or phone",
+  "customersAll": "All",
+  "customersQuiet30": "No order 30+ days",
+  "customersQuiet60": "No order 60+ days",
+  "customersNever": "Never ordered",
+  "customersNeverOrdered": "Never ordered",
+  "customersOrderedToday": "Ordered today",
+  "customersLastOrder": "Last order {days} days ago",
+  "@customersLastOrder": {"placeholders": {"days": {"type": "int"}}},
+  "customersOrderCount": "{count, plural, =1{1 order} other{{count} orders}}",
+  "@customersOrderCount": {"placeholders": {"count": {"type": "int"}}},
+  "customersEmpty": "No customers yet",
+  "customersAllActive": "Everyone has ordered lately",
+  "customerCall": "Call",
+  "customerCallFailed": "Couldn't open the phone app",
+  "customerMoney": "Balance and credit",
+  "customerAddresses": "Addresses",
+  "customerRecentOrders": "Latest orders",
+  "approvalsTitle": "Approvals",
+  "approvalsDrawerHint": "Orders waiting for your approval",
+  "approvalsHint": "{count, plural, =1{1 order is waiting for you. Oldest first.} other{{count} orders are waiting for you. Oldest first.}}",
+  "@approvalsHint": {"placeholders": {"count": {"type": "int"}}},
+  "approvalsEmpty": "Nothing to approve",
+  "approvalsEmptyHint": "Orders you approve in Odoo (as approver, zonal or divisional manager) show here.",
+  "approvalApprove": "Approve",
+  "approvalReject": "Reject",
+  "approvalApproveTitle": "Approve this order?",
+  "approvalApproveMessage": "{number} moves on to its next step.",
+  "@approvalApproveMessage": {"placeholders": {"number": {"type": "String"}}},
+  "approvalApproveWithCauses": "{number} needs acceptance for {count} reason(s), shown on the order. Approve anyway?",
+  "@approvalApproveWithCauses": {"placeholders": {"number": {"type": "String"}, "count": {"type": "int"}}},
+  "approvalApproved": "Order approved",
+  "approvalRejectTitle": "Reject this order?",
+  "approvalRejectMessage": "{number} goes back to the salesperson. Say why, so they can fix it.",
+  "@approvalRejectMessage": {"placeholders": {"number": {"type": "String"}}},
+  "approvalRejectReason": "Reason",
+  "approvalRejected": "Order rejected",
+  "salesInStock": "In stock: {amount}",
+  "@salesInStock": {"placeholders": {"amount": {"type": "String"}}},
+  "salesOnlyInStock": "Only {amount} in stock",
+  "@salesOnlyInStock": {"placeholders": {"amount": {"type": "String"}}},
+  "salesOutOfStock": "Out of stock",
+  "salesInStockNote": "{amount} can be sold from stock now.",
+  "@salesInStockNote": {"placeholders": {"amount": {"type": "String"}}},
+  "salesShortOfStockNote": "Only {amount} in stock. The rest will be delivered when stock arrives; tell the customer.",
+  "@salesShortOfStockNote": {"placeholders": {"amount": {"type": "String"}}},
+  "salesOutOfStockNote": "Out of stock now. You can still order; it is delivered when stock arrives.",
+  "duesSee": "See dues",
+  "duesTitle": "Customer dues",
+  "duesTotal": "Total due",
+  "duesOverdue": "Overdue",
+  "duesLastPayment": "Last payment: {amount} on {date}",
+  "@duesLastPayment": {"placeholders": {"amount": {"type": "String"}, "date": {"type": "String"}}},
+  "duesNoPayment": "No payment found",
+  "duesNone": "Nothing due",
+  "duesNoneHint": "This customer has no unpaid invoices.",
+  "duesAging": "By how late",
+  "duesNotYet": "Not due yet",
+  "duesDays30": "1–30 days late",
+  "duesDays60": "31–60 days late",
+  "duesDays90": "61–90 days late",
+  "duesDaysOver90": "Over 90 days late",
+  "duesInvoices": "Unpaid invoices ({count})",
+  "@duesInvoices": {"placeholders": {"count": {"type": "int"}}},
+  "duesDueOn": "due {date}",
+  "@duesDueOn": {"placeholders": {"date": {"type": "String"}}},
+  "duesDaysLate": "{days} days late",
+  "@duesDaysLate": {"placeholders": {"days": {"type": "int"}}},
+  "duesOf": "of {amount}",
+  "@duesOf": {"placeholders": {"amount": {"type": "String"}}},
+  "salesOffersTitle": "{count, plural, =1{1 offer for this customer} other{{count} offers for this customer}}",
+  "@salesOffersTitle": {"placeholders": {"count": {"type": "int"}}},
+  "salesOfferFree": "Free product",
+  "salesOfferDiscount": "Discount",
+  "salesOfferForCustomer": "For this customer",
+  "salesOfferUntil": "until {date}",
+  "@salesOfferUntil": {"placeholders": {"date": {"type": "String"}}},
+  "salesOfferApplied": "Applied",
+  "salesOffersHint": "Add the offer's products: Odoo applies the offer and adds its free products when the order is saved.",
+  "salesMaxDiscount": "Max discount allowed: {amount}",
+  "@salesMaxDiscount": {"placeholders": {"amount": {"type": "String"}}},
+  "salesAutoFromOdoo": "Filled in from Odoo. Change any field if needed.",
+  "salesPriceFirstTitle": "Unit price first",
+  "salesPriceFirstMessage": "Enter the unit price before the commission. The commission is worked out from the price.",
+  "salesOdooSays": "Odoo",
+  "salesOfferTag": "Offer",
+  "salesOfferFreeRule": "For each {each}, {gift} free: {product}",
+  "@salesOfferFreeRule": {"placeholders": {"each": {"type": "String"}, "gift": {"type": "String"}, "product": {"type": "String"}}},
+  "salesOfferDiscountRule": "{off} off from {min}",
+  "@salesOfferDiscountRule": {"placeholders": {"off": {"type": "String"}, "min": {"type": "String"}}},
+  "salesOfferEarned": "+{qty} free",
+  "@salesOfferEarned": {"placeholders": {"qty": {"type": "String"}}},
+  "salesOfferYouGet": "this quantity gets {qty} free (added by Odoo on saving)",
+  "@salesOfferYouGet": {"placeholders": {"qty": {"type": "String"}}},
+  "salesOfferNeedMore": "add {qty} more for the offer",
+  "@salesOfferNeedMore": {"placeholders": {"qty": {"type": "String"}}},
+  "salesFreeLine": "Free",
+  "salesDocumentsRequired": "This sales process needs a document (PO, photo…) before the order is sent. Add one under Documents.",
+  "salesProgramsApplied": "Trade offers applied",
+  "salesLog": "Log",
+  "salesLogHint": "Messages, notes and changes on this order, as on the web.",
+  "salesLogOpen": "Open log",
+  "salesLogEmpty": "Nothing in the log yet",
+  "salesLogNote": "Note",
+  "salesNoPi": "This customer has no confirmed proforma invoice (PI). An L/C, TT or contract order needs one: ask for it on the web.",
+  "salesPriceNotApproved": "Odoo: this unit price is not the approved one; the order will need acceptance.",
+  "salesCommissionOutOfRange": "Odoo: the commission is outside its allowed range (+/-).",
+  "salesPriceNotApprovedShort": "Price not approved",
+  "salesCommissionOutOfRangeShort": "Commission out of range",
+  "salesOfferDiscountLine": "Offer discount",
+  "salesDaQty": "DA {qty}",
+  "@salesDaQty": {"placeholders": {"qty": {"type": "String"}}},
+  "salesBlockedQty": "Blocked {qty}",
+  "@salesBlockedQty": {"placeholders": {"qty": {"type": "String"}}},
+  "salesPendingSchedule": "To schedule {qty}",
+  "@salesPendingSchedule": {"placeholders": {"qty": {"type": "String"}}},
+  "salesLcReference": "LC",
+  "salesDiscountButton": "Discount",
+  "salesDiscountLines": "% on every line",
+  "salesDiscountOrder": "% on the order",
+  "salesDiscountAmount": "Fixed amount",
+  "salesApply": "Apply",
+  "salesDiscountApplied": "Discount applied",
+  "salesDocumentsNone": "No files on this order yet.",
+  "salesDocumentsHint": "Tap a file to open it. Pictures open full screen.",
+  "approvalsNotApprover": "You approve at no level",
+  "approvalsNotApproverHint": "In Odoo, your user is not in the approval group of any sales channel level (e.g. Sales Zonal Manager, Head of Sale, Head of Account). Ask the admin to add you to the right group.",
+  "approvalsYourLevels": "You approve at:",
+  "tabCustomers": "Customers",
+  "salesProductCount": "{count, plural, =1{1 product} other{{count} products}}",
+  "profileEditShort": "Edit",
+  "customersTotal": "{count, plural, =1{1 customer} other{{count} customers}}",
+  "@customersTotal": {"placeholders": {"count": {"type": "int"}}},
+  "quickDrafts": "Drafts",
+  "quickNewCustomer": "New customer",
+  "@salesProductCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterToday": "Today",
+  "filterLast7Days": "Last 7 days",
+  "filterThisMonth": "This month",
+  "filterLastMonth": "Last month",
+  "filterCustomRange": "Custom range",
+  "filtersNoneChosen": "Nothing chosen: showing everything",
+  "filtersChosen": "{count, plural, =1{1 filter chosen} other{{count} filters chosen}}",
+  "@filtersChosen": {"placeholders": {"count": {"type": "int"}}},
+  "filtersReset": "Reset",
+  "salesSearchResults": "{count, plural, =1{1 result for \"{query}\"} other{{count} results for \"{query}\"}}",
+  "@salesSearchResults": {"placeholders": {"count": {"type": "int"}, "query": {"type": "String"}}},
+  "salesDashLastMonth": "Last month {amount}",
+  "@salesDashLastMonth": {"placeholders": {"amount": {"type": "String"}}},
+  "salesDashDayOfMonth": "Day {day} of {days}",
+  "@salesDashDayOfMonth": {"placeholders": {"day": {"type": "int"}, "days": {"type": "int"}}},
+  "salesDashLast7Days": "Last 7 days",
+  "salesDashShare": "{percent}% of month",
+  "@salesDashShare": {"placeholders": {"percent": {"type": "int"}}},
+  "salesDashRecentOrders": "Recent orders",
+  "salesDashMore": "More",
+  "salesDashNoLastMonth": "Nothing last month",
+  "salesDashFromLastMonth": "vs last month",
+  "salesDashOrderCount": "{count, plural, =1{1 order} other{{count} orders}}",
+  "@salesDashOrderCount": {"placeholders": {"count": {"type": "int"}}},
+  "salesDashThisMonth": "this month",
+  "salesDashOrderedThisMonth": "ordered this month",
+  "salesDashPerOrder": "per order",
+  "salesDashTrendShort": "Approved and waiting orders",
+  "salesDashSalesTitle": "Sales",
+  "salesDashWeekShort": "Week",
+  "salesDashSixMonthsShort": "6 mo",
+  "salesDashTotalInDays": "{amount} in 7 days",
+  "@salesDashTotalInDays": {"placeholders": {"amount": {"type": "String"}}},
+  "salesDashTotalInMonths": "{amount} in 6 months",
+  "@salesDashTotalInMonths": {"placeholders": {"amount": {"type": "String"}}},
+  "salesDashBestDay": "Best day",
+  "salesDashNewThisMonth": "New this month",
+  "salesDashMoreCount": "See all {count}",
+  "@salesDashMoreCount": {"placeholders": {"count": {"type": "int"}}},
+  "drawerLanguage": "Language",
+  "drawerAllSynced": "All synced",
+  "passwordForgotBody": "Enter your login or email. Odoo will email you a link to set a new password.",
+  "passwordSendLink": "Send reset link",
+  "passwordResendEmail": "Send again",
+  "passwordResetNoUser": "No account with this login or email. Check it and try again.",
+  "passwordResetNoEmail": "Your account has no email address, so a reset link can't be sent. Ask your admin to reset your password.",
+  "passwordResetMailFailed": "The server couldn't send the email right now. Try again later, or ask your admin.",
+  "passwordResetUnavailable": "Password reset is switched off on the server. Ask your admin to reset your password.",
+  "passwordResetTipSpam": "Not in your inbox? Look in Spam or Promotions.",
+  "passwordResetTipNetwork": "The link opens the company's Odoo page: open it where Odoo can be reached (e.g. on the office network).",
+  "passwordResetTipExpiry": "The link works once and for a limited time. If it has expired, send it again.",
+  "passwordCurrentHint": "The password you sign in with now",
+  "passwordNewHint": "e.g. Rahim@2026 (8+ letters and numbers)",
+  "passwordConfirmHint": "Type the new password again"
+
+}

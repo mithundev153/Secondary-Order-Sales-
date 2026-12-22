@@ -1,0 +1,22 @@
+import 'package:dartz/dartz.dart';
+import 'package:gbserp/core/error/failures.dart';
+import 'package:gbserp/core/offline/offline.dart';
+import 'package:gbserp/features/dashboard/data/datasources/dashboard_remote_data_source.dart';
+import 'package:gbserp/features/dashboard/data/models/dashboard_summary_model.dart';
+import 'package:gbserp/features/dashboard/domain/entities/dashboard_summary.dart';
+import 'package:gbserp/features/dashboard/domain/repositories/dashboard_repository.dart';
+
+class DashboardRepositoryImpl implements DashboardRepository {
+  final DashboardRemoteDataSource remoteDataSource;
+  final OfflineFirst offline;
+
+  DashboardRepositoryImpl({required this.remoteDataSource, required this.offline});
+
+  @override
+  Future<Either<Failure, Cached<DashboardSummary>>> getSummary() => offline.readCached<DashboardSummaryModel>(
+    key: 'dashboard_summary',
+    remote: remoteDataSource.getSummary,
+    toJson: (summary) => summary.toJson(),
+    fromJson: DashboardSummaryModel.fromJson,
+  );
+}
