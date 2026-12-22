@@ -4,7 +4,6 @@ import 'package:gbserp/core/theme/app_colors.dart';
 import 'package:gbserp/core/utils/ui_spacing.dart';
 import 'package:gbserp/features/dashboard/presentation/widgets/ui_kit/ui_kit_section.dart';
 
-/// The common cards, tiles, texts and progress pieces.
 class UiKitCardsTab extends StatelessWidget {
   const UiKitCardsTab({super.key});
 
@@ -86,14 +85,26 @@ class UiKitCardsTab extends StatelessWidget {
         const UiKitDemo('TitleSmall', child: TitleSmall('Title small')),
         const UiKitDemo('BodyLarge', child: BodyLarge('Body large — for reading')),
         const UiKitDemo('BodySmall', child: BodySmall('Body small — for secondary text')),
-        const UiKitDemo('Label / LabelBold', child: Row(children: [Label('Label'), SizedBox(width: 12), LabelBold('Bold')])),
+        const UiKitDemo(
+          'Label / LabelBold',
+          child: Row(children: [Label('Label'), SizedBox(width: 12), LabelBold('Bold')]),
+        ),
         const UiKitDemo(
           'Caption / CaptionBold / CaptionSmall',
           child: Row(
-            children: [Caption('Caption'), SizedBox(width: 12), CaptionBold('Bold'), SizedBox(width: 12), CaptionSmall('Small')],
+            children: [
+              Caption('Caption'),
+              SizedBox(width: 12),
+              CaptionBold('Bold'),
+              SizedBox(width: 12),
+              CaptionSmall('Small'),
+            ],
           ),
         ),
-        const UiKitDemo('Eyebrow / Overline', child: Row(children: [Eyebrow('Eyebrow'), SizedBox(width: 12), Overline('Overline')])),
+        const UiKitDemo(
+          'Eyebrow / Overline',
+          child: Row(children: [Eyebrow('Eyebrow'), SizedBox(width: 12), Overline('Overline')]),
+        ),
 
         const UiKitSection('Progress'),
         const UiKitDemo(
