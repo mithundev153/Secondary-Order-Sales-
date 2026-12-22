@@ -7,18 +7,8 @@ import 'package:gbserp/core/utils/ui_spacing.dart';
 import 'package:gbserp/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:gbserp/l10n/app_localizations.dart';
 
-/// Edit the contact details the user may change themselves (email, phone, mobile), saved to their
-/// Odoo contact. Each number field says what it takes:
-/// * Mobile — a Bangladesh mobile, 01XXXXXXXXX (11 digits); +880 / 880 in front is fine, and it
-///   is saved as +8801XXXXXXXXX.
-/// * Phone — an office / land line with its area code (e.g. 02-9123456), or a mobile; 6–15 digits,
-///   with spaces, dashes, brackets or a leading + allowed.
-/// When this Odoo keeps only one number (no "Mobile" field), the one field takes either.
-/// Opened from the Profile tab with its [ProfileCubit].
 class EditProfilePage extends StatefulWidget {
   const EditProfilePage({super.key});
-
-  /// Opens the page on [cubit] (the Profile tab's).
   static Future<void> open(BuildContext context, ProfileCubit cubit) => Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => BlocProvider.value(value: cubit, child: const EditProfilePage()),
@@ -38,16 +28,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
   late final int _savedBefore = context.read<ProfileCubit>().state.saved;
 
   static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-
-  /// What a phone may hold besides digits: spaces, dashes, dots, brackets, a leading +.
   static final _phoneChars = RegExp(r'^\+?[0-9 ().-]+$');
-
-  /// A Bangladesh mobile once spaces and dashes are gone: 01XXXXXXXXX, with +880 / 880 optional.
   static final _bdMobile = RegExp(r'^(?:\+?88)?(01[3-9]\d{8})$');
-
   static String _compact(String value) => value.replaceAll(RegExp(r'[\s().-]'), '');
 
-  /// "01712-345678", "+880 1712 345678" → "+8801712345678"; anything else (a land line) as typed.
   static String _mobileForOdoo(String value) {
     final match = _bdMobile.firstMatch(_compact(value.trim()));
     return match == null ? value.trim() : '+88${match.group(1)}';

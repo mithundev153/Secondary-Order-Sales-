@@ -3,9 +3,6 @@ import 'dart:convert';
 import 'package:gbserp/features/sales_order/domain/entities/sales_order_entities.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// The new-order form's work in progress, kept on the phone per user (SharedPreferences), so a
-/// call, a crash or closing the app loses nothing: the next "New order" offers to continue it.
-/// One draft per user; saving or discarding the order clears it.
 class OrderDraftStore {
   OrderDraftStore({required Future<int?> Function() currentUserId}) : _uid = currentUserId;
 
@@ -116,11 +113,16 @@ class OrderDraftStore {
       pricelistId: n('pricelistId').toInt(),
       paymentTermId: n('paymentTermId').toInt(),
       region: RegionType.values.where((r) => r.name == c['region']).firstOrNull ?? RegionType.local,
-      functionalUnitIds: [if (c['functionalUnitIds'] is List) for (final id in c['functionalUnitIds'] as List) if (id is int) id],
+      functionalUnitIds: [
+        if (c['functionalUnitIds'] is List)
+          for (final id in c['functionalUnitIds'] as List)
+            if (id is int) id,
+      ],
       addresses: [
         if (c['addresses'] is List)
           for (final a in c['addresses'] as List)
-            if (a is Map) CustomerAddress(id: (a['id'] as num).toInt(), label: '${a['label']}', address: '${a['address']}'),
+            if (a is Map)
+              CustomerAddress(id: (a['id'] as num).toInt(), label: '${a['label']}', address: '${a['address']}'),
       ],
     );
   }

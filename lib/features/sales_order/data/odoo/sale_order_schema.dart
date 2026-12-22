@@ -8,7 +8,6 @@
 /// that isn't found is simply left out of what the app reads and writes.
 library;
 
-/// A field as `fields_get` describes it.
 class OdooField {
   final String name;
   final String label;
@@ -16,11 +15,17 @@ class OdooField {
   final String? relation;
   final bool required;
   final bool readonly;
-
-  /// For a selection field: its (value, label) pairs.
   final List<(String, String)> selection;
 
-  const OdooField({required this.name, required this.label, required this.type, this.relation, this.required = false, this.readonly = false, this.selection = const []});
+  const OdooField({
+    required this.name,
+    required this.label,
+    required this.type,
+    this.relation,
+    this.required = false,
+    this.readonly = false,
+    this.selection = const [],
+  });
 
   bool get isMany2one => type == 'many2one';
   bool get isSelection => type == 'selection';
@@ -97,10 +102,16 @@ class SaleOrderSchema {
   List<(String, String)> get states => orderFields['state']?.selection ?? const [];
 
   /// Of [wanted], the order fields this server has.
-  List<String> existingOrder(Iterable<String> wanted) => [for (final f in wanted) if (orderFields.containsKey(f)) f];
+  List<String> existingOrder(Iterable<String> wanted) => [
+    for (final f in wanted)
+      if (orderFields.containsKey(f)) f,
+  ];
 
   /// Of [wanted], the line fields this server has.
-  List<String> existingLine(Iterable<String> wanted) => [for (final f in wanted) if (lineFields.containsKey(f)) f];
+  List<String> existingLine(Iterable<String> wanted) => [
+    for (final f in wanted)
+      if (lineFields.containsKey(f)) f,
+  ];
 
   /// What the app found, for the log: e.g. `salesChannel → x_sales_channel_id`.
   String describe() => [
@@ -180,10 +191,21 @@ class SaleOrderSchema {
     ),
     OrderFieldKey.bond: (
       ['Is Bonded Applicable', 'Bonded Applicable', 'Is Bonded', 'Bonded Type'],
-      ['bonded_mode', 'is_bonded_applicable', 'bonded_applicable', 'bonded_type', 'is_bonded', 'x_is_bonded_applicable'],
+      [
+        'bonded_mode',
+        'is_bonded_applicable',
+        'bonded_applicable',
+        'bonded_type',
+        'is_bonded',
+        'x_is_bonded_applicable',
+      ],
       _flag,
     ),
-    OrderFieldKey.demo: (['Demo SO', 'Demo', 'Is Demo'], ['demo_so', 'is_demo', 'is_demo_so', 'x_demo_so'], {'boolean'}),
+    OrderFieldKey.demo: (
+      ['Demo SO', 'Demo', 'Is Demo'],
+      ['demo_so', 'is_demo', 'is_demo_so', 'x_demo_so'],
+      {'boolean'},
+    ),
     OrderFieldKey.operatingUnit: (['Operating Unit'], ['operating_unit_id', 'x_operating_unit_id'], _choice),
     OrderFieldKey.region: (['Region Type', 'Region'], ['region_type', 'x_region_type'], _flag),
     OrderFieldKey.poReference: (
@@ -207,7 +229,11 @@ class SaleOrderSchema {
       ['pi_ref_no', 'pi_ref', 'pi_reference', 'pi_id', 'x_pi_ref'],
       {'char', 'many2one'},
     ),
-    OrderFieldKey.functionalUnit: (['Functional Unit'], ['branch_id', 'functional_unit', 'functional_unit_id'], {'many2one'}),
+    OrderFieldKey.functionalUnit: (
+      ['Functional Unit'],
+      ['branch_id', 'functional_unit', 'functional_unit_id'],
+      {'many2one'},
+    ),
     OrderFieldKey.salesType: (['Sales Type'], ['credit_sales_or_lc', 'sales_type'], {'selection'}),
     OrderFieldKey.warehouse: (['Warehouse'], ['warehouse_id'], {'many2one'}),
     OrderFieldKey.customerType: (['Customer Type'], ['customer_type', 'customer_type_id'], _choice),

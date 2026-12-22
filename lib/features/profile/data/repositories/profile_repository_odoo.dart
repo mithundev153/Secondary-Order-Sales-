@@ -7,8 +7,6 @@ import 'package:gbserp/core/odoo/odoo_client.dart';
 import 'package:gbserp/features/profile/domain/entities/user_profile.dart';
 import 'package:gbserp/features/profile/domain/repositories/profile_repository.dart';
 
-/// The profile from the user's `res.users` record. Fields this server lacks are skipped, so the
-/// same code runs on any Odoo.
 class ProfileRepositoryOdoo implements ProfileRepository {
   ProfileRepositoryOdoo({required OdooClient client, required Future<int?> Function() currentUserId})
     : _odoo = client,
@@ -19,9 +17,7 @@ class ProfileRepositoryOdoo implements ProfileRepository {
   Map<String, Map<String, dynamic>>? _fields;
   Map<String, Map<String, dynamic>>? _partnerFields;
 
-  /// Thrown back as the failure when Odoo answers "saved" but keeps the old number.
   static const notSaved = 'profileNotSaved';
-
   static const _model = 'res.users';
   static const _wanted = [
     'name',
@@ -64,7 +60,10 @@ class ProfileRepositoryOdoo implements ProfileRepository {
         if (fields.containsKey('phone')) 'phone': phone.trim(),
         if (fields.containsKey('mobile')) 'mobile': mobile.trim(),
       };
-      developer.log('Profile save ${partnerId == null ? 'res.users $uid' : 'res.partner $partnerId'}: $values', name: 'odoo');
+      developer.log(
+        'Profile save ${partnerId == null ? 'res.users $uid' : 'res.partner $partnerId'}: $values',
+        name: 'odoo',
+      );
       await _odoo.call(
         partnerId == null ? _model : 'res.partner',
         'write',
@@ -121,7 +120,14 @@ class ProfileRepositoryOdoo implements ProfileRepository {
   Future<UserProfile> _read() async {
     final uid = await _signedIn();
     final fields = await _fieldsOfUser();
-    final rows = await _odoo.read(_model, [uid], fields: [for (final f in _wanted) if (fields.containsKey(f)) f]);
+    final rows = await _odoo.read(
+      _model,
+      [uid],
+      fields: [
+        for (final f in _wanted)
+          if (fields.containsKey(f)) f,
+      ],
+    );
     if (rows.isEmpty) throw const OdooException(status: 404);
     final row = rows.first;
 
@@ -155,7 +161,11 @@ class ProfileRepositoryOdoo implements ProfileRepository {
   /// The names behind a many2many of ids.
   Future<List<String>> _names(Map<String, Map<String, dynamic>> fields, Map<String, dynamic> row, String field) async {
     final relation = fields[field]?['relation'];
-    final ids = [if (row[field] is List) for (final id in row[field] as List) if (id is int) id];
+    final ids = [
+      if (row[field] is List)
+        for (final id in row[field] as List)
+          if (id is int) id,
+    ];
     if (relation is! String || ids.isEmpty) return const [];
     try {
       final rows = await _odoo.read(relation, ids, fields: const ['display_name']);
@@ -165,17 +175,19 @@ class ProfileRepositoryOdoo implements ProfileRepository {
     }
   }
 
-  /// Their job, highest first: approving orders as a divisional or zonal manager, Odoo's Sales
-  /// Administrator or "All Documents" groups, else a salesperson.
   Future<ProfileRole> _role(int uid) async {
     Future<bool> approves(String field) async {
       try {
-        final count = await _odoo.call('sale.order', 'search_count', params: {
-          'domain': [
-            [field, '=', uid],
-          ],
-          'limit': 1,
-        });
+        final count = await _odoo.call(
+          'sale.order',
+          'search_count',
+          params: {
+            'domain': [
+              [field, '=', uid],
+            ],
+            'limit': 1,
+          },
+        );
         return count is int && count > 0;
       } on OdooException {
         return false;

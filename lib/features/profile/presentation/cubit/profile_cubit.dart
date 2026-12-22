@@ -5,18 +5,11 @@ import 'package:gbserp/features/profile/domain/entities/user_profile.dart';
 import 'package:gbserp/features/profile/domain/repositories/profile_repository.dart';
 
 class ProfileState extends Equatable {
-  /// Null until the first load arrives; the tab shows the sign-in details meanwhile.
   final UserProfile? profile;
   final bool loading;
   final bool saving;
-
-  /// Why the last load failed.
   final Failure? failure;
-
-  /// Why the last save failed; cleared on the next try.
   final Failure? saveFailure;
-
-  /// Bumped by each successful save, so the edit page knows to close.
   final int saved;
 
   const ProfileState({
