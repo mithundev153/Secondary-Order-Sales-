@@ -1,8 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:gbserp/features/sales_order/domain/entities/sales_order_entities.dart';
 
-/// A choice on the request form: a functional unit (Thinner, Adhesive…) or a customer type
-/// (Corporate, Retail).
 class RequestChoice extends Equatable {
   final int id;
   final String name;
@@ -84,7 +82,10 @@ class CustomerRequest extends Equatable {
     email: '${j['email'] ?? ''}',
     street: '${j['street'] ?? ''}',
     city: '${j['city'] ?? ''}',
-    functionalUnitIds: [for (final id in (j['functionalUnitIds'] as List? ?? const [])) if (id is int) id],
+    functionalUnitIds: [
+      for (final id in (j['functionalUnitIds'] as List? ?? const []))
+        if (id is int) id,
+    ],
     customerTypeId: j['customerTypeId'] is int ? j['customerTypeId'] as int : null,
     note: '${j['note'] ?? ''}',
     photo: j['photo'] is Map ? OrderAttachment.fromJson(j['photo'] as Map) : null,

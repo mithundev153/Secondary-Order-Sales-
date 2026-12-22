@@ -15,17 +15,6 @@ import 'package:gbserp/features/customer_request/domain/repositories/customer_re
 import 'package:gbserp/features/sales_order/domain/entities/sales_order_entities.dart';
 import 'package:path_provider/path_provider.dart';
 
-/// New-customer requests as Odoo `res.partner` records:
-///
-/// * Created **archived** (`active = false`) and tagged **"App request"**, with the signed-in user
-///   as salesperson, so nobody can order for it before an admin has looked at it.
-/// * The admin approves by un-archiving it (Contacts → Filters → Archived, tag "App request" →
-///   Unarchive), after filling in what Odoo needs (customer code, pricelist, credit limit…). To
-///   turn one down, the admin adds the tag **"App request: rejected"**.
-/// * The shop photo becomes the customer's picture; documents are attached to the record; who asked,
-///   the contact person and the note go in its Notes (with an `APP-<id>` reference, so a request
-///   sent twice over a bad connection is created once).
-/// * Offline the request waits in the sync queue and is sent by the sync engine ([pushQueued]).
 class CustomerRequestRepositoryOdoo implements CustomerRequestRepository {
   CustomerRequestRepositoryOdoo({
     required OdooClient client,
@@ -108,8 +97,7 @@ class CustomerRequestRepositoryOdoo implements CustomerRequestRepository {
     return digits.length > 10 ? digits.substring(digits.length - 10) : digits;
   }
 
-  static String _escape(String s) =>
-      s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  static String _escape(String s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
   // --- Options --------------------------------------------------------------------------------
 
@@ -151,10 +139,14 @@ class CustomerRequestRepositoryOdoo implements CustomerRequestRepository {
     if (await _network?.isOnline() == false) return const Right([]);
     final result = await _guard('similar customers', () async {
       final tail = _tail(mobile);
-      final phoneFields = [for (final f in const ['phone', 'mobile']) if (await _has(f)) f];
+      final phoneFields = [
+        for (final f in const ['phone', 'mobile'])
+          if (await _has(f)) f,
+      ];
       final terms = <List<dynamic>>[
         if (name.trim().isNotEmpty) ['name', '=ilike', name.trim()],
-        if (tail.length >= 8) for (final f in phoneFields) [f, 'ilike', tail],
+        if (tail.length >= 8)
+          for (final f in phoneFields) [f, 'ilike', tail],
       ];
       if (terms.isEmpty) return <SimilarCustomer>[];
       final domain = [for (var i = 1; i < terms.length; i++) '|', ...terms];
@@ -234,11 +226,7 @@ class CustomerRequestRepositoryOdoo implements CustomerRequestRepository {
       SyncRequest.create(
         entity: syncEntity,
         endpoint: syncEndpoint,
-        body: {
-          'request': kept.toJson(),
-          'tag': 'APP-$localId',
-          'date': DateTime.now().toIso8601String(),
-        },
+        body: {'request': kept.toJson(), 'tag': 'APP-$localId', 'date': DateTime.now().toIso8601String()},
         localId: localId,
         label: request.name,
       ),
@@ -265,7 +253,8 @@ class CustomerRequestRepositoryOdoo implements CustomerRequestRepository {
         return SyncRetryLater(token, offline: token == 'errorOnConnectivity' || token == 'errorOfflineNoData');
       }
       if (e.status == 401) return const SyncSignedOut();
-      if (e.status == 0 || e.status >= 500) return SyncRetryLater(e.message.isEmpty ? 'dioInternalServerError' : e.message);
+      if (e.status == 0 || e.status >= 500)
+        return SyncRetryLater(e.message.isEmpty ? 'dioInternalServerError' : e.message);
       return SyncRejected(e.message.isEmpty ? 'syncRejected' : e.message);
     }
   }
@@ -428,7 +417,12 @@ class CustomerRequestRepositoryOdoo implements CustomerRequestRepository {
       // Tagged "App request", or (tag missing or removed) marked in its Notes by the app.
       final mine = <dynamic>[
         if (tagId != null && fields.containsKey('comment')) '|',
-        if (tagId != null) ['category_id', 'in', [tagId]],
+        if (tagId != null)
+          [
+            'category_id',
+            'in',
+            [tagId],
+          ],
         if (fields.containsKey('comment')) ['comment', 'ilike', 'Requested from the GBSERP app'],
       ];
       if (mine.isEmpty) return <RequestedCustomer>[];
@@ -444,7 +438,17 @@ class CustomerRequestRepositoryOdoo implements CustomerRequestRepository {
             ['create_uid', '=', uid],
           ],
           'fields': [
-            for (final f in const ['name', 'ref', 'mobile', 'phone', 'street', 'city', 'active', 'category_id', 'create_date'])
+            for (final f in const [
+              'name',
+              'ref',
+              'mobile',
+              'phone',
+              'street',
+              'city',
+              'active',
+              'category_id',
+              'create_date',
+            ])
               if (fields.containsKey(f)) f,
           ],
           'order': 'create_date desc',

@@ -11,9 +11,6 @@ import 'package:gbserp/features/customer_request/domain/entities/customer_reques
 import 'package:gbserp/features/customer_request/presentation/cubit/customer_request_cubits.dart';
 import 'package:gbserp/l10n/app_localizations.dart';
 
-/// "My customer requests": the new customers the user asked for and where each stands — on the
-/// phone, waiting for approval, approved (orderable now) or turned down. "New customer" opens the
-/// request form.
 class CustomerRequestsPage extends StatefulWidget {
   const CustomerRequestsPage({super.key});
 
@@ -52,7 +49,6 @@ class _CustomerRequestsPageState extends State<CustomerRequestsPage> {
         icon: Icons.add_business_outlined,
         label: l.customerRequestNew,
         onPressed: _newRequest,
-        // No bottom bar on this page: lift the button clear of the phone's navigation bar.
         lift: UISpace.space4,
         child: BlocBuilder<CustomerRequestsCubit, CustomerRequestsState>(
           bloc: _cubit,
@@ -61,7 +57,6 @@ class _CustomerRequestsPageState extends State<CustomerRequestsPage> {
             if (state.failure case final failure? when state.requests.isEmpty) {
               return SmartErrorState(message: ErrorText.ofFailure(l, failure), onRetry: _cubit.load);
             }
-            // Nothing yet: the message in the middle of the page (the button is below already).
             if (state.requests.isEmpty) {
               return RefreshIndicator(
                 onRefresh: _cubit.load,

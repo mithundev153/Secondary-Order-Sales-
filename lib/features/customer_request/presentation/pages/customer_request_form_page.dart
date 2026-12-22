@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:gbserp/core/di/service_locator.dart';
 import 'package:gbserp/core/error/error_text.dart';
 import 'package:gbserp/core/presentation/smart/smart.dart';
@@ -13,11 +12,8 @@ import 'package:gbserp/features/customer_request/presentation/cubit/customer_req
 import 'package:gbserp/features/sales_order/domain/entities/sales_order_entities.dart';
 import 'package:gbserp/features/sales_order/presentation/widgets/order_attachments_card.dart';
 import 'package:gbserp/l10n/app_localizations.dart';
+import 'package:image_picker/image_picker.dart';
 
-/// "New customer": a salesperson asks for a customer that isn't in Odoo yet — the shop's name,
-/// mobile, address, functional units and customer type, a photo of the shop and its documents.
-/// It goes to Odoo waiting for an admin's approval (offline, when the phone is online). Pops with
-/// true once sent.
 class CustomerRequestFormPage extends StatefulWidget {
   const CustomerRequestFormPage({super.key});
 
@@ -40,19 +36,13 @@ class _CustomerRequestFormPageState extends State<CustomerRequestFormPage> {
   int? _type;
   OrderAttachment? _photo;
   final List<OrderAttachment> _documents = [];
-
-  /// Looking for the same customer in Odoo, before sending.
   bool _checking = false;
 
   static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
   static final _phoneChars = RegExp(r'^\+?[0-9 ().-]+$');
-
-  /// A Bangladesh mobile once spaces and dashes are gone: 01XXXXXXXXX, with +880 / 880 optional.
   static final _bdMobile = RegExp(r'^(?:\+?88)?(01[3-9]\d{8})$');
-
   static String _compact(String value) => value.replaceAll(RegExp(r'[\s().-]'), '');
 
-  /// "01712-345678" → "+8801712345678".
   static String _mobileForOdoo(String value) {
     final match = _bdMobile.firstMatch(_compact(value.trim()));
     return match == null ? value.trim() : '+88${match.group(1)}';
@@ -107,8 +97,6 @@ class _CustomerRequestFormPageState extends State<CustomerRequestFormPage> {
     }
     final request = _request;
 
-    // Already in Odoo? Say so before a second record is made. One spinner, on the button, from
-    // here until sent.
     setState(() => _checking = true);
     final similar = await _cubit.similar(request);
     if (!mounted) return;
@@ -278,7 +266,9 @@ class _CustomerRequestFormPageState extends State<CustomerRequestFormPage> {
                           final value = (v ?? '').trim();
                           if (value.isEmpty) return null;
                           final digits = value.replaceAll(RegExp(r'\D'), '').length;
-                          return _phoneChars.hasMatch(value) && digits >= 6 && digits <= 15 ? null : l.profilePhoneInvalid;
+                          return _phoneChars.hasMatch(value) && digits >= 6 && digits <= 15
+                              ? null
+                              : l.profilePhoneInvalid;
                         },
                       ),
                       SmartTextField(
