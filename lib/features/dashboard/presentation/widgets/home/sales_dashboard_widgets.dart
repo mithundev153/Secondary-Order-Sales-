@@ -74,6 +74,22 @@ class SalesDashboardStats {
       );
     }
     allCustomers = byCustomer.values.toList()..sort((a, b) => b.total.compareTo(a.total));
+
+    // This month's salespeople by what they sold (a manager's team), biggest first.
+    final bySeller = <int, SalesCustomerTotal>{};
+    for (final o in thisMonth) {
+      final id = o.salespersonId;
+      if (id == null) continue;
+      final seen = bySeller[id];
+      bySeller[id] = SalesCustomerTotal(
+        code: '',
+        name: o.salespersonName,
+        total: (seen?.total ?? 0) + o.total,
+        orders: (seen?.orders ?? 0) + 1,
+        id: id,
+      );
+    }
+    salespeople = bySeller.values.toList()..sort((a, b) => b.total.compareTo(a.total));
     topCustomers = allCustomers.take(SalesTopCustomersCard.shown).toList();
 
     // The last six months, oldest first.
@@ -100,6 +116,10 @@ class SalesDashboardStats {
 
   /// Every customer who bought this month, biggest first.
   late final List<SalesCustomerTotal> allCustomers;
+
+  /// This month's salespeople (a manager's team) by sales, biggest first; [SalesCustomerTotal.id]
+  /// is the salesperson.
+  late final List<SalesCustomerTotal> salespeople;
   late final double todayTotal;
   late final int todayOrders;
   late final double weekTotal;
@@ -182,7 +202,10 @@ class SalesMonthHero extends StatelessWidget {
   final SalesDashboardStats stats;
   final bool loading;
 
-  const SalesMonthHero({super.key, required this.stats, this.loading = false});
+  /// The line over the total; "Sales in <month>" when null.
+  final String Function(String month)? title;
+
+  const SalesMonthHero({super.key, required this.stats, this.loading = false, this.title});
 
   @override
   Widget build(BuildContext context) {
@@ -193,7 +216,7 @@ class SalesMonthHero extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Label(l.salesDashMonthValue(month), color: AppColors.brand100),
+        Label(title?.call(month) ?? l.salesDashMonthValue(month), color: AppColors.brand100),
         const SizedBox(height: 2),
         Row(
           children: [
@@ -544,14 +567,17 @@ class _SalesChartCardState extends State<SalesChartCard> {
   }
 }
 
-/// One customer's purchases this month.
+/// One customer's purchases this month (or one salesperson's sales).
 class SalesCustomerTotal {
   final String code;
   final String name;
   final double total;
   final int orders;
 
-  const SalesCustomerTotal({required this.code, required this.name, required this.total, required this.orders});
+  /// Whose figures (a salesperson's id when it is one); null for a customer.
+  final int? id;
+
+  const SalesCustomerTotal({required this.code, required this.name, required this.total, required this.orders, this.id});
 }
 
 /// This month's biggest customers: the first [shown] as ranked rows, and More for the full list
@@ -565,7 +591,24 @@ class SalesTopCustomersCard extends StatelessWidget {
   /// This month's sales, for each customer's share; 0 hides it.
   final double monthTotal;
 
-  const SalesTopCustomersCard({super.key, required this.customers, this.all = const [], this.monthTotal = 0});
+  /// The card's title and line under it, and icon; the top customers' when null.
+  final String? title;
+  final String? subtitle;
+  final IconData icon;
+
+  /// What More opens; the full customer list when null.
+  final VoidCallback? onMore;
+
+  const SalesTopCustomersCard({
+    super.key,
+    required this.customers,
+    this.all = const [],
+    this.monthTotal = 0,
+    this.title,
+    this.subtitle,
+    this.icon = Icons.emoji_events_outlined,
+    this.onMore,
+  });
 
   /// How many customers the card shows.
   static const int shown = 5;
@@ -580,10 +623,10 @@ class SalesTopCustomersCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _CardHeader(
-            icon: Icons.emoji_events_outlined,
+            icon: icon,
             tone: SmartTone.warning,
-            title: l.salesDashTopCustomersTitle,
-            subtitle: l.salesDashTopCustomersBody,
+            title: title ?? l.salesDashTopCustomersTitle,
+            subtitle: subtitle ?? l.salesDashTopCustomersBody,
           ),
           const SizedBox(height: UISpace.space4),
           if (customers.isEmpty)
@@ -603,11 +646,13 @@ class SalesTopCustomersCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
               child: InkWell(
                 borderRadius: BorderRadius.circular(14),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => TopCustomersPage(customers: all.isEmpty ? customers : all, monthTotal: monthTotal),
-                  ),
-                ),
+                onTap:
+                    onMore ??
+                    () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => TopCustomersPage(customers: all.isEmpty ? customers : all, monthTotal: monthTotal),
+                      ),
+                    ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: UISpace.space2Half),
                   child: Row(
@@ -713,7 +758,7 @@ class TopCustomerRow extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Caption(
-                      '${customer.code} · ${l.salesDashOrderCount(customer.orders)}',
+                      [if (customer.code.isNotEmpty) customer.code, l.salesDashOrderCount(customer.orders)].join(' · '),
                       color: AppColors.fgMuted,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

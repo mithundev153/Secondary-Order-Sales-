@@ -103,11 +103,20 @@ class SalesOrdersState extends Equatable {
 /// [pendingOrders] counts the orders waiting on the phone: when one is kept offline, or the sync
 /// engine sends one, the list reloads by itself.
 class SalesOrdersCubit extends Cubit<SalesOrdersState> {
-  SalesOrdersCubit(this._repository, {Stream<int>? pendingOrders}) : super(const SalesOrdersState()) {
+  SalesOrdersCubit(this._repository, {Stream<int>? pendingOrders, this.salespersonId}) : super(const SalesOrdersState()) {
     _pendingSub = pendingOrders?.distinct().skip(1).listen((_) => load());
   }
 
   final SalesOrderRepository _repository;
+
+  /// Only this salesperson's orders (a manager's view of one of their team).
+  final int? salespersonId;
+
+  SalesOrderQuery get _query {
+    final q = state.query;
+    return SalesOrderQuery(status: q.status, from: q.from, to: q.to, search: q.search, salespersonId: salespersonId);
+  }
+
   Timer? _searchDelay;
   StreamSubscription<int>? _pendingSub;
 
@@ -119,7 +128,7 @@ class SalesOrdersCubit extends Cubit<SalesOrdersState> {
   Future<void> load() async {
     final request = ++_request;
     emit(state.copyWith(loading: true, loadingMore: false, failure: () => null, loadMoreFailure: () => null));
-    final result = await _repository.getOrders(query: state.query);
+    final result = await _repository.getOrders(query: _query);
     if (isClosed || request != _request) return;
     result.fold(
       (failure) => emit(state.copyWith(loading: false, failure: () => failure)),
@@ -132,7 +141,7 @@ class SalesOrdersCubit extends Cubit<SalesOrdersState> {
     if (state.loading || state.loadingMore || !state.hasMore) return;
     final request = _request;
     emit(state.copyWith(loadingMore: true, loadMoreFailure: () => null));
-    final result = await _repository.getOrders(query: state.query, offset: state.orders.length);
+    final result = await _repository.getOrders(query: _query, offset: state.orders.length);
     if (isClosed || request != _request) return;
     result.fold(
       (failure) => emit(state.copyWith(loadingMore: false, loadMoreFailure: () => failure)),

@@ -90,6 +90,10 @@ abstract class SalesOrderRepository {
   /// Orders waiting for the signed-in user's approval, oldest first.
   Future<Either<Failure, List<SalesOrder>>> getApprovals();
 
+  /// A zonal / divisional manager's salespeople: everyone who sold in their area, with how many
+  /// orders and their last one (not cancelled).
+  Future<Either<Failure, List<TeamMember>>> getTeam();
+
   /// Where the signed-in user approves, as "sales channel · state" (empty: at no level).
   Future<Either<Failure, List<String>>> myApprovalLevels();
 
@@ -156,7 +160,10 @@ class SalesOrderQuery {
   /// Matched against the order number and the customer (name or code).
   final String search;
 
-  const SalesOrderQuery({this.status, this.from, this.to, this.search = ''});
+  /// Only this salesperson's orders (a manager looking at one of their team); null: all in scope.
+  final int? salespersonId;
+
+  const SalesOrderQuery({this.status, this.from, this.to, this.search = '', this.salespersonId});
 }
 
 /// One page of orders, and how many match in all.

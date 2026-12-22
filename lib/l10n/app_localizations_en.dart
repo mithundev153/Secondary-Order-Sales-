@@ -2310,4 +2310,89 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get passwordConfirmHint => 'Type the new password again';
+
+  @override
+  String get dashApprovalsTitle => 'Waiting for your approval';
+
+  @override
+  String get dashApprovalsLoading => 'Checking…';
+
+  @override
+  String get dashApprovalsClear => 'All clear: nothing is waiting for you';
+
+  @override
+  String dashApprovalsOldest(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'The oldest has waited $days days',
+      one: 'The oldest has waited 1 day',
+      zero: 'The oldest came in today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashApprovalsSeeAll(int count) {
+    return 'See all $count';
+  }
+
+  @override
+  String get dashApprovalsToday => 'today';
+
+  @override
+  String dashApprovalsDaysAgo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(days, locale: localeName, other: '$days days ago', one: '1 day ago');
+    return '$_temp0';
+  }
+
+  @override
+  String teamSalesInMonth(String month) {
+    return 'Team sales in $month';
+  }
+
+  @override
+  String get teamOrdersTitle => 'Team orders';
+
+  @override
+  String get teamCustomersTitle => 'Team customers';
+
+  @override
+  String get teamTitle => 'My team';
+
+  @override
+  String teamMembers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count salespeople', one: '1 salesperson');
+    return '$_temp0';
+  }
+
+  @override
+  String teamActiveThisMonth(int count) {
+    return '$count sold this month';
+  }
+
+  @override
+  String teamWaiting(int count) {
+    return '$count waiting';
+  }
+
+  @override
+  String get teamNoSalesThisMonth => 'No sales this month yet';
+
+  @override
+  String teamAllOrders(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orders in all',
+      one: '1 order in all',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get teamEmpty => 'No salespeople in your area yet.';
+
+  @override
+  String get topSalespeopleTitle => 'Top salespeople';
 }

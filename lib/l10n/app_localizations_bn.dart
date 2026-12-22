@@ -2292,4 +2292,80 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get passwordConfirmHint => 'নতুন পাসওয়ার্ডটি আবার লিখুন';
+
+  @override
+  String get dashApprovalsTitle => 'আপনার অনুমোদনের অপেক্ষায়';
+
+  @override
+  String get dashApprovalsLoading => 'দেখা হচ্ছে…';
+
+  @override
+  String get dashApprovalsClear => 'সব ঠিক: আপনার জন্য কিছু অপেক্ষায় নেই';
+
+  @override
+  String dashApprovalsOldest(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'সবচেয়ে পুরনোটা $days দিন ধরে অপেক্ষায়',
+      zero: 'সবচেয়ে পুরনোটা আজ এসেছে',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashApprovalsSeeAll(int count) {
+    return 'সব $countটি দেখুন';
+  }
+
+  @override
+  String get dashApprovalsToday => 'আজ';
+
+  @override
+  String dashApprovalsDaysAgo(int days) {
+    return '$days দিন আগে';
+  }
+
+  @override
+  String teamSalesInMonth(String month) {
+    return '$month-এ টিমের বিক্রি';
+  }
+
+  @override
+  String get teamOrdersTitle => 'টিমের অর্ডার';
+
+  @override
+  String get teamCustomersTitle => 'টিমের কাস্টমার';
+
+  @override
+  String get teamTitle => 'আমার টিম';
+
+  @override
+  String teamMembers(int count) {
+    return '$countজন সেলসপারসন';
+  }
+
+  @override
+  String teamActiveThisMonth(int count) {
+    return 'এই মাসে $countজন বিক্রি করেছে';
+  }
+
+  @override
+  String teamWaiting(int count) {
+    return '$countটি অপেক্ষায়';
+  }
+
+  @override
+  String get teamNoSalesThisMonth => 'এই মাসে এখনো বিক্রি নেই';
+
+  @override
+  String teamAllOrders(int count) {
+    return 'মোট $countটি অর্ডার';
+  }
+
+  @override
+  String get teamEmpty => 'আপনার এলাকায় এখনো কোনো সেলসপারসন নেই।';
+
+  @override
+  String get topSalespeopleTitle => 'সেরা সেলসপারসন';
 }

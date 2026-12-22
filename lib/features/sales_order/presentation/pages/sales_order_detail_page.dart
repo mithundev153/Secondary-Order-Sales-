@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gbserp/core/common/auth/user_scope.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:gbserp/core/common/domain/entities/document_report.dart';
@@ -566,7 +567,8 @@ class _SalesOrderDetailPageState extends State<SalesOrderDetailPage> {
           ),
         ),
         // Approved, with the zone, or cancelled: the same order again, in one tap.
-        _ when detail.lines.any((line) => line.productId != null) => DetailStickyFooter(
+        // (Not for a zonal / divisional manager: they don't take orders.)
+        _ when !sl<UserScope>().value.isArea && detail.lines.any((line) => line.productId != null) => DetailStickyFooter(
           child: PrimaryButtonWidget(
             text: l.salesOrderAgain,
             width: double.infinity,

@@ -24,7 +24,10 @@ class MyCustomersPage extends StatefulWidget {
   /// Shown as a tab of the main screen: no app bar, the tab's title header.
   final bool embedded;
 
-  const MyCustomersPage({super.key, this.filter = CustomerFilter.all, this.embedded = false});
+  /// The page's title; "My customers" when null (a manager's app says "Team customers").
+  final String? title;
+
+  const MyCustomersPage({super.key, this.filter = CustomerFilter.all, this.embedded = false, this.title});
 
   @override
   State<MyCustomersPage> createState() => _MyCustomersPageState();
@@ -82,7 +85,7 @@ class _MyCustomersPageState extends State<MyCustomersPage> {
                 children: [
                   if (embedded)
                     TabPageHeader(
-                      title: l.customersTitle,
+                      title: (widget.title ?? l.customersTitle),
                       subtitle: state.loading && state.all.isEmpty ? null : l.customersTotal(state.all.length),
                     ),
                   SmartTextField(
@@ -186,7 +189,7 @@ class _MyCustomersPageState extends State<MyCustomersPage> {
     if (embedded) return body;
     return Scaffold(
       backgroundColor: AppColors.bg,
-      appBar: PrimaryAppBarWidget(title: l.customersTitle),
+      appBar: PrimaryAppBarWidget(title: (widget.title ?? l.customersTitle)),
       body: body,
     );
   }

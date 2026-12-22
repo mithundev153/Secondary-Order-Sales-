@@ -11,8 +11,8 @@ import 'package:gbserp/features/sales_order/presentation/pages/approvals_page.da
 import 'package:gbserp/features/auth/presentation/pages/forgot_password_page.dart';
 import 'package:gbserp/features/auth/presentation/pages/login_page.dart';
 import 'package:gbserp/features/splash/presentation/pages/splash_page.dart';
-import 'package:gbserp/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:gbserp/features/dashboard/presentation/pages/ui_kit_page.dart';
+import 'package:gbserp/features/role_home/presentation/pages/role_home_page.dart';
 import 'package:gbserp/features/notifications/presentation/cubit/notifications_cubit.dart';
 import 'package:gbserp/features/notifications/presentation/pages/notifications_page.dart';
 import 'package:gbserp/features/sales_order/domain/entities/sales_order_entities.dart';
@@ -33,7 +33,8 @@ class AppPages {
       AppRoutes.signIn => const LoginPage(),
       AppRoutes.forgotPassword => ForgotPasswordPage(username: settings.arguments is String ? settings.arguments! as String : ''),
       AppRoutes.changePassword => const ChangePasswordPage(),
-      AppRoutes.dashboard => const DashboardPage(),
+      // The signed-in user's role decides which app opens.
+      AppRoutes.dashboard => const RoleHomePage(),
       AppRoutes.uiKit => const UiKitPage(),
       AppRoutes.syncCenter => const SyncCenterPage(),
       AppRoutes.customerRequests => const CustomerRequestsPage(),

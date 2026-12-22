@@ -71,10 +71,14 @@ class SalesOrdersView extends StatefulWidget {
   final Widget? header;
   final EdgeInsetsGeometry padding;
 
+  /// Each card says whose order it is (a manager's lists).
+  final bool showSalesperson;
+
   const SalesOrdersView({
     super.key,
     required this.cubit,
     this.header,
+    this.showSalesperson = false,
     this.padding = const EdgeInsets.fromLTRB(
       UISpace.paddingM,
       UISpace.space3,
@@ -355,6 +359,7 @@ class _SalesOrdersViewState extends State<SalesOrdersView> {
                       final order = shown[i];
                       return SalesOrderCard(
                         order: order,
+                        showSalesperson: widget.showSalesperson,
                         onTap: () => SalesOrdersView.openOrder(context, cubit, order),
                       );
                     },
@@ -406,7 +411,10 @@ class SalesOrderCard extends StatelessWidget {
   final SalesOrder order;
   final VoidCallback onTap;
 
-  const SalesOrderCard({super.key, required this.order, required this.onTap});
+  /// Whose order it is, under the customer (a manager's lists).
+  final bool showSalesperson;
+
+  const SalesOrderCard({super.key, required this.order, required this.onTap, this.showSalesperson = false});
 
   @override
   Widget build(BuildContext context) {
@@ -418,6 +426,7 @@ class SalesOrderCard extends StatelessWidget {
     final products = l.salesProductCount(order.lineCount);
     final text = Theme.of(context).textTheme;
     final customer = order.customerCode.isEmpty ? order.customerName : '${order.customerName} · ${order.customerCode}';
+    final salesperson = showSalesperson ? order.salespersonName : '';
     return SoftCard(
       onTap: onTap,
       accent: tone.strong,
@@ -458,6 +467,16 @@ class SalesOrderCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: text.bodySmall?.copyWith(color: AppColors.fgSoft),
           ),
+          if (salesperson.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Row(
+              children: [
+                const Icon(Icons.person_outline_rounded, size: 13, color: AppColors.fgFaint),
+                const SizedBox(width: 4),
+                Expanded(child: Caption(salesperson, color: AppColors.fgMuted, maxLines: 1, overflow: TextOverflow.ellipsis)),
+              ],
+            ),
+          ],
           const SizedBox(height: UISpace.space2Half),
           Row(
             children: [

@@ -3,7 +3,19 @@ import 'dart:typed_data';
 import 'package:equatable/equatable.dart';
 
 /// What the profile can say about the signed-in user's job in Odoo.
-enum ProfileRole { salesperson, teamLead, salesManager, zonalManager, divisionalManager }
+enum ProfileRole {
+  salesperson,
+  teamLead,
+  salesManager,
+  zonalManager,
+  divisionalManager;
+
+  /// Approves other people's orders: sees the approvals card and the badges.
+  bool get approves => this != salesperson;
+
+  /// Leads salespeople in a zone or division (the zone dashboard, My team).
+  bool get leadsArea => this == zonalManager || this == divisionalManager;
+}
 
 /// The signed-in user as Odoo knows them.
 class UserProfile extends Equatable {

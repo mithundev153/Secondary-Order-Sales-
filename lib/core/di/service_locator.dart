@@ -10,6 +10,7 @@ import 'package:gbserp/core/common/device/device_info_service.dart';
 import 'package:gbserp/core/common/device/network_ip_service.dart';
 import 'package:gbserp/core/common/device/public_ip_service.dart';
 import 'package:gbserp/core/common/localization/locale_cubit.dart';
+import 'package:gbserp/core/common/auth/user_scope.dart';
 import 'package:gbserp/core/local/hive_local_storage.dart';
 import 'package:gbserp/core/local/local_storage.dart';
 import 'package:gbserp/core/network/api_client.dart';
@@ -64,6 +65,7 @@ import 'package:gbserp/features/sales_order/domain/repositories/sales_order_repo
 import 'package:gbserp/features/sales_order/presentation/cubit/sales_order_detail_cubit.dart';
 import 'package:gbserp/features/sales_order/presentation/cubit/sales_order_form_cubit.dart';
 import 'package:gbserp/features/sales_order/presentation/cubit/sales_orders_cubit.dart';
+import 'package:gbserp/features/zonal_manager/presentation/cubit/zm_approvals_cubit.dart';
 // @generator:imports
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
@@ -133,6 +135,8 @@ Future<void> init(Box box) async {
 
   /// LocalStorage
   sl.registerLazySingleton<LocalStorage>(() => HiveLocalStorage(box: box));
+  // Whose orders the app lists (own, zone, division), set from the signed-in user's role.
+  sl.registerLazySingleton(() => UserScope(sl()));
 
   /// Connectivity
   sl.registerLazySingleton(() => Connectivity());
@@ -221,6 +225,7 @@ Future<void> init(Box box) async {
       engine: sl(),
       networkStatus: sl(),
       cache: sl(),
+      scope: sl(),
     ),
   );
   // Orders made offline are sent by the sync engine through the Odoo repository.
@@ -242,6 +247,7 @@ Future<void> init(Box box) async {
     ),
   );
   sl.registerFactory(() => DashboardSalesCubit(sl()));
+  sl.registerFactory(() => ZmApprovalsCubit(sl()));
   // My customers (with who hasn't ordered lately) and one customer's page.
   sl.registerFactory(() => CustomersCubit(sl()));
   sl.registerFactoryParam<CustomerProfileCubit, Customer, void>((customer, _) => CustomerProfileCubit(sl(), customer));

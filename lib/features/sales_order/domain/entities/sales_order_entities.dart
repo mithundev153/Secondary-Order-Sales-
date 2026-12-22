@@ -51,6 +51,21 @@ class OrderAttachment extends Equatable {
   List<Object?> get props => [path, name, size];
 }
 
+/// A salesperson of a manager's area: from the area's orders (any time, not cancelled).
+class TeamMember extends Equatable {
+  final int id;
+  final String name;
+
+  /// Orders in the area, all time.
+  final int orders;
+  final DateTime? lastOrder;
+
+  const TeamMember({required this.id, required this.name, this.orders = 0, this.lastOrder});
+
+  @override
+  List<Object?> get props => [id, name, orders, lastOrder];
+}
+
 /// A file already on the order in Odoo (`ir.attachment`): what was uploaded with it, from the app
 /// or the web.
 class OrderDocument extends Equatable {
@@ -516,6 +531,10 @@ class SalesOrder extends Equatable {
   final DeliveryAuthStatus deliveryAuth;
   final SalesInvoiceStatus invoiceStatus;
 
+  /// The order's salesperson (Odoo's `user_id`): who in a zone sold it.
+  final int? salespersonId;
+  final String salespersonName;
+
   const SalesOrder({
     required this.id,
     required this.number,
@@ -537,6 +556,8 @@ class SalesOrder extends Equatable {
     this.updatedAt,
     this.deliveryAuth = DeliveryAuthStatus.none,
     this.invoiceStatus = SalesInvoiceStatus.nothingToInvoice,
+    this.salespersonId,
+    this.salespersonName = '',
   });
 
   SalesOrder copyWith({SalesOrderStatus? status, bool? savedOnPhone, DateTime? approvedAt}) => SalesOrder(
@@ -560,6 +581,8 @@ class SalesOrder extends Equatable {
     updatedAt: updatedAt,
     deliveryAuth: deliveryAuth,
     invoiceStatus: invoiceStatus,
+    salespersonId: salespersonId,
+    salespersonName: salespersonName,
   );
 
   @override
@@ -577,6 +600,7 @@ class SalesOrder extends Equatable {
     updatedAt,
     deliveryAuth,
     invoiceStatus,
+    salespersonId,
   ];
 }
 

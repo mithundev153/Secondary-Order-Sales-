@@ -4159,6 +4159,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Type the new password again'**
   String get passwordConfirmHint;
+
+  /// No description provided for @dashApprovalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your approval'**
+  String get dashApprovalsTitle;
+
+  /// No description provided for @dashApprovalsLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get dashApprovalsLoading;
+
+  /// No description provided for @dashApprovalsClear.
+  ///
+  /// In en, this message translates to:
+  /// **'All clear: nothing is waiting for you'**
+  String get dashApprovalsClear;
+
+  /// No description provided for @dashApprovalsOldest.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{The oldest came in today} =1{The oldest has waited 1 day} other{The oldest has waited {days} days}}'**
+  String dashApprovalsOldest(int days);
+
+  /// No description provided for @dashApprovalsSeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all {count}'**
+  String dashApprovalsSeeAll(int count);
+
+  /// No description provided for @dashApprovalsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get dashApprovalsToday;
+
+  /// No description provided for @dashApprovalsDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 day ago} other{{days} days ago}}'**
+  String dashApprovalsDaysAgo(int days);
+
+  /// No description provided for @teamSalesInMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Team sales in {month}'**
+  String teamSalesInMonth(String month);
+
+  /// No description provided for @teamOrdersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Team orders'**
+  String get teamOrdersTitle;
+
+  /// No description provided for @teamCustomersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Team customers'**
+  String get teamCustomersTitle;
+
+  /// No description provided for @teamTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My team'**
+  String get teamTitle;
+
+  /// No description provided for @teamMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 salesperson} other{{count} salespeople}}'**
+  String teamMembers(int count);
+
+  /// No description provided for @teamActiveThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sold this month'**
+  String teamActiveThisMonth(int count);
+
+  /// No description provided for @teamWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting'**
+  String teamWaiting(int count);
+
+  /// No description provided for @teamNoSalesThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales this month yet'**
+  String get teamNoSalesThisMonth;
+
+  /// No description provided for @teamAllOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 order in all} other{{count} orders in all}}'**
+  String teamAllOrders(int count);
+
+  /// No description provided for @teamEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No salespeople in your area yet.'**
+  String get teamEmpty;
+
+  /// No description provided for @topSalespeopleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Top salespeople'**
+  String get topSalespeopleTitle;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

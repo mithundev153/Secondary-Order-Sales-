@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gbserp/core/common/auth/user_scope.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gbserp/core/di/service_locator.dart';
 import 'package:gbserp/core/error/error_text.dart';
@@ -127,13 +128,15 @@ class _CustomerProfilePageState extends State<CustomerProfilePage> {
                           ),
                           const SizedBox(width: UISpace.space2),
                         ],
-                        Expanded(
-                          child: SmartButton.primary(
-                            label: l.salesNewTitle,
-                            icon: Icons.add_shopping_cart_rounded,
-                            onPressed: () => _newOrder(c),
+                        // A zonal / divisional manager doesn't take orders.
+                        if (!sl<UserScope>().value.isArea)
+                          Expanded(
+                            child: SmartButton.primary(
+                              label: l.salesNewTitle,
+                              icon: Icons.add_shopping_cart_rounded,
+                              onPressed: () => _newOrder(c),
+                            ),
                           ),
-                        ),
                       ],
                     ),
                   ],
