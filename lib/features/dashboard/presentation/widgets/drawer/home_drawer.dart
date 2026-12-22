@@ -17,10 +17,6 @@ import 'package:gbserp/features/sales_order/presentation/cubit/sales_orders_cubi
 import 'package:gbserp/l10n/app_localizations.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
-/// The main screen's side menu, in the app's brand blue: who is signed in (initials with the
-/// online dot, name, role, login) on the gradient; then Sales (new order, orders, customers,
-/// approvals, customer requests) and Settings (sync with its state, language as a switch); log
-/// out and the app version at the foot.
 class HomeDrawer extends StatelessWidget {
   final AuthUser user;
 
@@ -74,8 +70,10 @@ class HomeDrawer extends StatelessWidget {
                   tone: SmartTone.brand,
                   label: l.salesNewTitle,
                   highlight: true,
-                  onTap: () =>
-                      DashboardDrawer.closeThen(context, (page) => DashboardActions.newOrder(Navigator.of(page), orders)),
+                  onTap: () => DashboardDrawer.closeThen(
+                    context,
+                    (page) => DashboardActions.newOrder(Navigator.of(page), orders),
+                  ),
                 ),
                 _Item(
                   icon: Icons.receipt_long_rounded,
@@ -115,7 +113,9 @@ class HomeDrawer extends StatelessWidget {
                       syncText,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(color: syncTone.ink, fontWeight: FontWeight.w700),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.labelSmall?.copyWith(color: syncTone.ink, fontWeight: FontWeight.w700),
                     ),
                   ),
                   onTap: () => DashboardDrawer.push(context, AppRoutes.syncCenter),
@@ -133,7 +133,9 @@ class HomeDrawer extends StatelessWidget {
           ),
           // Log out and the version, kept at the foot.
           DecoratedBox(
-            decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.borderDefault))),
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: AppColors.borderDefault)),
+            ),
             child: SafeArea(
               top: false,
               child: Padding(
@@ -305,7 +307,10 @@ class _Header extends StatelessWidget {
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: UISpace.space2Half, vertical: 3),
-                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: UIRadius.pill),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.18),
+                        borderRadius: UIRadius.pill,
+                      ),
                       child: Text(
                         user.roleLabel,
                         style: text.labelSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
@@ -335,11 +340,9 @@ class _SectionLabel extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(UISpace.space2Half, UISpace.space5, 0, UISpace.space1Half),
       child: Text(
         text.toUpperCase(),
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: AppColors.fgMuted,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 1.1,
-        ),
+        style: Theme.of(
+          context,
+        ).textTheme.labelSmall?.copyWith(color: AppColors.fgMuted, fontWeight: FontWeight.w700, letterSpacing: 1.1),
       ),
     );
   }
@@ -446,7 +449,9 @@ class _LanguageSwitch extends StatelessWidget {
               for (final (label, on) in [('EN', english), ('বাং', !english)])
                 SizedBox(
                   width: w,
-                  child: Center(child: Text(label, style: style.copyWith(color: on ? Colors.white : AppColors.fgMuted))),
+                  child: Center(
+                    child: Text(label, style: style.copyWith(color: on ? Colors.white : AppColors.fgMuted)),
+                  ),
                 ),
             ],
           ),

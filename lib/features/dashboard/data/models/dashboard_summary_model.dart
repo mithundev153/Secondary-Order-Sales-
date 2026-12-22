@@ -1,13 +1,6 @@
 import 'package:gbserp/core/utils/json_parser.dart';
 import 'package:gbserp/features/dashboard/domain/entities/dashboard_summary.dart';
 
-/// Reads any flat summary the API sends — every number in `data` becomes a figure:
-///
-/// ```json
-/// { "success": true, "data": { "today_orders": 12, "pending_deliveries": 3, "collection": 45200.5 } }
-/// ```
-///
-/// TODO: when the real API is fixed, give the figures proper names and labels here.
 class DashboardSummaryModel extends DashboardSummary {
   const DashboardSummaryModel({required super.figures});
 

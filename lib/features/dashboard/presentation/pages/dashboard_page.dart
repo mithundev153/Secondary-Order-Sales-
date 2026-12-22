@@ -15,6 +15,7 @@ import 'package:gbserp/core/utils/asset_icons.dart';
 import 'package:gbserp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:gbserp/features/auth/presentation/bloc/auth_state.dart';
 import 'package:gbserp/features/customers/presentation/pages/my_customers_page.dart';
+import 'package:gbserp/features/dashboard/presentation/cubit/dashboard_sales_cubit.dart';
 import 'package:gbserp/features/dashboard/presentation/cubit/dashboard_tab_cubit.dart';
 import 'package:gbserp/features/dashboard/presentation/dashboard_actions.dart';
 import 'package:gbserp/features/dashboard/presentation/tabs/home_tab.dart';
@@ -22,17 +23,10 @@ import 'package:gbserp/features/dashboard/presentation/tabs/orders_tab.dart';
 import 'package:gbserp/features/dashboard/presentation/tabs/profile_tab.dart';
 import 'package:gbserp/features/dashboard/presentation/widgets/drawer/home_drawer.dart';
 import 'package:gbserp/features/notifications/presentation/cubit/notifications_cubit.dart';
-import 'package:gbserp/features/dashboard/presentation/cubit/dashboard_sales_cubit.dart';
 import 'package:gbserp/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:gbserp/features/sales_order/presentation/cubit/sales_orders_cubit.dart';
 import 'package:gbserp/l10n/app_localizations.dart';
 
-/// The main screen after sign-in: four tabs in the bottom bar — Dashboard, Orders, Customers,
-/// Profile — around the New order button, and the side menu. Each tab is its own widget under `tabs/`; this page only holds them together.
-///
-/// It provides what the tabs share: the orders list ([SalesOrdersCubit], loaded once), the
-/// dashboard's own six months of sales ([DashboardSalesCubit]), the notifications behind the bell ([NotificationsCubit]), the user's Odoo profile ([ProfileCubit]) and which tab is showing
-/// ([DashboardTabCubit], so a tab or the side menu can switch it).
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key});
 
@@ -60,10 +54,6 @@ class _DashboardView extends StatefulWidget {
 
 class _DashboardViewState extends State<_DashboardView> {
   static const _tabs = [HomeTab(), OrdersTab(), MyCustomersPage(embedded: true), ProfileTab()];
-
-  /// Tabs built so far. The dashboard is built at once and the others a moment after it has
-  /// landed (not on their first tap, which made that tap lag); once built, the IndexedStack keeps
-  /// each alive (its scroll position, its search).
   final Set<int> _builtTabs = {0};
 
   Timer? _warmUp;
@@ -182,28 +172,28 @@ class _DashboardViewState extends State<_DashboardView> {
                 // reach Odoo (red when a sync failed); the round button starts a new sales order.
                 bottomNavigationBar: RepaintBoundary(
                   child: BlocBuilder<SyncCubit, SyncState>(
-                  buildWhen: (a, b) => a.pending != b.pending || a.failed != b.failed,
-                  builder: (context, sync) => DashboardBottomNav(
-                    currentIndex: current,
-                    onTap: _selectTab,
-                    items: [
-                      DashboardBottomNavItem(icon: AssetIcons.layoutDashboard, label: l.tabDashboard),
-                      DashboardBottomNavItem(
-                        icon: AssetIcons.receipt,
-                        label: l.tabOrders,
-                        badge: sync.pending + sync.failed,
-                        badgeAlert: sync.failed > 0,
+                    buildWhen: (a, b) => a.pending != b.pending || a.failed != b.failed,
+                    builder: (context, sync) => DashboardBottomNav(
+                      currentIndex: current,
+                      onTap: _selectTab,
+                      items: [
+                        DashboardBottomNavItem(icon: AssetIcons.layoutDashboard, label: l.tabDashboard),
+                        DashboardBottomNavItem(
+                          icon: AssetIcons.receipt,
+                          label: l.tabOrders,
+                          badge: sync.pending + sync.failed,
+                          badgeAlert: sync.failed > 0,
+                        ),
+                        DashboardBottomNavItem(icon: AssetIcons.users, label: l.tabCustomers),
+                        DashboardBottomNavItem(icon: AssetIcons.user, label: l.tabProfile),
+                      ],
+                      action: DashboardBottomNavAction(
+                        icon: Icons.add_rounded,
+                        label: l.salesNewTitle,
+                        onTap: () => DashboardActions.newOrder(Navigator.of(context), context.read<SalesOrdersCubit>()),
                       ),
-                      DashboardBottomNavItem(icon: AssetIcons.users, label: l.tabCustomers),
-                      DashboardBottomNavItem(icon: AssetIcons.user, label: l.tabProfile),
-                    ],
-                    action: DashboardBottomNavAction(
-                      icon: Icons.add_rounded,
-                      label: l.salesNewTitle,
-                      onTap: () => DashboardActions.newOrder(Navigator.of(context), context.read<SalesOrdersCubit>()),
                     ),
                   ),
-                ),
                 ),
               ),
             ),

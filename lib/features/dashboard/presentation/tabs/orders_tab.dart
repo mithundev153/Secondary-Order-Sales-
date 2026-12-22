@@ -6,8 +6,6 @@ import 'package:gbserp/features/sales_order/presentation/cubit/sales_orders_cubi
 import 'package:gbserp/features/sales_order/presentation/pages/sales_orders_page.dart';
 import 'package:gbserp/l10n/app_localizations.dart';
 
-/// Tab 2 — Orders: the title and count, the search with its status filter (bottom sheet), and
-/// every order; a tap opens its details. New sales order is the bottom bar's round button.
 class OrdersTab extends StatelessWidget {
   const OrdersTab({super.key});
 
@@ -16,7 +14,6 @@ class OrdersTab extends StatelessWidget {
     final l = AppLocalizations.of(context)!;
     final orders = context.read<SalesOrdersCubit>();
 
-    // New sales order is the round button in the bottom bar, from every tab.
     return SalesOrdersView(
       cubit: orders,
       padding: EdgeInsets.fromLTRB(

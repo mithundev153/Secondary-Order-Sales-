@@ -4,18 +4,13 @@ import 'package:gbserp/core/theme/app_colors.dart';
 import 'package:gbserp/core/utils/ui_spacing.dart';
 import 'package:gbserp/l10n/app_localizations.dart';
 
-/// What the account may do, from the login's `permissions`, grouped by area: "order.create" and
-/// "order.view" become one "Order" row with Create and View chips.
 class HomeAccessCard extends StatelessWidget {
   final List<String> permissions;
 
   const HomeAccessCard({super.key, required this.permissions});
 
-  static String _words(String raw) => raw
-      .split(RegExp(r'[_\-]'))
-      .where((w) => w.isNotEmpty)
-      .map((w) => w[0].toUpperCase() + w.substring(1))
-      .join(' ');
+  static String _words(String raw) =>
+      raw.split(RegExp(r'[_\-]')).where((w) => w.isNotEmpty).map((w) => w[0].toUpperCase() + w.substring(1)).join(' ');
 
   static const _tones = [SmartTone.brand, SmartTone.success, SmartTone.info, SmartTone.warning];
 

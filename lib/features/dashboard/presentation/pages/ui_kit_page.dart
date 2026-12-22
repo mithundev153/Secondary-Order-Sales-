@@ -9,9 +9,6 @@ import 'package:gbserp/features/dashboard/presentation/widgets/ui_kit/ui_kit_fee
 import 'package:gbserp/features/dashboard/presentation/widgets/ui_kit/ui_kit_inputs_tab.dart';
 import 'package:gbserp/features/dashboard/presentation/widgets/ui_kit/ui_kit_smart_tab.dart';
 
-/// The whole UI kit (`core/presentation/smart/`) live, one tab per group, each widget under its
-/// class name so it is easy to find and copy. Developers only (the drawer hides it in production),
-/// so its text is not translated.
 class UiKitPage extends StatelessWidget {
   const UiKitPage({super.key});
 

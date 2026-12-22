@@ -6,7 +6,6 @@ import 'package:gbserp/features/dashboard/data/models/dashboard_summary_model.da
 import 'package:gbserp/features/dashboard/domain/entities/dashboard_summary.dart';
 import 'package:gbserp/features/dashboard/domain/repositories/dashboard_repository.dart';
 
-/// The offline read in its simplest form — copy this for any screen that should open offline.
 class DashboardRepositoryImpl implements DashboardRepository {
   final DashboardRemoteDataSource remoteDataSource;
   final OfflineFirst offline;

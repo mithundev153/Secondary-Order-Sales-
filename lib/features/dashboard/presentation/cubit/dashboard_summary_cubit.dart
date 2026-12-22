@@ -6,11 +6,8 @@ import 'package:gbserp/features/dashboard/domain/entities/dashboard_summary.dart
 import 'package:gbserp/features/dashboard/domain/usecases/get_dashboard_summary_usecase.dart';
 
 class DashboardSummaryState extends Equatable {
-  /// What is shown, with when it was saved. Kept through a failed refresh.
   final Cached<DashboardSummary>? summary;
   final bool loading;
-
-  /// Why the last load failed. Shown only when there is nothing to show.
   final Failure? failure;
 
   const DashboardSummaryState({this.summary, this.loading = false, this.failure});
@@ -24,7 +21,6 @@ class DashboardSummaryCubit extends Cubit<DashboardSummaryState> {
 
   final GetDashboardSummaryUseCase _getSummary;
 
-  /// First load, pull to refresh, and back online all come here. Returns why it failed, if it did.
   Future<Failure?> load() async {
     if (state.loading) return null;
     emit(DashboardSummaryState(summary: state.summary, loading: true));
